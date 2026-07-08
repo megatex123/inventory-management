@@ -16,6 +16,7 @@ class CreateServeTable extends Migration
         Schema::create('serves', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('code');
             $table->string('colour')->nullable();
             $table->string('fee')->nullable();
             $table->text('description')->nullable();

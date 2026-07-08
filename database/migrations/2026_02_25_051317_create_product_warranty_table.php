@@ -18,8 +18,9 @@ class CreateProductWarrantyTable extends Migration
             $table->integer('product_id');
             $table->string('product_code');
             $table->string('product_name');
-            $table->string('serial_no')->unique();
-            $table->timestamps();
+            $table->string('serial_no');
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent();
             $table->softDeletes();
         });
     }
