@@ -115,23 +115,28 @@ class ServeMpsController extends Controller
                     'id' => $item->id,
                     'serve_data_id' => $item->serve_data_id,
                     'qvse_cid' => $item->qvse_cid,
-                    'date_start' => $item->date_start,
+                    'date_start' => $item->date_start ? $item->date_start->format('Y-m-d') : null,
                     'two_year_assembly_warranty' => (bool)$item->two_year_assembly_warranty,
                     'two_free_onsite_troubleshooting_first_6_months' => (bool)$item->two_free_onsite_troubleshooting_first_6_months,
                     'two_free_onsite_troubleshooting_claim_1' => (bool)$item->two_free_onsite_troubleshooting_claim_1,
-                    'two_free_onsite_troubleshooting_claim_1_date' => $item->two_free_onsite_troubleshooting_claim_1_date,
+                    'two_free_onsite_troubleshooting_claim_1_date' => $item->two_free_onsite_troubleshooting_claim_1_date ? $item->two_free_onsite_troubleshooting_claim_1_date->format('Y-m-d') : null,
                     'two_free_onsite_troubleshooting_claim_2' => (bool)$item->two_free_onsite_troubleshooting_claim_2,
-                    'two_free_onsite_troubleshooting_claim_2_date' => $item->two_free_onsite_troubleshooting_claim_2_date,
+                    'two_free_onsite_troubleshooting_claim_2_date' => $item->two_free_onsite_troubleshooting_claim_2_date ? $item->two_free_onsite_troubleshooting_claim_2_date->format('Y-m-d') : null,
                     'two_advance_cable_management_first_year' => (bool)$item->two_advance_cable_management_first_year,
                     'two_advance_cable_management_claim_1' => (bool)$item->two_advance_cable_management_claim_1,
-                    'two_advance_cable_management_claim_1_date' => $item->two_advance_cable_management_claim_1_date,
+                    'two_advance_cable_management_claim_1_date' => $item->two_advance_cable_management_claim_1_date ? $item->two_advance_cable_management_claim_1_date->format('Y-m-d') : null,
                     'two_advance_cable_management_claim_2' => (bool)$item->two_advance_cable_management_claim_2,
-                    'two_advance_cable_management_claim_2_date' => $item->two_advance_cable_management_claim_2_date,
+                    'two_advance_cable_management_claim_2_date' => $item->two_advance_cable_management_claim_2_date ? $item->two_advance_cable_management_claim_2_date->format('Y-m-d') : null,
                     'one_free_dust_cleaning_first_year' => (bool)$item->one_free_dust_cleaning_first_year,
                     'one_free_dust_cleaning_claim' => (bool)$item->one_free_dust_cleaning_claim,
+                    'one_free_dust_cleaning_claim_date' => $item->one_free_dust_cleaning_claim_date ? $item->one_free_dust_cleaning_claim_date->format('Y-m-d') : null,
                     'fifty_percent_off_dust_cleaning_second_year' => (bool)$item->fifty_percent_off_dust_cleaning_second_year,
+                    'fifty_percent_off_dust_cleaning_claim_date' => $item->fifty_percent_off_dust_cleaning_claim_date ? $item->fifty_percent_off_dust_cleaning_claim_date->format('Y-m-d') : null,
                     'thirty_percent_off_labour_fees_upgrade_first_year' => (bool)$item->thirty_percent_off_labour_fees_upgrade_first_year,
-                    'rm100_promo_code_next_build' => $item->rm100_promo_code_next_build, // UPDATED FIELD
+                    'thirty_percent_off_labour_fees_claim_date' => $item->thirty_percent_off_labour_fees_claim_date ? $item->thirty_percent_off_labour_fees_claim_date->format('Y-m-d') : null,
+                    'thirty_percent_off_dust_cleaning' => (bool)$item->thirty_percent_off_dust_cleaning,
+                    'thirty_percent_off_dust_cleaning_claim_date' => $item->thirty_percent_off_dust_cleaning_claim_date ? $item->thirty_percent_off_dust_cleaning_claim_date->format('Y-m-d') : null,
+                    'rm100_promo_code_next_build' => $item->rm100_promo_code_next_build,
                     'generate_code' => (bool)$item->generate_code,
                     'rm100_promo_code_claim' => (bool)$item->rm100_promo_code_claim,
                     'notes' => $item->notes,
@@ -306,6 +311,59 @@ class ServeMpsController extends Controller
     }
 
     /**
+     * Resolve (or create) the ServeMps record for a given order — same
+     * order-row quick-launch pattern as Craft Inspection, and ServeBek's
+     * getByOrder(). Only valid for Prime Series orders (lkp_serve_id = 2);
+     * the ServeData row itself is created by OrderController::updateserve()
+     * on order approval, so this 404s if the order isn't approved yet.
+     */
+    public function getByOrder($orderId)
+    {
+        try {
+            $serveData = ServeData::withTrashed()->where('order_id', $orderId)->first();
+
+            if (!$serveData) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This order has no QuiviServe record yet — approve the order first.'
+                ], 404);
+            }
+
+            if ((int) $serveData->lkp_serve_id !== 2) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This order is not on the Prime Series (MPS) tier.'
+                ], 422);
+            }
+
+            $serveMps = ServeMps::withTrashed()->where('serve_data_id', $serveData->id)->first();
+
+            if (!$serveMps) {
+                // serve_mps_id is NOT NULL in the DB — must be set on create.
+                $serveType = Serves::find($serveData->lkp_serve_id);
+                $serveTypeCode = $serveType ? strtoupper($serveType->code) : 'MPS';
+                $serveMpsNumber = str_pad(ServeMps::count() + 1, 4, '0', STR_PAD_LEFT);
+
+                $serveMps = ServeMps::create([
+                    'serve_mps_id' => "{$serveTypeCode}-{$serveMpsNumber}",
+                    'serve_data_id' => $serveData->id,
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => ['id' => $serveMps->id, 'serve_data_id' => $serveMps->serve_data_id],
+                'message' => 'ServeMps record resolved successfully.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to resolve ServeMps record: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -340,8 +398,13 @@ class ServeMpsController extends Controller
                 'two_advance_cable_management_claim_2_date' => 'nullable|date',
                 'one_free_dust_cleaning_first_year' => 'boolean',
                 'one_free_dust_cleaning_claim' => 'boolean',
+                'one_free_dust_cleaning_claim_date' => 'nullable|date',
                 'fifty_percent_off_dust_cleaning_second_year' => 'boolean',
+                'fifty_percent_off_dust_cleaning_claim_date' => 'nullable|date',
                 'thirty_percent_off_labour_fees_upgrade_first_year' => 'boolean',
+                'thirty_percent_off_labour_fees_claim_date' => 'nullable|date',
+                'thirty_percent_off_dust_cleaning' => 'boolean',
+                'thirty_percent_off_dust_cleaning_claim_date' => 'nullable|date',
                 'rm100_promo_code_next_build' => 'nullable|string|max:100',
                 'generate_code' => 'boolean',
                 'rm100_promo_code_claim' => 'boolean',
@@ -408,23 +471,28 @@ class ServeMpsController extends Controller
                 'id' => $serveMps->id,
                 'serve_data_id' => $serveMps->serve_data_id,
                 'qvse_cid' => $serveMps->qvse_cid,
-                'date_start' => $serveMps->date_start,
+                'date_start' => $serveMps->date_start ? $serveMps->date_start->format('Y-m-d') : null,
                 'two_year_assembly_warranty' => (bool)$serveMps->two_year_assembly_warranty,
                 'two_free_onsite_troubleshooting_first_6_months' => (bool)$serveMps->two_free_onsite_troubleshooting_first_6_months,
                 'two_free_onsite_troubleshooting_claim_1' => (bool)$serveMps->two_free_onsite_troubleshooting_claim_1,
-                'two_free_onsite_troubleshooting_claim_1_date' => $serveMps->two_free_onsite_troubleshooting_claim_1_date,
+                'two_free_onsite_troubleshooting_claim_1_date' => $serveMps->two_free_onsite_troubleshooting_claim_1_date ? $serveMps->two_free_onsite_troubleshooting_claim_1_date->format('Y-m-d') : null,
                 'two_free_onsite_troubleshooting_claim_2' => (bool)$serveMps->two_free_onsite_troubleshooting_claim_2,
-                'two_free_onsite_troubleshooting_claim_2_date' => $serveMps->two_free_onsite_troubleshooting_claim_2_date,
+                'two_free_onsite_troubleshooting_claim_2_date' => $serveMps->two_free_onsite_troubleshooting_claim_2_date ? $serveMps->two_free_onsite_troubleshooting_claim_2_date->format('Y-m-d') : null,
                 'two_advance_cable_management_first_year' => (bool)$serveMps->two_advance_cable_management_first_year,
                 'two_advance_cable_management_claim_1' => (bool)$serveMps->two_advance_cable_management_claim_1,
-                'two_advance_cable_management_claim_1_date' => $serveMps->two_advance_cable_management_claim_1_date,
+                'two_advance_cable_management_claim_1_date' => $serveMps->two_advance_cable_management_claim_1_date ? $serveMps->two_advance_cable_management_claim_1_date->format('Y-m-d') : null,
                 'two_advance_cable_management_claim_2' => (bool)$serveMps->two_advance_cable_management_claim_2,
-                'two_advance_cable_management_claim_2_date' => $serveMps->two_advance_cable_management_claim_2_date,
+                'two_advance_cable_management_claim_2_date' => $serveMps->two_advance_cable_management_claim_2_date ? $serveMps->two_advance_cable_management_claim_2_date->format('Y-m-d') : null,
                 'one_free_dust_cleaning_first_year' => (bool)$serveMps->one_free_dust_cleaning_first_year,
                 'one_free_dust_cleaning_claim' => (bool)$serveMps->one_free_dust_cleaning_claim,
+                'one_free_dust_cleaning_claim_date' => $serveMps->one_free_dust_cleaning_claim_date ? $serveMps->one_free_dust_cleaning_claim_date->format('Y-m-d') : null,
                 'fifty_percent_off_dust_cleaning_second_year' => (bool)$serveMps->fifty_percent_off_dust_cleaning_second_year,
+                'fifty_percent_off_dust_cleaning_claim_date' => $serveMps->fifty_percent_off_dust_cleaning_claim_date ? $serveMps->fifty_percent_off_dust_cleaning_claim_date->format('Y-m-d') : null,
                 'thirty_percent_off_labour_fees_upgrade_first_year' => (bool)$serveMps->thirty_percent_off_labour_fees_upgrade_first_year,
-                'rm100_promo_code_next_build' => $serveMps->rm100_promo_code_next_build, // UPDATED FIELD
+                'thirty_percent_off_labour_fees_claim_date' => $serveMps->thirty_percent_off_labour_fees_claim_date ? $serveMps->thirty_percent_off_labour_fees_claim_date->format('Y-m-d') : null,
+                'thirty_percent_off_dust_cleaning' => (bool)$serveMps->thirty_percent_off_dust_cleaning,
+                'thirty_percent_off_dust_cleaning_claim_date' => $serveMps->thirty_percent_off_dust_cleaning_claim_date ? $serveMps->thirty_percent_off_dust_cleaning_claim_date->format('Y-m-d') : null,
+                'rm100_promo_code_next_build' => $serveMps->rm100_promo_code_next_build,
                 'generate_code' => (bool)$serveMps->generate_code,
                 'rm100_promo_code_claim' => (bool)$serveMps->rm100_promo_code_claim,
                 'notes' => $serveMps->notes,
@@ -479,8 +547,13 @@ class ServeMpsController extends Controller
                 'two_advance_cable_management_claim_2_date' => 'nullable|date',
                 'one_free_dust_cleaning_first_year' => 'boolean',
                 'one_free_dust_cleaning_claim' => 'boolean',
+                'one_free_dust_cleaning_claim_date' => 'nullable|date',
                 'fifty_percent_off_dust_cleaning_second_year' => 'boolean',
+                'fifty_percent_off_dust_cleaning_claim_date' => 'nullable|date',
                 'thirty_percent_off_labour_fees_upgrade_first_year' => 'boolean',
+                'thirty_percent_off_labour_fees_claim_date' => 'nullable|date',
+                'thirty_percent_off_dust_cleaning' => 'boolean',
+                'thirty_percent_off_dust_cleaning_claim_date' => 'nullable|date',
                 'rm100_promo_code_next_build' => 'nullable|string|max:100', // UPDATED FIELD
                 'generate_code' => 'boolean',
                 'rm100_promo_code_claim' => 'boolean',

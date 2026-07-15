@@ -78,6 +78,7 @@ Route::get('/vats', 'ExtraController@vats');
 Route::post('/orderdone', 'PosController@orderdone');
 
 Route::get('/orders', 'OrderController@getorders');
+Route::get('/orders/today', 'OrderController@today');
 Route::get('/orders/details/{id}', 'OrderController@details');
 Route::get('/orders/orderdetails/{id}', 'OrderController@orderdetails');
 Route::put('/order/{id}/approve', 'OrderController@updateApprove');
@@ -94,6 +95,8 @@ Route::get('/orders/statistics', 'OrderController@getStatistics');
 | CRAFT INSPECTION (Phase 2: Pre-Build Inspection)
 |--------------------------------------------------------------------------
 */
+Route::get('/craft-inspections/statistics', 'CraftInspectionController@statistics');
+
 Route::prefix('order/{orderId}/inspection/{round}')->group(function () {
     Route::get('/', 'CraftInspectionController@show');
     Route::post('/items', 'CraftInspectionController@storeItem');
@@ -104,20 +107,19 @@ Route::prefix('order/{orderId}/inspection/{round}')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| DOCUMENT MANAGEMENT
+| CUSTOMER PROGRESS MANAGEMENT
 |--------------------------------------------------------------------------
 */
-Route::prefix('documents')->group(function () {
-    Route::get('/', 'DocumentController@index');
-    Route::post('/', 'DocumentController@store');
-    Route::get('/statistics', 'DocumentController@statistics');
-    Route::get('/categories', 'DocumentController@categories');
+Route::prefix('customer-progress')->group(function () {
+    Route::get('/', 'CustomerProgressController@index');
+    Route::post('/', 'CustomerProgressController@store');
+    Route::get('/statistics', 'CustomerProgressController@statistics');
 
     Route::prefix('{id}')->group(function () {
-        Route::get('/', 'DocumentController@show');
-        Route::post('/', 'DocumentController@update');
-        Route::delete('/', 'DocumentController@destroy');
-        Route::get('/download', 'DocumentController@download');
+        Route::get('/', 'CustomerProgressController@show');
+        Route::post('/', 'CustomerProgressController@update');
+        Route::delete('/', 'CustomerProgressController@destroy');
+        Route::get('/download', 'CustomerProgressController@download');
     });
 });
 
@@ -205,10 +207,10 @@ Route::prefix('care-warranty')->group(function () {
     Route::get('/', 'CareWarrantyController@index');
     Route::post('/', 'CareWarrantyController@store');
     Route::get('/statistics', 'CareWarrantyController@statistics');
+    Route::get('/next-id', 'CareWarrantyController@getNextId');
     Route::get('/{id}', 'CareWarrantyController@show');
     Route::put('/{id}', 'CareWarrantyController@update');
     Route::delete('/{id}', 'CareWarrantyController@destroy');
-    Route::get('/next-id', 'CareWarrantyController@getNextId');
 });
 
 /*
@@ -262,6 +264,26 @@ Route::prefix('inv-excl-serve')->group(function () {
     });
 });
 
+Route::prefix('inventory-movements')->group(function () {
+    Route::get('/', 'InventoryMovementController@index');
+    Route::post('/', 'InventoryMovementController@store');
+    Route::get('/statistics', 'InventoryMovementController@statistics');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'InventoryMovementController@show');
+        Route::put('/', 'InventoryMovementController@update');
+        Route::patch('/', 'InventoryMovementController@update');
+        Route::delete('/', 'InventoryMovementController@destroy');
+    });
+});
+
+Route::prefix('destinations')->group(function () {
+    Route::get('/', 'DestinationController@index');
+    Route::post('/', 'DestinationController@store');
+    Route::put('/{id}', 'DestinationController@update');
+    Route::delete('/{id}', 'DestinationController@destroy');
+});
+
 Route::get('/product-warranty/by-category', 'ProductWarrantyController@getByCategory');
 Route::get('/product-warranty/available', 'ProductWarrantyController@getAvailableWarranties');
 Route::prefix('product-warranty')->group(function () {
@@ -288,6 +310,7 @@ Route::prefix('serve-pce')->group(function () {  // <-- This should be 'serve-pc
     Route::post('/', 'ServePceController@store');
     Route::get('/statistics', 'ServePceController@statistics');
     Route::get('/search', 'ServePceController@search');
+    Route::get('/order/{orderId}', 'ServePceController@getByOrder');
 
     Route::prefix('{id}')->group(function () {
         Route::get('/', 'ServePceController@show');
@@ -307,6 +330,7 @@ Route::prefix('serve-mps')->group(function () {
     Route::get('/', 'ServeMpsController@index');          // GET /api/serve-mps
     Route::post('/', 'ServeMpsController@store');         // POST /api/serve-mps
     Route::get('/statistics', 'ServeMpsController@statistics'); // GET /api/serve-mps/statistics
+    Route::get('/order/{orderId}', 'ServeMpsController@getByOrder'); // GET /api/serve-mps/order/{orderId}
 
     // Individual item routes
     Route::get('/{id}', 'ServeMpsController@show');       // GET /api/serve-mps/{id}
@@ -327,6 +351,7 @@ Route::prefix('serve-mps')->group(function () {
 Route::prefix('serve-beks')->group(function () {
     Route::get('/', 'ServeBekController@index');
     Route::post('/', 'ServeBekController@store');
+    Route::get('/statistics', 'ServeBekController@statistics');
     Route::get('/{id}', 'ServeBekController@show');
     Route::put('/{id}', 'ServeBekController@update');
     Route::delete('/{id}', 'ServeBekController@destroy');
@@ -334,7 +359,159 @@ Route::prefix('serve-beks')->group(function () {
     // Custom routes
     Route::post('/{id}/restore', 'ServeBekController@restore');
     Route::get('/serve-data/{serveDataId}', 'ServeBekController@getByServeDataId');
+    Route::get('/order/{orderId}', 'ServeBekController@getByOrder');
     Route::post('/{id}/claim', 'ServeBekController@makeClaim');
+});
+
+/*
+|--------------------------------------------------------------------------
+| QUIVIMERCH ROUTES
+|--------------------------------------------------------------------------
+*/
+Route::prefix('merch-items')->group(function () {
+    Route::get('/', 'MerchItemController@index');
+    Route::post('/', 'MerchItemController@store');
+    Route::get('/statistics', 'MerchItemController@statistics');
+    Route::get('/search', 'MerchItemController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'MerchItemController@show');
+        Route::get('/edit', 'MerchItemController@edit');
+        Route::put('/', 'MerchItemController@update');
+        Route::patch('/', 'MerchItemController@update');
+        Route::delete('/', 'MerchItemController@destroy');
+    });
+});
+
+Route::prefix('inv-merch')->group(function () {
+    Route::get('/', 'InvMerchController@index');
+    Route::post('/', 'InvMerchController@store');
+    Route::get('/statistics', 'InvMerchController@statistics');
+    Route::get('/search', 'InvMerchController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'InvMerchController@show');
+        Route::get('/edit', 'InvMerchController@edit');
+        Route::put('/', 'InvMerchController@update');
+        Route::patch('/', 'InvMerchController@update');
+        Route::delete('/', 'InvMerchController@destroy');
+    });
+});
+
+Route::prefix('inv-excl-merch')->group(function () {
+    Route::get('/', 'InvExclMerchController@index');
+    Route::post('/', 'InvExclMerchController@store');
+    Route::get('/statistics', 'InvExclMerchController@statistics');
+    Route::get('/search', 'InvExclMerchController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'InvExclMerchController@show');
+        Route::get('/edit', 'InvExclMerchController@edit');
+        Route::put('/', 'InvExclMerchController@update');
+        Route::patch('/', 'InvExclMerchController@update');
+        Route::delete('/', 'InvExclMerchController@destroy');
+    });
+});
+
+Route::prefix('merch-orders')->group(function () {
+    Route::get('/', 'MerchOrderController@index');
+    Route::post('/', 'MerchOrderController@store');
+    Route::get('/statistics', 'MerchOrderController@statistics');
+    Route::get('/search', 'MerchOrderController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'MerchOrderController@show');
+        Route::get('/edit', 'MerchOrderController@edit');
+        Route::put('/', 'MerchOrderController@update');
+        Route::patch('/', 'MerchOrderController@update');
+        Route::delete('/', 'MerchOrderController@destroy');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| QUIVIPLUS ROUTES
+|--------------------------------------------------------------------------
+*/
+Route::prefix('plus-services')->group(function () {
+    Route::get('/', 'PlusServiceController@index');
+    Route::post('/', 'PlusServiceController@store');
+    Route::get('/statistics', 'PlusServiceController@statistics');
+    Route::get('/search', 'PlusServiceController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'PlusServiceController@show');
+        Route::get('/edit', 'PlusServiceController@edit');
+        Route::put('/', 'PlusServiceController@update');
+        Route::patch('/', 'PlusServiceController@update');
+        Route::delete('/', 'PlusServiceController@destroy');
+    });
+});
+
+Route::prefix('plus-orders')->group(function () {
+    Route::get('/', 'PlusOrderController@index');
+    Route::post('/', 'PlusOrderController@store');
+    Route::get('/statistics', 'PlusOrderController@statistics');
+    Route::get('/search', 'PlusOrderController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'PlusOrderController@show');
+        Route::get('/edit', 'PlusOrderController@edit');
+        Route::put('/', 'PlusOrderController@update');
+        Route::patch('/', 'PlusOrderController@update');
+        Route::delete('/', 'PlusOrderController@destroy');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| QUIVITHREAD ROUTES
+|--------------------------------------------------------------------------
+*/
+Route::prefix('thread-bom')->group(function () {
+    Route::get('/', 'ThreadBomController@index');
+    Route::post('/', 'ThreadBomController@store');
+    Route::get('/statistics', 'ThreadBomController@statistics');
+    Route::get('/search', 'ThreadBomController@search');
+    Route::get('/resolve', 'ThreadBomController@resolve');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'ThreadBomController@show');
+        Route::get('/edit', 'ThreadBomController@edit');
+        Route::put('/', 'ThreadBomController@update');
+        Route::patch('/', 'ThreadBomController@update');
+        Route::delete('/', 'ThreadBomController@destroy');
+    });
+});
+
+Route::prefix('inv-thread')->group(function () {
+    Route::get('/', 'InvThreadController@index');
+    Route::post('/', 'InvThreadController@store');
+    Route::get('/statistics', 'InvThreadController@statistics');
+    Route::get('/search', 'InvThreadController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'InvThreadController@show');
+        Route::get('/edit', 'InvThreadController@edit');
+        Route::put('/', 'InvThreadController@update');
+        Route::patch('/', 'InvThreadController@update');
+        Route::delete('/', 'InvThreadController@destroy');
+    });
+});
+
+Route::prefix('thread-orders')->group(function () {
+    Route::get('/', 'ThreadOrderController@index');
+    Route::post('/', 'ThreadOrderController@store');
+    Route::get('/statistics', 'ThreadOrderController@statistics');
+    Route::get('/search', 'ThreadOrderController@search');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'ThreadOrderController@show');
+        Route::get('/edit', 'ThreadOrderController@edit');
+        Route::put('/', 'ThreadOrderController@update');
+        Route::patch('/', 'ThreadOrderController@update');
+        Route::delete('/', 'ThreadOrderController@destroy');
+    });
 });
 
 /*
