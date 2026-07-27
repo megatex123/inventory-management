@@ -94,6 +94,11 @@ let meetingdetails = require('./components/meeting_details/index').default;
 let createmeetingdetails = require('./components/meeting_details/create.vue').default;
 let meetingdetailsedit = require('./components/meeting_details/edit.vue').default;
 
+//uatmeeting
+let uatmeeting = require('./components/uat_meeting/index').default;
+let createuatmeeting = require('./components/uat_meeting/create.vue').default;
+let uatmeetingedit = require('./components/uat_meeting/edit.vue').default;
+
 //servedata
 let servedata = require('./components/serve_data/index').default;
 let createservedata = require('./components/serve_data/create.vue').default;
@@ -123,10 +128,6 @@ let servebekedit = require ('./components/serve_bek/edit.vue').default;
 let carewarranty = require ('./components/care_warranty/index.vue').default;
 let carewarrantycreate = require ('./components/care_warranty/create.vue').default;
 let carewarrantyedit = require ('./components/care_warranty/edit.vue').default;
-
-let productwarranty = require ('./components/product_warranty/index.vue').default;
-let productwarrantycreate = require ('./components/product_warranty/create.vue').default;
-let productwarrantyedit = require ('./components/product_warranty/edit.vue').default;
 
 //master sku
 let mastersku = require('./components/master_sku/index.vue').default;
@@ -195,6 +196,9 @@ let inventorymovementedit = require('./components/inventory_movement/edit.vue').
 
 //craft inspection
 let craftinspection = require('./components/craft_inspection/index.vue').default;
+let performancetest = require('./components/performance_test/index.vue').default;
+let onsitehandover = require('./components/onsite_handover/index.vue').default;
+let onsitehandoverstudio = require('./components/onsite_handover_studio/index.vue').default;
 
 //customer progress management
 let customer_progress_index = require('./components/customer_progress/index.vue').default;
@@ -296,6 +300,11 @@ export const routes=[
       { path: '/meeting-details/create', component: createmeetingdetails, name: 'createmeetingdetails', meta: { layout: 'app' } },
       { path: '/meeting-details/edit/:id', component: meetingdetailsedit, name: 'meetingdetailsedit', meta: { layout: 'app' } },
 
+      // uat meeting:
+      { path: '/uat-meeting', component: uatmeeting, name: 'uatmeeting', meta: { layout: 'app' } },
+      { path: '/uat-meeting/create', component: createuatmeeting, name: 'createuatmeeting', meta: { layout: 'app' } },
+      { path: '/uat-meeting/edit/:id', component: uatmeetingedit, name: 'uatmeetingedit', meta: { layout: 'app' } },
+
       // serve-data:
       { path: '/serve-data', component: servedata, name: 'servedata', meta: { layout: 'app' } },
       { path: '/serve-data/create', component: createservedata, name: 'createservedata', meta: { layout: 'app' } },
@@ -325,10 +334,6 @@ export const routes=[
       { path: '/care-warranty', component: carewarranty, name: 'carewarranty', meta: { layout: 'app' } },
       { path: '/care-warranty/create', component: carewarrantycreate, name: 'carewarrantycreate',meta: { layout: 'app' } },
       { path: '/care-warranty/edit/:id', component: carewarrantyedit, name: 'carewarrantyedit', meta: { layout: 'app' } },
-
-      { path: '/product-warranty', component: productwarranty, name: 'productwarranty', meta: { layout: 'app' } },
-      { path: '/product-warranty/create', component: productwarrantycreate, name: 'productwarrantycreate', meta: { layout: 'app' } },
-      { path: '/product-warranty/edit/:id', component: productwarrantyedit, name: 'productwarrantyedit', meta: { layout: 'app' } },
 
       // master-sku
       { path: '/master-sku', component: mastersku, name: 'mastersku', meta: { layout: 'app' } },
@@ -397,6 +402,9 @@ export const routes=[
 
       // craft inspection
       { path: '/order/:id/inspection/:round', component: craftinspection, name: 'craftinspection', meta: { layout: 'app' } },
+      { path: '/order/:id/performance-test/:round', component: performancetest, name: 'performancetest', meta: { layout: 'app' } },
+      { path: '/order/:id/onsite-handover/:round', component: onsitehandover, name: 'onsitehandover', meta: { layout: 'app' } },
+      { path: '/order/:id/onsite-handover-studio/:round', component: onsitehandoverstudio, name: 'onsitehandoverstudio', meta: { layout: 'app' } },
 
       // customer progress management
       { path: '/customer-progress', component: customer_progress_index, name: 'customerprogress', meta: { layout: 'app' } },

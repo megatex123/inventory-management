@@ -92,7 +92,7 @@ Route::get('/orders/statistics', 'OrderController@getStatistics');
 
 /*
 |--------------------------------------------------------------------------
-| CRAFT INSPECTION (Phase 2: Pre-Build Inspection)
+| CRAFT INSPECTION (Studio Inspection)
 |--------------------------------------------------------------------------
 */
 Route::get('/craft-inspections/statistics', 'CraftInspectionController@statistics');
@@ -103,6 +103,67 @@ Route::prefix('order/{orderId}/inspection/{round}')->group(function () {
     Route::post('/items/{itemId}', 'CraftInspectionController@updateItem');
     Route::delete('/items/{itemId}', 'CraftInspectionController@destroyItem');
     Route::post('/complete', 'CraftInspectionController@complete');
+});
+
+/*
+|--------------------------------------------------------------------------
+| PERFORMANCE TESTING (Phase 1: Assembly & Boot)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('order/{orderId}/performance-test/{round}')->group(function () {
+    Route::get('/', 'PerformanceTestController@show');
+    Route::post('/', 'PerformanceTestController@update');
+    Route::post('/items/{itemId}', 'PerformanceTestController@updateItem');
+    Route::post('/cpu-results', 'PerformanceTestController@updateCpuResults');
+    Route::post('/gpu-results', 'PerformanceTestController@updateGpuResults');
+    Route::post('/system-stability-results', 'PerformanceTestController@updateSystemStabilityResults');
+    Route::post('/memory-results', 'PerformanceTestController@updateMemoryResults');
+    Route::post('/storage-results', 'PerformanceTestController@updateStorageResults');
+    Route::post('/cooling-performance-results', 'PerformanceTestController@updateCoolingPerformanceResults');
+    Route::post('/cooling-system-results', 'PerformanceTestController@updateCoolingSystemResults');
+    Route::post('/display-results', 'PerformanceTestController@updateDisplayResults');
+    Route::post('/network-results', 'PerformanceTestController@updateNetworkResults');
+    Route::post('/usb-results', 'PerformanceTestController@updateUsbResults');
+    Route::post('/usb-ports', 'PerformanceTestController@storeUsbPort');
+    Route::post('/usb-ports/{itemId}', 'PerformanceTestController@updateUsbPort');
+    Route::delete('/usb-ports/{itemId}', 'PerformanceTestController@destroyUsbPort');
+    Route::post('/complete', 'PerformanceTestController@complete');
+});
+
+/*
+|--------------------------------------------------------------------------
+| ONSITE HANDOVER (QuiviCraft)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('order/{orderId}/onsite-handover/{round}')->group(function () {
+    Route::get('/', 'OnsiteHandoverController@show');
+    Route::post('/report-info', 'OnsiteHandoverController@updateReportInfo');
+    Route::post('/customer-info', 'OnsiteHandoverController@updateCustomerInfo');
+    Route::post('/build-info', 'OnsiteHandoverController@updateBuildInfo');
+    Route::post('/studio-docs', 'OnsiteHandoverController@updateStudioDocs');
+    Route::post('/arrival', 'OnsiteHandoverController@updateArrival');
+    Route::post('/transportation', 'OnsiteHandoverController@updateTransportation');
+    Route::post('/assembly', 'OnsiteHandoverController@updateAssembly');
+    Route::post('/post-build-hardware', 'OnsiteHandoverController@updatePostBuildHardware');
+    Route::post('/post-build-software', 'OnsiteHandoverController@updatePostBuildSoftware');
+    Route::post('/customer-acceptance', 'OnsiteHandoverController@updateCustomerAcceptance');
+    Route::post('/acknowledgement', 'OnsiteHandoverController@updateAcknowledgement');
+});
+
+/*
+|--------------------------------------------------------------------------
+| ONSITE HANDOVER (Studio)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('order/{orderId}/onsite-handover-studio/{round}')->group(function () {
+    Route::get('/', 'OnsiteHandoverStudioController@show');
+    Route::post('/report-info', 'OnsiteHandoverStudioController@updateReportInfo');
+    Route::post('/build-info', 'OnsiteHandoverStudioController@updateBuildInfo');
+    Route::post('/studio-docs', 'OnsiteHandoverStudioController@updateStudioDocs');
+    Route::post('/arrival', 'OnsiteHandoverStudioController@updateArrival');
+    Route::post('/post-transport', 'OnsiteHandoverStudioController@updatePostTransport');
+    Route::post('/post-handover', 'OnsiteHandoverStudioController@updatePostHandover');
+    Route::post('/customer-acceptance', 'OnsiteHandoverStudioController@updateCustomerAcceptance');
 });
 
 /*
@@ -155,6 +216,17 @@ Route::get('/meeting-details/{id}', 'MeetingDetailsController@show');
 Route::post('/meeting-details', 'MeetingDetailsController@store');
 Route::put('/meeting-details/{id}', 'MeetingDetailsController@update');
 Route::delete('/meeting-details/{id}', 'MeetingDetailsController@destroy');
+
+/*
+|--------------------------------------------------------------------------
+| UAT MEETING
+|--------------------------------------------------------------------------
+*/
+Route::get('/uat-meeting', 'UatMeetingController@index');
+Route::get('/uat-meeting/{id}', 'UatMeetingController@show');
+Route::post('/uat-meeting', 'UatMeetingController@store');
+Route::put('/uat-meeting/{id}', 'UatMeetingController@update');
+Route::delete('/uat-meeting/{id}', 'UatMeetingController@destroy');
 
 /*
 |--------------------------------------------------------------------------

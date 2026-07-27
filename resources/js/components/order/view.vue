@@ -173,7 +173,8 @@
                                         </tr>
 
                                         <tr class="table-active font-weight-bold">
-                                            <td colspan="5" class="text-left">Total</td>
+                                            <td colspan="4" class="text-left">Total</td>
+                                            <td class="text-center">{{ totalCareQty }} Covered</td>
                                             <td class="text-center">{{ totalQty }}</td>
                                             <td class="text-right"></td>
                                             <td class="text-right text-primary">RM {{ formatNumber(grandTotalPrice) }}</td>
@@ -199,7 +200,7 @@
                                 <table class="table table-bordered table-sm mb-0">
                                     <tbody>
                                     <tr>
-                                        <td colspan="5" class="font-weight-bold">Total Product Payment</td>
+                                        <td colspan="6" class="font-weight-bold">Total Product Payment</td>
                                         <td class="text-right">RM {{ formatNumber(grandTotalPrice) }}</td>
                                     </tr>
 
@@ -207,12 +208,13 @@
                                         <td colspan="3" class="font-weight-bold">QuiviCraft</td>
                                         <td class="text-left">{{ order.craft.name }}</td>
                                         <td class="text-right">{{ order.craft.code }}</td>
+                                        <td class="text-left">Building Fee</td>
                                         <td class="text-right">
                                             RM {{ formatNumber(order.craft.fee ? order.craft.fee : 0) }}
                                         </td>
                                     </tr>
                                     <tr class="table-active" v-if="order.approve != 1">
-                                        <td colspan="5" class="font-weight-bold text-uppercase">Total Deposit Amount</td>
+                                        <td colspan="6" class="font-weight-bold text-uppercase">Total Deposit Amount</td>
                                         <td class="text-right font-weight-bold text-primary">
                                         RM {{ formatNumber(totalPayAmount) }}
                                         </td>
@@ -222,6 +224,7 @@
                                         <td colspan="3" class="font-weight-bold">QuiviServe</td>
                                         <td class="text-left">{{ serve.name }}</td>
                                         <td class="text-right">{{ serve.code }}</td>
+                                        <td class="text-left">Service Fee</td>
                                         <td class="text-right">
                                             RM {{ formatNumber(serve.fee) }}
                                         </td>
@@ -230,19 +233,22 @@
                                         <td class="font-weight-bold">QuiviServe</td>
                                         <td class="text-left">{{ order.serve_data[0].serve.name }}</td>
                                         <td class="text-right">{{ order.serve_data[0].serve.code }}</td>
+                                        <td class="text-left">Service Fee</td>
                                         <td class="text-right">
                                             RM {{ formatNumber(order.serve_data[0].serve.fee) }}
                                         </td>
                                     </tr>
                                     <tr v-else>
                                         <td class="font-weight-bold">QuiviServe</td>
-                                        <td colspan="4" class="text-center">-</td>
+                                        <td colspan="5" class="text-center">-</td>
                                     </tr>
 
+                                    <template v-if="!order.skip_quivicare">
                                     <tr v-if="care">
                                         <td colspan="3" class="font-weight-bold">QuiviCare</td>
                                         <td class="text-left">{{ care.name }}</td>
                                         <td class="text-right">{{ care.code }}</td>
+                                        <td class="text-left">Warranty Fee</td>
                                         <td class="text-right">
                                             RM {{ formatNumber(care.care_charge) }}
                                         </td>
@@ -251,22 +257,24 @@
                                         <td class="font-weight-bold">QuiviCare</td>
                                         <td class="text-left">{{ order.care_data[0].care.name }}</td>
                                         <td class="text-right">{{ order.care_data[0].care.code }}</td>
+                                        <td class="text-left">Warranty Fee</td>
                                         <td class="text-right">
                                             RM {{ formatNumber(order.care_data[0].price) }}
                                         </td>
                                     </tr>
                                     <tr v-else>
                                         <td class="font-weight-bold">QuiviCare</td>
-                                        <td colspan="4" class="text-center">-</td>
+                                        <td colspan="5" class="text-center">-</td>
                                     </tr>
+                                    </template>
                                     <tr class="table-active" v-if="order.approve != 1">
-                                        <td colspan="5" class="font-weight-bold text-uppercase">Grand Total Amount</td>
+                                        <td colspan="6" class="font-weight-bold text-uppercase">Grand Total Amount</td>
                                         <td class="text-right font-weight-bold text-primary">
                                          RM {{ formatNumber(grandTotalAmount) }}
                                         </td>
                                     </tr>
                                     <tr class="table-active" v-else>
-                                        <td colspan="5" class="font-weight-bold text-uppercase">Grand Total Amount</td>
+                                        <td colspan="6" class="font-weight-bold text-uppercase">Grand Total Amount</td>
                                         <td class="text-right font-weight-bold text-primary">
                                         RM {{ formatNumber(totalPayAmount) }}
                                         </td>
@@ -323,6 +331,11 @@ export default {
     totalQty() {
       return this.details.reduce((sum, item) => sum + Number(item.pro_qty || 0), 0);
     },
+    totalCareQty() {
+      return this.details
+        .filter(item => item.is_care == 1)
+        .reduce((sum, item) => sum + Number(item.pro_qty || 0), 0);
+    },
     grandTotalPrice() {
       return this.details.reduce((sum, item) => sum + Number(item.sub_total || 0), 0);
     },
@@ -333,9 +346,9 @@ export default {
       const serveFee = this.order.serve_data && this.order.serve_data[0] && this.order.serve_data[0].serve && this.order.serve_data[0].serve.fee
           ? Number(this.order.serve_data[0].serve.fee)
           : 0;
-      const carePrice = this.careCharge || (this.order.care_data && this.order.care_data[0] && this.order.care_data[0].price
+      const carePrice = this.order.skip_quivicare ? 0 : (this.careCharge || (this.order.care_data && this.order.care_data[0] && this.order.care_data[0].price
           ? Number(this.order.care_data[0].price)
-          : 0);
+          : 0));
 
       return Number(this.grandTotalPrice) + craftFee + serveFee + carePrice;
     },
@@ -355,7 +368,9 @@ export default {
         }
 
       let carePrice = 0;
-        if (this.care) {
+        if (this.order.skip_quivicare) {
+            carePrice = 0;
+        } else if (this.care) {
             carePrice = this.care && this.care.care_charge ? Number(this.care.care_charge) : 0;
         } else {
             carePrice = this.careCharge || (this.order.care_data && this.order.care_data[0] && this.order.care_data[0].price

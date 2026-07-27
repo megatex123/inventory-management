@@ -158,20 +158,76 @@
                 </small>
               </div>
 
-              <!-- Membership (auto-computed from order date + care tier period) -->
+              <!-- Update Membership (manual override) -->
               <div class="form-group">
                 <label class="form-label">
-                  <i class="fas fa-user-check text-primary mr-1"></i> Membership
+                  <i class="fas fa-user-check text-primary mr-1"></i> Update Membership?
                 </label>
-                <div>
-                  <span class="badge" :class="careData && careData.membership_active ? 'badge-success' : 'badge-secondary'">
-                    {{ careData && careData.membership_active ? 'Active' : 'Expired' }}
-                  </span>
-                  <small class="form-text text-muted mb-0">
-                    {{ careData ? careData.membership_remaining : 'N/A' }}
-                  </small>
+                <div class="custom-control custom-switch">
+                  <input
+                    type="checkbox"
+                    v-model="form.update_membership"
+                    class="custom-control-input"
+                    id="update_membership"
+                    @change="onMembershipToggle"
+                  >
+                  <label class="custom-control-label" for="update_membership">
+                    {{ form.update_membership ? 'Membership Update Required' : 'No Membership Update' }}
+                  </label>
                 </div>
+                <small class="form-text text-muted">
+                  Check this box if customer membership information needs to be updated
+                </small>
               </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-top">
+            <h6 class="mb-3">
+              <i class="fas fa-list text-primary mr-1"></i> Order Parts &amp; QuiviCare Coverage
+            </h6>
+
+            <div v-if="loadingParts" class="text-muted">
+              <span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+              Loading parts...
+            </div>
+
+            <div v-else-if="orderParts.length === 0" class="text-muted">
+              No parts found for this order.
+            </div>
+
+            <div v-else class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead class="thead-light">
+                  <tr>
+                    <th>Part</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-right">Price</th>
+                    <th class="text-right">Subtotal</th>
+                    <th class="text-center">QuiviCare</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="part in orderParts" :key="part.id">
+                    <td>{{ part.product_name }}</td>
+                    <td class="text-center">{{ part.pro_qty }}</td>
+                    <td class="text-right">{{ formatCurrency(part.pro_price) }}</td>
+                    <td class="text-right">{{ formatCurrency(part.sub_total) }}</td>
+                    <td class="text-center">
+                      <span class="badge" :class="isPartCovered(part) ? 'badge-success' : 'badge-secondary'">
+                        {{ isPartCovered(part) ? 'Covered' : 'Not Covered' }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="text-right font-weight-bold">Covered by QuiviCare</td>
+                    <td class="text-right font-weight-bold">{{ formatCurrency(coveredPartsTotal) }}</td>
+                    <td class="text-center font-weight-bold">{{ coveredPartsCount }} Covered</td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
           </div>
 
@@ -275,7 +331,7 @@
                 <p><strong>Customer:</strong> {{ careData.customer.full_name }}</p>
                 <p><strong>Care Tier:</strong> {{ selectedCare ? selectedCare.name : 'N/A' }}</p>
                 <p><strong>Price:</strong> {{ formatCurrency(form.price) }}</p>
-                <p><strong>Membership:</strong> {{ careData.membership_active ? 'Active' : 'Expired' }} ({{ careData.membership_remaining || 'N/A' }})</p>
+                <p><strong>Membership Update:</strong> {{ form.update_membership ? 'Required' : 'Not Required' }}</p>
               </div>
             </div>
           </div>
@@ -310,13 +366,16 @@ export default {
         order_id: '',
         lkp_care_id: '',
         total_part: '',
-        price: ''
+        price: '',
+        update_membership: false
       },
       selectedCustomer: null,
       selectedOrder: null,
       selectedCare: null,
+      orderParts: [],
       loading: false,
       loadingCustomers: false,
+      loadingParts: false,
       deleting: false,
       showDeleteModal: false,
       showSuccessModal: false,
@@ -329,6 +388,14 @@ export default {
         return this.orders;
       }
       return this.orders.filter(order => order.customer_id == this.form.customer_id);
+    },
+    coveredPartsTotal() {
+      return this.orderParts
+        .filter(part => this.isPartCovered(part))
+        .reduce((sum, part) => sum + (parseFloat(part.sub_total) || 0), 0);
+    },
+    coveredPartsCount() {
+      return this.orderParts.filter(part => this.isPartCovered(part)).length;
     }
   },
   mounted() {
@@ -398,7 +465,8 @@ export default {
           order_id: this.careData.order_id,
           lkp_care_id: this.careData.lkp_care_id,
           total_part: this.careData.total_part || '',
-          price: this.careData.price || ''
+          price: this.careData.price || '',
+          update_membership: !!this.careData.update_membership
         };
 
         // Set selected references
@@ -411,6 +479,10 @@ export default {
         if (this.careData.care) {
           this.selectedCare = this.careData.care;
         }
+
+        if (this.careData.order_id) {
+          this.fetchOrderParts(this.careData.order_id);
+        }
       } catch (error) {
         console.error('Error fetching care data:', error);
         if (error.response && error.response.status === 404) {
@@ -422,6 +494,23 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+
+    async fetchOrderParts(orderId) {
+      this.loadingParts = true;
+      try {
+        const response = await axios.get(`/api/order/get/${orderId}`);
+        this.orderParts = response.data.details || [];
+      } catch (error) {
+        console.error('Error fetching order parts:', error);
+        this.orderParts = [];
+      } finally {
+        this.loadingParts = false;
+      }
+    },
+
+    isPartCovered(part) {
+      return part.is_care === 1 || part.is_care === true || part.is_care === '1';
     },
 
     async fetchCustomers() {
@@ -468,6 +557,10 @@ export default {
       this.selectedCare = this.cares.find(c => c.id == this.form.lkp_care_id) || null;
     },
 
+    onMembershipToggle() {
+      // Manual override — persisted to care_data.update_membership on save.
+    },
+
     calculatePartsValue() {
       if (!this.selectedOrder) {
         Swal.fire('Info', 'Please select an order first', 'info');
@@ -493,7 +586,8 @@ export default {
         order_id: this.careData.order_id,
         lkp_care_id: this.careData.lkp_care_id,
         total_part: this.careData.total_part || '',
-        price: this.careData.price || ''
+        price: this.careData.price || '',
+        update_membership: !!this.careData.update_membership
       };
 
       if (this.careData.customer) {

@@ -102,7 +102,9 @@ class OrderController extends Controller
                     $approvedAt = Carbon::parse($order->approved_at);
                     $expiryDate = $approvedAt->copy()->addMonths(6);
 
-                    $order->care_price = $order->care_data->first()->price;
+                    // No CareData exists when the customer opted out
+                    // (skip_quivicare) at checkout -- guard against the null.
+                    $order->care_price = optional($order->care_data->first())->price;
                     // dd($order->price);
 
                     if ($today->gt($expiryDate)) {
@@ -156,7 +158,9 @@ class OrderController extends Controller
                     $approvedAt = Carbon::parse($order->approved_at);
                     $expiryDate = $approvedAt->copy()->addMonths(6);
 
-                    $order->care_price = $order->care_data->first()->price;
+                    // No CareData exists when the customer opted out
+                    // (skip_quivicare) at checkout -- guard against the null.
+                    $order->care_price = optional($order->care_data->first())->price;
 
                     if ($today->gt($expiryDate)) {
                         $order->time_remaining = "Expired";
@@ -614,23 +618,33 @@ class OrderController extends Controller
 
                 // Only create/update serve when approving
                 $serveResponse = $this->updateserve($request, $order, $id);
-                $careResponse = $this->updatecare($request, $order, $id);
                 // dd($request->all());
 
                 // Check if responses are valid
-                if (!$serveResponse || !$careResponse) {
-                    throw new \Exception('Failed to get response from serve or care functions');
+                if (!$serveResponse) {
+                    throw new \Exception('Failed to get response from serve function');
                 }
 
                 // Decode responses
                 $serveData = json_decode($serveResponse->getContent(), true);
-                $careData = json_decode($careResponse->getContent(), true);
 
                 if (!$serveData['success']) {
                     throw new \Exception('Failed to update serve data: ' . ($serveData['error'] ?? $serveData['message'] ?? 'Unknown error'));
                 }
-                if (!$careData['success']) {
-                    throw new \Exception('Failed to update care data: ' . ($careData['error'] ?? $careData['message'] ?? 'Unknown error'));
+
+                // Customer opted out of QuiviCare at checkout — skip creating/updating it.
+                if (!$order->skip_quivicare) {
+                    $careResponse = $this->updatecare($request, $order, $id);
+
+                    if (!$careResponse) {
+                        throw new \Exception('Failed to get response from care function');
+                    }
+
+                    $careData = json_decode($careResponse->getContent(), true);
+
+                    if (!$careData['success']) {
+                        throw new \Exception('Failed to update care data: ' . ($careData['error'] ?? $careData['message'] ?? 'Unknown error'));
+                    }
                 }
             } else {
                 $order->approved_at = null;
@@ -894,9 +908,13 @@ class OrderController extends Controller
                 ];
             });
 
-        $careDistribution = Order::with('care')
-            ->select('care_id', DB::raw('COUNT(*) as count'))
-            ->groupBy('care_id')
+        // Grouped from CareData.lkp_care_id (the actual assigned tier) rather
+        // than Order.care_id, which is only set provisionally at order-creation
+        // time and can drift out of sync — CareData's tier is recalculated from
+        // eligible-parts total at approval and is what the QuiviCare list shows.
+        $careDistribution = CareData::with('care')
+            ->select('lkp_care_id', DB::raw('COUNT(*) as count'))
+            ->groupBy('lkp_care_id')
             ->get()
             ->map(function($item) {
                 return [

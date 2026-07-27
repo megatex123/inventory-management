@@ -141,7 +141,7 @@
                                                         Number(data.craft && data.craft.fee ? data.craft.fee : 0) +
                                                         Number(data.total || 0) +
                                                         Number(data.serve && data.serve.fee ? data.serve.fee : 0) +
-                                                        Number(data.care && data.care.fee ? data.care.fee : 0)
+                                                        careFeeContribution(data)
                                                     ) }}</strong><br>
                                                     <small class="text-muted d-block">Total Pay:</small>
                                                     <strong class="text-success">RM{{ formatNumber(data.total) }}</strong>
@@ -338,6 +338,13 @@ export default {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
+        },
+        // Customer opted out of QuiviCare at checkout (skip_quivicare) -- no
+        // CareData was/will be created for this order, so its charge must
+        // not appear in the Total Amount at all.
+        careFeeContribution(data) {
+            if (data && data.skip_quivicare) return 0;
+            return (data && data.care_price) ? Number(data.care_price) : 0;
         },
         formatDate(date) {
             // UTC-based, matching allorder.vue's formatDate — avoids re-interpreting

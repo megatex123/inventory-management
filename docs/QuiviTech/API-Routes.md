@@ -25,7 +25,7 @@ Extra customer routes: `generate-update-link`, `approve`, plus custom `show`/`up
 - `ExtraController@vats`
 
 ## Meetings
-`MeetingController` (index/show/store/update/destroy), `MeetingDetailsController` (same pattern).
+`MeetingController` (index/show/store/update/destroy) generates `meeting_id` as `QV-MEET-XXXX`. `MeetingDetailsController` (prefix `meeting-details`) and `UatMeetingController` (prefix `uat-meeting`, added 2026-07-20) are **identical CRUD shapes over identical schemas** — index/store/show/update/destroy, `meeting_id` FK to `meetings`, no business-code generation of their own (both just use the DB auto-increment `id`). See [[Customer-Onboarding]] for why there are two of these.
 
 ## Serve/Care data — richer REST pattern (search, statistics, export, restore)
 - `prefix: serve-data` → `ServeDataController`: index, store, statistics, search, byCustomer, byOrder, exportToCSV, plus `{id}` show/update/destroy/restore
@@ -36,9 +36,21 @@ Extra customer routes: `generate-update-link`, `approve`, plus custom `show`/`up
 - `prefix: serve-mps` → `ServeMpsController`: index/store/statistics + `{id}` CRUD + search + restore
 - `prefix: serve-beks` → `ServeBekController`: CRUD + restore + `getByServeDataId` + `makeClaim`
 
-## Craft inspection (pre-build QC, "Phase 2")
+## Craft inspection (build QC, single Studio Inspection step as of 2026-07-25)
 - `GET /craft-inspections/statistics` — `CraftInspectionController@statistics`
-- `prefix: order/{orderId}/inspection/{round}` → `CraftInspectionController`: `show` (GET `/`), `storeItem`/`updateItem`/`destroyItem` (per-component checklist items), `complete` (POST `/complete`)
+- `prefix: order/{orderId}/inspection/{round}` → `CraftInspectionController`: `show` (GET `/`), `storeItem`/`updateItem`/`destroyItem` (per-component checklist items), `complete` (POST `/complete`). No `phase` segment — dropped 2026-07-25, see [[QuiviCraft]].
+
+## Performance testing (Phase 1 of 4 — Assembly & Boot — added 2026-07-25)
+- `prefix: order/{orderId}/performance-test/{round}` → `PerformanceTestController`: `show` (GET `/`), `update` (POST `/`, the report's own fields — cooling solution, Overall Result, Thermal Interface, Self QC, OS Config, Drivers, Applications), `updateItem` (POST `/items/{itemId}`, one of the 30 fixed checklist items), `complete` (POST `/complete`). No store/destroy item routes — the checklist is fixed/seeded, not user-managed. See [[QuiviCraft]].
+- **Phase 2 (Stress & Benchmark), added 2026-07-25** — same prefix, 3 more `PerformanceTestController` actions: `updateCpuResults` (POST `.../cpu-results`), `updateGpuResults` (POST `.../gpu-results`), `updateSystemStabilityResults` (POST `.../system-stability-results`). Each upserts that instrument's 1:1 child row and syncs the corresponding `overall_*` column on the parent `PerformanceTest`.
+- **Phase 3 (Memory/Storage/Cooling Validation), added 2026-07-26** — same prefix, 4 more `PerformanceTestController` actions: `updateMemoryResults` (POST `.../memory-results`), `updateStorageResults` (POST `.../storage-results`), `updateCoolingPerformanceResults` (POST `.../cooling-performance-results`), `updateCoolingSystemResults` (POST `.../cooling-system-results`). Same upsert-child-row-and-sync-`overall_*` pattern as Phase 2, bringing 7 of the 10 `overall_*` columns under section control across Phases 1-3 — the remaining 3 (`overall_display_output`/`overall_network_wireless`/`overall_usb_ports`) stay manually editable on the summary card pending Phase 4.
+- **Phase 4 (Connectivity & I/O: Display/Network/USB), added 2026-07-27 — completes Performance Testing** — same prefix, 6 more `PerformanceTestController` actions: `updateDisplayResults` (POST `.../display-results`), `updateNetworkResults` (POST `.../network-results`), `updateUsbResults` (POST `.../usb-results`), plus the first user-managed item list in Performance Testing — `storeUsbPort` (POST `.../usb-ports`, rear ports only), `updateUsbPort` (POST `.../usb-ports/{itemId}`), `destroyUsbPort` (DELETE `.../usb-ports/{itemId}`, rejects front-port targets with 422). All 10 `overall_*` columns on the summary card are now section-controlled read-only badges — none left manually editable.
+
+## OnSite Handover (QuiviCraft, added 2026-07-27)
+- `prefix: order/{orderId}/onsite-handover/{round}` → `OnsiteHandoverController`: `show` (GET `/`, also creates the row + generates `report_id` on first access, and returns several derived/read-only fields looked up from the order's CraftInspection/PerformanceTest/ServeData/CareData — not stored columns), then 11 section actions each posting only their own column subset of the same row: `updateReportInfo` (`.../report-info`), `updateCustomerInfo` (`.../customer-info`), `updateBuildInfo` (`.../build-info`), `updateStudioDocs` (`.../studio-docs`), `updateArrival` (`.../arrival`), `updateTransportation` (`.../transportation`), `updateAssembly` (`.../assembly`), `updatePostBuildHardware` (`.../post-build-hardware`), `updatePostBuildSoftware` (`.../post-build-software`), `updateCustomerAcceptance` (`.../customer-acceptance`), `updateAcknowledgement` (`.../acknowledgement`). No `complete` action — `status` is a normal field on `updateReportInfo`.
+
+## OnSite Handover (Studio, added 2026-07-28)
+- `prefix: order/{orderId}/onsite-handover-studio/{round}` → `OnsiteHandoverStudioController`: `show` (GET `/`, creates the row + generates `report_id` with the `OSH-STD-` prefix on first access, returns the same shape of derived/read-only fields as the QuiviCraft version), then 7 section actions each posting only their own column subset: `updateReportInfo` (`.../report-info`), `updateBuildInfo` (`.../build-info`), `updateStudioDocs` (`.../studio-docs`), `updateArrival` (`.../arrival`), `updatePostTransport` (`.../post-transport`), `updatePostHandover` (`.../post-handover`), `updateCustomerAcceptance` (`.../customer-acceptance`). No `complete` action, same as the QuiviCraft version.
 
 ## Customer progress management (2026-07-11 — replaced "Document management")
 - `prefix: customer-progress` → `CustomerProgressController`: `index`, `store`, `statistics`, then `{id}` sub-group: `show`, `update` (POST, not PUT — multipart optional file re-upload), `destroy`, `download`
@@ -53,6 +65,20 @@ Extra customer routes: `generate-update-link`, `approve`, plus custom `show`/`up
 - `prefix: inventory-movements` → `InventoryMovementController`: `index`, `store`, `statistics`, then `{id}` sub-group: `show`, `update` (PUT/PATCH), `destroy`
 - `store`/`update` accept `sku_code`/`destination` as plain strings, not IDs — the controller resolves or auto-creates the matching `MasterSku`/`Destination` row (`findOrCreateMasterSku`/`findOrCreateDestination`)
 - `prefix: destinations` → `DestinationController`: `index`, `store`, `update`, `destroy` — no dedicated UI page, only consumed by the movement form's datalist and by the auto-create path above
+
+## QuiviMerch / QuiviPlus / QuiviThread (built 2026-07-15, see [[QuiviMerch]] / [[QuiviPlus]] / [[QuiviThread]])
+All nine controllers below share one identical shape: `index`/`store`/`statistics`/`search` at the prefix root, then `{id}` sub-group `show`/`edit`/`update` (PUT+PATCH)/`destroy` — statics registered before the `{id}` wildcard group in every case (the `serve-mps` unreachable-`/search` bug is not repeated here).
+- `prefix: merch-items` → `MerchItemController` (`item_code` = `MI-QVMR-XXXX`)
+- `prefix: inv-merch` → `InvMerchController` (`inv_merch_id` = `I-QVMR-XXXX`)
+- `prefix: inv-excl-merch` → `InvExclMerchController` (`inv_excl_merch_id` = `IE-QVMR-XXXX`)
+- `prefix: merch-orders` → `MerchOrderController` (`merch_order_id` = `QVMOP-XXXX`)
+- `prefix: plus-services` → `PlusServiceController` (`service_code` = `PS-QVPL-XXXX`)
+- `prefix: plus-orders` → `PlusOrderController` (`plus_order_id` = `QVPL-XXXX`)
+- `prefix: thread-bom` → `ThreadBomController` — same CRUD shape **plus** `GET /thread-bom/resolve` (also registered before `{id}`), the BOM-resolution endpoint described in [[QuiviThread]]
+- `prefix: inv-thread` → `InvThreadController` (`inv_thread_id` = `I-QVTD-XXXX`)
+- `prefix: thread-orders` → `ThreadOrderController` (`thread_order_id` = `QVTD-XXXX`)
+
+All business codes above are generated the same way: `Model::count() + 1`, zero-padded to 4 digits, checked for uniqueness in a loop — not a DB sequence. All nine models use `SoftDeletes`, so `Model::count()` (unscoped, excludes soft-deleted rows by default) stays consistent with what's actually visible; a code only risks reuse if a row is force-deleted.
 
 ## Diagnostics
 - `GET /test-connection` — health check, returns timestamp/version
