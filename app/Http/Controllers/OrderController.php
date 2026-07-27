@@ -13,6 +13,7 @@ use App\Models\Categories;
 use App\Models\Order;
 use App\Models\OrderDetails;
 use App\Models\Customers;
+use App\Support\BusinessId;
 use App\Models\Products;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -362,25 +363,16 @@ class OrderController extends Controller
                     $message = 'Care data updated successfully';
                 } else {
                     $careType = Care::find($lkp_care_id);
+                    // Fallback prefix intentionally matches care_data_id's own 'QV-CARE-'
+                    // prefix below -- harmless, since BusinessId::next() scopes its
+                    // lookup to this specific column, not across columns.
                     $careTypeCode = $careType ? strtoupper(substr($careType->code, 0)) : 'QV-CARE';
-                    $lastCare = CareData::where('lkp_care_id', $lkp_care_id)
-                        ->orderBy('id', 'desc')
-                        ->first();
-
-                    $sequence = $lastCare ?
-                        intval(substr($lastCare->care_id, -4)) + 1 : 1;
-                    $sequenceNumber = str_pad($sequence, 4, '0', STR_PAD_LEFT);
-                    $careId = "{$careTypeCode}-{$sequenceNumber}";
-
-                    // Ensure uniqueness
-                    while (CareData::where('care_id', $careId)->exists()) {
-                        $sequence++;
-                        $sequenceNumber = str_pad($sequence, 4, '0', STR_PAD_LEFT);
-                        $careId = "{$careTypeCode}-{$sequenceNumber}";
-                    }
+                    $careId = BusinessId::next('care_data', 'care_id', "{$careTypeCode}-", 4);
+                    $careDataId = BusinessId::next('care_data', 'care_data_id', 'QV-CARE-', 6);
 
                     $careData = CareData::create([
                         'care_id' => $careId,
+                        'care_data_id' => $careDataId,
                         'customer_id' => $order->customer_id,
                         'order_id' => $order->id,
                         'lkp_care_id' => $lkp_care_id,
@@ -438,10 +430,7 @@ class OrderController extends Controller
                 $serve_pce_id = "PCE-2610-{$serveNumber}";
 
                 // Create new serve data if it doesn't exist
-                $totalServes = ServeData::count();
-                $nextId = $totalServes + 1;
-                $serveNumber = str_pad($nextId, 4, '0', STR_PAD_LEFT);
-                $serveId = "QV-SRV-{$serveNumber}";
+                $serveId = BusinessId::next('serve_data', 'serve_id', 'QV-SRV-', 6);
 
                 // Get serve type for QVSE CID generation based on order total
                 // QuiviServe tier — < RM7,000 Essential Kit, RM7,000-9,999 Prime
