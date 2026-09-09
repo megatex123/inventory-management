@@ -5,44 +5,32 @@ namespace App\Http\Controllers;
 use App\Models\MerchOrder;
 use App\Models\MerchOrderItem;
 use App\Models\MerchItem;
+use App\Models\InvMerch;
 use App\Models\Customers;
 use App\Models\Order;
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class MerchOrderController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     public function index(Request $request)
     {
         $query = MerchOrder::with(['customer', 'order', 'items.merchItem']);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
+        $this->applyEqualsFilter($query, $request, 'status', 'status');
+        $this->applyEqualsFilter($query, $request, 'customer_id', 'customer_id');
+        $this->applyLikeFilter($query, $request, 'search', 'merch_order_id');
 
-        if ($request->filled('customer_id')) {
-            $query->where('customer_id', $request->customer_id);
-        }
+        $this->resolveSortAndApply($query, $request, ['merch_order_id', 'status', 'created_at'], 'created_at', 'id', [], 'desc');
 
-        if ($request->filled('search')) {
-            $query->where('merch_order_id', 'LIKE', "%{$request->search}%");
-        }
+        $perPage = $this->resolvePerPage($request, 15);
+        $results = $query->paginate($perPage);
 
-        $query->orderBy($request->get('order_by', 'created_at'), $request->get('order_direction', 'desc'));
-
-        $results = $query->paginate($request->get('per_page', 15));
-
-        return response()->json([
-            'success' => true,
-            'data' => $results->items(),
-            'meta' => [
-                'total' => $results->total(),
-                'per_page' => $results->perPage(),
-                'current_page' => $results->currentPage(),
-                'last_page' => $results->lastPage(),
-            ],
-        ]);
+        return $this->paginatedResponse($results);
     }
 
     public function search(Request $request)
@@ -103,6 +91,36 @@ class MerchOrderController extends Controller
             return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $validator->errors()], 422);
         }
 
+        // Pre-flight stock check -- resolve every line's inv_merch counterpart
+        // (via the shared sku_code) BEFORE creating anything. A merch_items
+        // row with no matching inv_merch row (e.g. its sku_code has no live
+        // inventory counterpart) has nothing to check/deduct against and is
+        // silently skipped, not treated as an error.
+        $stockErrors = [];
+        foreach ($request->items as $line) {
+            $merchItem = MerchItem::find($line['merch_item_id']);
+            if (!$merchItem) {
+                continue; // caught by the 'exists' rule above; defensive only
+            }
+
+            $invMerch = InvMerch::where('sku_code', $merchItem->sku_code)->first();
+            if (!$invMerch) {
+                continue;
+            }
+
+            if ($invMerch->current_stock < $line['qty']) {
+                $stockErrors[] = "Insufficient stock for {$merchItem->name}: requested {$line['qty']}, only {$invMerch->current_stock} available";
+            }
+        }
+
+        if (!empty($stockErrors)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Insufficient stock',
+                'errors' => ['items' => $stockErrors],
+            ], 422);
+        }
+
         DB::beginTransaction();
         try {
             $nextId = MerchOrder::count() + 1;
@@ -131,6 +149,11 @@ class MerchOrderController extends Controller
                     'discount_applied' => $discountApplied,
                     'line_total' => $unitPrice * $line['qty'],
                 ]);
+
+                $invMerch = InvMerch::where('sku_code', $merchItem->sku_code)->first();
+                if ($invMerch) {
+                    $invMerch->decrement('current_stock', $line['qty']);
+                }
             }
 
             DB::commit();
@@ -205,16 +228,32 @@ class MerchOrderController extends Controller
 
     public function destroy($id)
     {
-        $order = MerchOrder::find($id);
+        $order = MerchOrder::with('items.merchItem')->find($id);
 
         if (!$order) {
             return response()->json(['success' => false, 'message' => 'Merch order not found'], 404);
         }
 
+        DB::beginTransaction();
         try {
+            foreach ($order->items as $item) {
+                if (!$item->merchItem) {
+                    continue;
+                }
+
+                $invMerch = InvMerch::where('sku_code', $item->merchItem->sku_code)->first();
+                if ($invMerch) {
+                    $invMerch->increment('current_stock', $item->qty);
+                }
+            }
+
             $order->delete();
+
+            DB::commit();
+
             return response()->json(['success' => true, 'message' => 'Merch order deleted successfully']);
         } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json(['success' => false, 'message' => 'Failed to delete merch order', 'error' => $e->getMessage()], 500);
         }
     }

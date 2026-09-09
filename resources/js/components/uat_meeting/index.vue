@@ -1,534 +1,207 @@
 <template>
-  <div>
-    <div class="row justify-content-center">
-      <div class="col-xl-12 col-lg-12 col-md-12">
-        <div class="card shadow-sm my-5">
-          <div class="card-body p-0">
-            <div class="row">
-              <div class="col-lg-12">
-                <!-- Card Header -->
-                <div class="card">
-                  <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <router-link to="/uat-meeting/create" class="btn btn-primary ml-3">
-                      Create UAT Meeting
-                    </router-link>
+  <div class="row justify-content-center">
+    <!-- Card Header -->
+    <div class="card">
+      <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h2 class="mb-1 font-weight-bold text-primary">UAT Meeting</h2>
+        <router-link to="/uat-meeting/create" class="btn btn-primary m-0">
+          UAT Meeting
+        </router-link>
+      </div>
 
-                    <h5 class="m-0 font-weight-bold text-primary">
-                      UAT Meeting
-                    </h5>
-                  </div>
+      <!-- Filter Section -->
+      <div class="row px-3 mb-3">
+        <div class="col-12">
+          <div class="card shadow-sm">
+            <div class="card-body py-2">
+              <div class="row align-items-center">
+                <div class="col-md-6">
+                  <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-filter mr-2"></i>Filters
+                  </h6>
+                </div>
+                <div class="col-md-6 text-right">
+                  <button
+                    @click="showFilters = !showFilters"
+                    class="btn btn-sm btn-outline-secondary"
+                  >
+                    <i class="fas" :class="showFilters ? 'fa-chevron-up' : 'fa-filter'"></i>
+                    {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+                  </button>
+                </div>
+              </div>
 
-                  <!-- Statistics Cards -->
-                  <div class="row mt-3 px-3">
-                    <div class="col-xl-3 col-md-6 mb-4">
-                      <div class="card border-left-primary shadow-sm h-100 py-2">
-                        <div class="card-body">
-                          <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                              <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Total Meetings
-                              </div>
-                              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ statistics.total }}
-                              </div>
-                            </div>
-                            <div class="col-auto">
-                              <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+              <transition name="filter-panel">
+              <div v-if="showFilters">
+              <div class="row mt-2">
+                <div class="col-md-12 text-right mb-2">
+                  <button
+                    @click="clearFilters"
+                    class="btn btn-sm btn-outline-secondary"
+                    :disabled="!hasActiveFilters"
+                  >
+                    <i class="fas fa-times mr-1"></i>Clear Filters
+                  </button>
+                </div>
+                <div class="col-md-12">
+                  <column-search-panel
+                      :columns="filterColumns"
+                      v-model="filters"
+                      :visible="true"
+                  />
+                </div>
+              </div>
 
-                    <div class="col-xl-3 col-md-6 mb-4">
-                      <div class="card border-left-success shadow-sm h-100 py-2">
-                        <div class="card-body">
-                          <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                              <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Gaming Meetings
-                              </div>
-                              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ statistics.gaming }}
-                              </div>
-                            </div>
-                            <div class="col-auto">
-                              <i class="fas fa-gamepad fa-2x text-gray-300"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="col-xl-3 col-md-6 mb-4">
-                      <div class="card border-left-info shadow-sm h-100 py-2">
-                        <div class="card-body">
-                          <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                              <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Work Meetings
-                              </div>
-                              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ statistics.work }}
-                              </div>
-                            </div>
-                            <div class="col-auto">
-                              <i class="fas fa-briefcase fa-2x text-gray-300"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="col-xl-3 col-md-6 mb-4">
-                      <div class="card border-left-warning shadow-sm h-100 py-2">
-                        <div class="card-body">
-                          <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                              <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                Avg Budget
-                              </div>
-                              <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                RM {{ formatPrice(statistics.avgBudget) }}
-                              </div>
-                            </div>
-                            <div class="col-auto">
-                              <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Filter Section -->
-                  <div class="row px-3 mb-3">
-                    <div class="col-12">
-                      <div class="card shadow-sm">
-                        <div class="card-body py-2">
-                          <div class="row align-items-center">
-                            <div class="col-md-6">
-                              <h6 class="m-0 font-weight-bold text-primary">
-                                <i class="fas fa-filter mr-2"></i>Filters
-                              </h6>
-                            </div>
-                            <div class="col-md-6 text-right">
-                              <button
-                                @click="clearFilters"
-                                class="btn btn-sm btn-outline-secondary"
-                                :disabled="!hasActiveFilters"
-                              >
-                                <i class="fas fa-times mr-1"></i>Clear Filters
-                              </button>
-                              <button
-                                @click="showFilters = !showFilters"
-                                class="btn btn-sm btn-outline-secondary ml-1"
-                              >
-                                <i class="fas" :class="showFilters ? 'fa-chevron-up' : 'fa-filter'"></i>
-                                {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
-                              </button>
-                            </div>
-                          </div>
-
-                          <transition name="filter-panel">
-                          <div v-if="showFilters">
-                          <div class="row mt-2">
-                            <div class="col-md-12">
-                              <column-search-panel
-                                  :columns="filterColumns"
-                                  v-model="filters"
-                                  :visible="true"
-                              />
-                            </div>
-                          </div>
-
-                          <!-- Active Filters Badges -->
-                          <div class="row mt-2" v-if="hasActiveFilters">
-                            <div class="col-12">
-                              <div class="d-flex flex-wrap gap-2">
-                                <span
-                                  v-for="(value, key) in activeFilters"
-                                  :key="key"
-                                  class="badge badge-info"
-                                >
-                                  {{ getFilterLabel(key, value) }}
-                                  <button
-                                    @click="removeFilter(key)"
-                                    class="badge badge-light ml-1 p-0 border-0"
-                                    style="background: transparent;"
-                                  >
-                                    <i class="fas fa-times"></i>
-                                  </button>
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                          </div>
-                          </transition>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Table -->
-                  <div class="table-responsive">
-                    <table class="table align-items-center table-flush">
-                      <thead class="thead-light">
-                        <tr>
-                          <th class="text-center align-top">Meeting ID</th>
-                          <th class="text-center align-top">Budget (RM)</th>
-                          <th class="text-center align-top">Reason & Play Mode</th>
-                          <th class="text-center align-top">Include Peripheral</th>
-                          <th class="text-center align-top">Theme Style</th>
-                          <th class="text-center align-top">Preference</th>
-                          <th class="text-center align-top">Exemption</th>
-                          <th class="text-center align-top">Features</th>
-                          <th class="text-center align-top">QV</th>
-                          <th class="text-center align-top">Target Date</th>
-                          <th class="text-center align-top">Target Location</th>
-                          <th class="text-center align-top">Actions</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        <tr v-for="detail in filteredMeetings" :key="detail.id">
-                          <!-- Meeting ID -->
-                          <td class="text-center">
-                            <span v-if="detail.meeting && detail.meeting.meeting_id">
-                              {{ detail.meeting.meeting_id }}<br>
-                              {{ detail.meeting.customer.full_name }}
-                            </span>
-                            <span v-else-if="detail.meeting_id">
-                              {{ detail.meeting_id }}
-                            </span>
-                            <span v-else class="text-muted">N/A</span>
-                          </td>
-
-                          <!-- Budget -->
-                          <td class="text-center">
-                            RM {{ formatPrice(detail.initial_budget) }}
-                          </td>
-
-                          <!-- Combined Reason & Play Mode -->
-                          <td class="text-center">
-                            <div class="d-flex flex-column align-items-center">
-                              <!-- Reason -->
-                              <div class="mb-1">
-                                <span v-if="detail.reason == 1" class="badge badge-primary">
-                                  <i class="fas fa-briefcase mr-1"></i> Work
-                                </span>
-                                <span v-else-if="detail.reason == 2" class="badge badge-success">
-                                  <i class="fas fa-gamepad mr-1"></i> Gaming
-                                </span>
-                                <span v-else class="text-muted">-</span>
-                              </div>
-
-                              <!-- Play Mode (only show if reason is Gaming) -->
-                              <div v-if="detail.reason == 2">
-                                <span v-if="detail.play_mode == 1" class="badge badge-info badge-sm">
-                                  <i class="fas fa-users mr-1"></i> Multiplayer
-                                </span>
-                                <span v-else-if="detail.play_mode == 2" class="badge badge-warning badge-sm">
-                                  <i class="fas fa-user mr-1"></i> Singleplayer
-                                </span>
-                                <span v-else class="badge badge-secondary badge-sm">
-                                  <i class="fas fa-question mr-1"></i> Not Specified
-                                </span>
-                              </div>
-                            </div>
-                          </td>
-
-                          <!-- Include Monitor -->
-                          <td class="text-center">
-                            <span v-if="detail.include_monitor" class="badge badge-light">
-                                <div class="feature-value">
-                                    <span :class="detail.include_monitor == 1 ? 'badge badge-success' : 'badge badge-danger'">
-                                    {{ detail.include_monitor == 1 ? 'Yes' : 'No' }}
-                                    </span>
-                                </div>
-                                <template v-if="detail.include_monitor == 1 ">
-                                    {{ detail.include_notes }}
-                                </template>
-                            </span>
-                            <span v-else class="text-muted">-</span>
-                          </td>
-
-                          <!-- Theme Style -->
-                          <td class="text-center">
-                            <span v-if="detail.theme_style" class="badge badge-dark">
-                              {{ detail.theme_style }}
-                            </span>
-                            <span v-else class="text-muted">-</span>
-                          </td>
-
-                          <!-- Preference -->
-                          <td class="text-center">
-                            {{ detail.preference || '-' }}
-                          </td>
-
-                          <!-- Exemption -->
-                          <td class="text-center">
-                            {{ detail.exemption || '-' }}
-                          </td>
-
-                          <!-- Features -->
-                          <td class="text-center" style="min-width: 200px;">
-                            <div class="features-table">
-                              <div class="feature-row d-flex justify-content-between mb-2">
-                                <div class="feature-label">
-                                  <i class="fas fa-shield-alt mr-1"></i>
-                                  <span class="font-weight-bold">Future Proof</span>
-                                </div>
-                                <div class="feature-value">
-                                  <span :class="detail.future_proof == 1 ? 'badge badge-success' : 'badge badge-danger'">
-                                    {{ detail.future_proof == 1 ? 'Yes' : 'No' }}
-                                  </span>
-                                </div>
-                              </div>
-                              <div class="feature-row d-flex justify-content-between mb-2">
-                                <div class="feature-label">
-                                  <i class="fas fa-box mr-1"></i>
-                                  <span class="font-weight-bold">Case</span>
-                                </div>
-                                <div class="feature-value">
-                                  <span v-if="detail.case_size == 1" class="badge badge-info">ITX</span>
-                                  <span v-else-if="detail.case_size == 2" class="badge badge-info">MATX</span>
-                                  <span v-else-if="detail.case_size == 3" class="badge badge-info">ATX</span>
-                                  <span v-else-if="detail.case_size == 4" class="badge badge-info">EATX</span>
-                                  <span v-else class="badge badge-secondary">-</span>
-                                </div>
-                              </div>
-                              <div class="feature-row d-flex justify-content-between mb-2">
-                                <div class="feature-label">
-                                  <i class="fas fa-water mr-1"></i>
-                                  <span class="font-weight-bold">AIO</span>
-                                </div>
-                                <div class="feature-value">
-                                  <span :class="detail.okay_with_aio == 1 ? 'badge badge-success' : 'badge badge-danger'">
-                                    {{ detail.okay_with_aio == 1 ? 'Yes' : 'No' }}
-                                  </span>
-                                </div>
-                              </div>
-                              <div class="feature-row d-flex justify-content-between">
-                                <div class="feature-label">
-                                  <i class="fas fa-server mr-1"></i>
-                                  <span class="font-weight-bold">GPU Sag</span>
-                                </div>
-                                <div class="feature-value">
-                                  <span :class="detail.gpu_sag == 1 ? 'badge badge-success' : 'badge badge-danger'">
-                                    {{ detail.gpu_sag == 1 ? 'Yes' : 'No' }}
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </td>
-
-                          <!-- QV Tags -->
-                          <td class="text-center">
-                            <div class="d-flex flex-column">
-                              <small class="mb-1">
-                                <span :class="detail.qvcrf_tag == 1 ? 'badge badge-success badge-sm' : 'badge badge-danger badge-sm'">
-                                  QVCRF: {{ detail.qvcrf_tag == 1 ? 'Yes' : 'No' }}
-                                </span>
-                              </small>
-                              <small class="mb-1">
-                                <span :class="detail.qvse == 1 ? 'badge badge-success badge-sm' : 'badge badge-danger badge-sm'">
-                                  QVSE: {{ detail.qvse == 1 ? 'Yes' : 'No' }}
-                                </span>
-                              </small>
-                              <small class="mb-1">
-                                <span :class="detail.qvca == 1 ? 'badge badge-success badge-sm' : 'badge badge-danger badge-sm'">
-                                  QVCA: {{ detail.qvca == 1 ? 'Yes' : 'No' }}
-                                </span>
-                              </small>
-                              <small>
-                                <span :class="detail.qvtd == 1 ? 'badge badge-success badge-sm' : 'badge badge-danger badge-sm'">
-                                  QVTD: {{ detail.qvtd == 1 ? 'Yes' : 'No' }}
-                                  <br>
-                                  <template v-if="detail.qvtd == 1 ">
-                                    Notes: {{ detail.qvtd_notes }}
-                                  </template>
-                                </span>
-                              </small>
-                            </div>
-                          </td>
-
-                          <!-- Target Date -->
-                          <td class="text-center">
-                            <span v-if="detail.target_build_date" class="badge badge-dark">
-                              {{ formatDate(detail.target_build_date) }}
-                            </span>
-                            <span v-else class="text-muted">-</span>
-                          </td>
-
-                          <!-- Target Location -->
-                          <td class="text-center">
-                            <span v-if="detail.target_location" class="badge badge-primary">
-                              {{ detail.target_location }}
-                            </span>
-                            <span v-else class="text-muted">-</span>
-                          </td>
-
-                          <!-- Actions -->
-                          <td class="text-center">
-                            <div class="btn-group" role="group">
-                              <router-link
-                                :to="`/uat-meeting/edit/${detail.id}`"
-                                class="btn btn-sm btn-primary mr-1"
-                                title="Edit"
-                              >
-                                <i class="fas fa-edit"></i>
-                              </router-link>
-                              <button
-                                class="btn btn-sm btn-danger"
-                                @click="deleteMeeting(detail.id)"
-                                title="Delete"
-                              >
-                                <i class="fas fa-trash"></i>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-
-                        <tr v-if="filteredMeetings.length === 0">
-                          <td colspan="12" class="text-center text-muted py-4">
-                            <i class="fas fa-inbox fa-2x mb-2"></i><br>
-                            No UAT meetings found.
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+              <!-- Active Filters Badges -->
+              <div class="row mt-2" v-if="hasActiveFilters">
+                <div class="col-12">
+                  <div class="d-flex flex-wrap gap-2">
+                    <span
+                      v-for="(value, key) in activeFilters"
+                      :key="key"
+                      class="badge badge-info"
+                    >
+                      {{ getFilterLabel(key, value) }}
+                      <button
+                        @click="removeFilter(key)"
+                        class="badge badge-light ml-1 p-0 border-0"
+                        style="background: transparent;"
+                      >
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </span>
                   </div>
                 </div>
               </div>
+              </div>
+              </transition>
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-responsive">
+        <table class="table align-items-center table-flush">
+          <thead class="thead-light">
+            <tr>
+              <th class="text-center align-top">#</th>
+              <th class="text-center align-top">UAT Meeting ID</th>
+              <th class="text-center align-top">Meeting</th>
+              <th class="text-center align-top">QV-BLDP ID</th>
+              <th class="text-center align-top">Customer Approval</th>
+              <th class="text-center align-top">Changes Required</th>
+              <sortable-th label="Target Build Date" sort-key="target_build_date" :current-sort="sortState" @sort="onSort" />
+              <th class="text-center align-top">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody v-if="loading">
+            <tr><td colspan="8" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></td></tr>
+          </tbody>
+          <tbody v-else>
+            <tr v-for="(detail, index) in uatMeetings" :key="detail.id">
+              <td class="align-middle text-center">{{ (meta.current_page - 1) * meta.per_page + index + 1 }}</td>
+              <td class="align-middle font-weight-bold">{{ detail.uat_id }}</td>
+              <td class="align-middle">
+                {{ detail.meeting ? detail.meeting.meeting_id : '-' }}
+                <small v-if="detail.meeting && detail.meeting.customer" class="d-block text-muted">{{ detail.meeting.customer.full_name }}</small>
+              </td>
+              <td class="align-middle">{{ detail.order_id || '-' }}</td>
+              <td class="align-middle">
+                <span :class="{
+                  'badge badge-warning': detail.customer_approval === 'pending',
+                  'badge badge-success': detail.customer_approval === 'approved',
+                  'badge badge-danger': detail.customer_approval === 'rejected',
+                }">{{ detail.customer_approval || 'pending' }}</span>
+              </td>
+              <td class="align-middle text-center">
+                <span :class="{
+                  'badge badge-info': detail.changes_required === true,
+                  'badge badge-secondary': detail.changes_required === false,
+                  'badge badge-light': detail.changes_required === null || detail.changes_required === undefined,
+                }">{{ detail.changes_required === true ? 'Yes' : (detail.changes_required === false ? 'No' : '-') }}</span>
+              </td>
+              <td class="align-middle">{{ detail.target_build_date ? detail.target_build_date.slice(0, 10) : '-' }}</td>
+
+              <!-- Actions -->
+              <td class="text-center">
+                <div class="btn-group" role="group">
+                  <router-link
+                    :to="`/uat-meeting/edit/${detail.id}`"
+                    class="btn btn-sm btn-primary mr-1"
+                    title="Edit"
+                  >
+                    <i class="fas fa-edit"></i>
+                  </router-link>
+                  <button
+                    class="btn btn-sm btn-danger"
+                    @click="deleteMeeting(detail.id)"
+                    title="Delete"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr v-if="uatMeetings.length === 0">
+              <td colspan="8" class="text-center text-muted py-4">
+                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                No UAT meetings found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer">
+        <pagination-control :meta="meta" @page-change="onPageChange" @per-page-change="onPerPageChange" />
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import axios from 'axios';
 import Swal from 'sweetalert2';
 import ColumnSearchPanel from '../shared/ColumnSearchPanel.vue';
+import PaginationControl from '../shared/PaginationControl.vue';
+import SortableTh from '../shared/SortableTh.vue';
+import sortablePaginationMixin from '../../mixins/sortablePagination';
+
+const EMPTY_FILTERS = {
+  search: '',
+  customerApproval: '',
+  changesRequired: '',
+};
 
 export default {
-  components: { ColumnSearchPanel },
+  mixins: [sortablePaginationMixin],
+  components: { ColumnSearchPanel, PaginationControl, SortableTh },
   data() {
     return {
       uatMeetings: [],
+      loading: true,
       showFilters: false,
-      filterColumns: [
-        { key: 'search', label: 'Meeting ID / Theme / Preference / Exemption / Location', type: 'text' },
-        { key: 'reason', label: 'Reason', type: 'select', options: [
-          { value: '1', label: 'Work' },
-          { value: '2', label: 'Gaming' },
-        ] },
-        { key: 'budgetRange', label: 'Budget Range', type: 'select', options: [
-          { value: 'low', label: 'Low (< RM 7,000)' },
-          { value: 'medium', label: 'Medium (RM 7,000 - 10,000)' },
-          { value: 'high', label: 'High (> RM 10,000)' },
-        ] },
-        { key: 'caseSize', label: 'Case Size', type: 'select', options: [
-          { value: '1', label: 'ITX' },
-          { value: '2', label: 'MATX' },
-          { value: '3', label: 'ATX' },
-        ] },
-        { key: 'features', label: 'Features', type: 'select', options: [
-          { value: 'future_proof', label: 'Future Proof' },
-          { value: 'aio', label: 'AIO Compatible' },
-          { value: 'gpu_sag', label: 'GPU Sag Concern' },
-          { value: 'rgb', label: 'RGB Needed' },
-        ] },
-      ],
-      statistics: {
-        total: 0,
-        gaming: 0,
-        work: 0,
-        avgBudget: 0,
-        futureProof: 0,
-        withMonitor: 0
-      },
-      filters: {
-        search: '',
-        reason: '',
-        budgetRange: '',
-        caseSize: '',
-        features: ''
-      }
+      filters: { ...EMPTY_FILTERS },
+      sortState: { key: 'created_at', dir: 'desc' },
+      meta: { total: 0, per_page: 10, current_page: 1, last_page: 1 }
     };
   },
-  mounted() {
-    this.fetchUatMeetings();
-  },
   computed: {
-    filteredMeetings() {
-      let filtered = this.uatMeetings;
-
-      // Apply text search
-      if (this.filters.search) {
-        const keyword = this.filters.search.toLowerCase();
-        filtered = filtered.filter(detail => {
-          // Existing search logic
-          if (detail.meeting && detail.meeting.meeting_id &&
-              detail.meeting.meeting_id.toLowerCase().includes(keyword)) {
-            return true;
-          }
-          if (detail.meeting_id && detail.meeting_id.toString().includes(keyword)) {
-            return true;
-          }
-          if (detail.reason) {
-            const reasonText = detail.reason == 1 ? 'work' : 'gaming';
-            if (reasonText.includes(keyword)) return true;
-          }
-          if (detail.reason == 2 && detail.play_mode) {
-            const playModeText = detail.play_mode == 1 ? 'multiplayer' : 'singleplayer';
-            if (playModeText.includes(keyword)) return true;
-          }
-          return (
-            (detail.theme_style && detail.theme_style.toLowerCase().includes(keyword)) ||
-            (detail.preference && detail.preference.toLowerCase().includes(keyword)) ||
-            (detail.exemption && detail.exemption.toLowerCase().includes(keyword)) ||
-            (detail.target_location && detail.target_location.toLowerCase().includes(keyword))
-          );
-        });
-      }
-
-      // Apply advanced filters
-      if (this.filters.reason) {
-        filtered = filtered.filter(detail => detail.reason == this.filters.reason);
-      }
-
-      if (this.filters.budgetRange) {
-        filtered = filtered.filter(detail => {
-          const budget = detail.initial_budget || 0;
-          switch (this.filters.budgetRange) {
-            case 'low': return budget < 7000;
-            case 'medium': return budget >= 7000 && budget <= 10000;
-            case 'high': return budget > 10000;
-            default: return true;
-          }
-        });
-      }
-
-      if (this.filters.caseSize) {
-        filtered = filtered.filter(detail => detail.case_size == this.filters.caseSize);
-      }
-
-      if (this.filters.features) {
-        filtered = filtered.filter(detail => {
-          switch (this.filters.features) {
-            case 'future_proof': return detail.future_proof == 1;
-            case 'aio': return detail.okay_with_aio == 1;
-            case 'gpu_sag': return detail.gpu_sag == 1;
-            case 'rgb': return detail.need_rgb == 1;
-            default: return true;
-          }
-        });
-      }
-
-      return filtered;
+    filterColumns() {
+      return [
+        { key: 'search', label: 'UAT ID / Budget Change / Parts Changes / Notes', type: 'text' },
+        { key: 'customerApproval', label: 'Customer Approval', type: 'select', options: [
+          { value: 'pending', label: 'Pending' },
+          { value: 'approved', label: 'Approved' },
+          { value: 'rejected', label: 'Rejected' },
+        ] },
+        { key: 'changesRequired', label: 'Changes Required', type: 'select', options: [
+          { value: '1', label: 'Yes' },
+          { value: '0', label: 'No' },
+        ] },
+      ];
     },
     hasActiveFilters() {
       return Object.values(this.filters).some(value => value !== '');
@@ -544,33 +217,25 @@ export default {
     }
   },
   methods: {
-    formatPrice(value) {
-      return value ? Number(value).toLocaleString('en-MY', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }) : '0.00';
-    },
-    formatDate(date) {
-      if (!date) return '';
-      try {
-        const d = new Date(date);
-        if (isNaN(d.getTime())) return date;
+    fetchList() {
+      this.loading = true;
+      const params = {
+        page: this.meta.current_page,
+        per_page: this.meta.per_page,
+        sort_by: this.sortState.key,
+        sort_dir: this.sortState.dir,
+        search: this.filters.search,
+        customerApproval: this.filters.customerApproval,
+        changesRequired: this.filters.changesRequired,
+      };
+      Object.keys(params).forEach(key => {
+        if (params[key] === '') delete params[key];
+      });
 
-        const day = String(d.getDate()).padStart(2, '0');
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year = d.getFullYear();
-
-        return `${day}-${month}-${year}`;
-      } catch (error) {
-        return date;
-      }
-    },
-    fetchUatMeetings() {
-      axios.get('/api/uat-meeting')
+      axios.get('/api/uat-meeting', { params })
         .then(res => {
-          console.log('Fetched UAT meeting:', res.data);
-          this.uatMeetings = res.data;
-          this.calculateStatistics();
+          this.uatMeetings = res.data.data;
+          this.meta = res.data.meta;
         })
         .catch(error => {
           console.error('Error fetching UAT meeting:', error);
@@ -579,51 +244,13 @@ export default {
             title: 'Error',
             text: 'Failed to load UAT meeting'
           });
+        })
+        .finally(() => {
+          this.loading = false;
         });
     },
-    calculateStatistics() {
-      if (this.uatMeetings.length === 0) {
-        this.statistics = { total: 0, gaming: 0, work: 0, avgBudget: 0, futureProof: 0, withMonitor: 0 };
-        return;
-      }
-
-      // Total count
-      this.statistics.total = this.uatMeetings.length;
-
-      // Gaming vs Work count
-      this.statistics.gaming = this.uatMeetings.filter(d => d.reason == 2).length;
-      this.statistics.work = this.uatMeetings.filter(d => d.reason == 1).length;
-
-      // Average budget
-      const budgets = this.uatMeetings
-        .filter(d => d.initial_budget && d.initial_budget > 0)
-        .map(d => Number(d.initial_budget));
-
-      if (budgets.length > 0) {
-        const sum = budgets.reduce((a, b) => a + b, 0);
-        this.statistics.avgBudget = Math.round(sum / budgets.length);
-      } else {
-        this.statistics.avgBudget = 0;
-      }
-
-      // Future proof count
-      this.statistics.futureProof = this.uatMeetings.filter(d => d.future_proof == 1).length;
-
-      // With monitor count
-      this.statistics.withMonitor = this.uatMeetings.filter(d => d.include_monitor == 1).length;
-    },
-    applyFilters() {
-      // Filters are applied automatically through computed property
-      // This method is triggered by filter change events
-    },
     clearFilters() {
-      this.filters = {
-        search: '',
-        reason: '',
-        budgetRange: '',
-        caseSize: '',
-        features: ''
-      };
+      this.filters = { ...EMPTY_FILTERS };
     },
     removeFilter(filterKey) {
       if (this.filters[filterKey] !== undefined) {
@@ -632,25 +259,14 @@ export default {
     },
     getFilterLabel(key, value) {
       const labels = {
-        reason: {
-          '1': 'Work',
-          '2': 'Gaming'
+        customerApproval: {
+          'pending': 'Pending',
+          'approved': 'Approved',
+          'rejected': 'Rejected'
         },
-        budgetRange: {
-          'low': 'Low Budget',
-          'medium': 'Medium Budget',
-          'high': 'High Budget'
-        },
-        caseSize: {
-          '1': 'ITX',
-          '2': 'MATX',
-          '3': 'ATX'
-        },
-        features: {
-          'future_proof': 'Future Proof',
-          'aio': 'AIO Compatible',
-          'gpu_sag': 'GPU Sag Concern',
-          'rgb': 'RGB Needed'
+        changesRequired: {
+          '1': 'Yes',
+          '0': 'No'
         }
       };
 
@@ -676,10 +292,10 @@ export default {
         if (result.isConfirmed) {
           axios.delete(`/api/uat-meeting/${id}`)
             .then(() => {
-              // Remove from local array
-              this.uatMeetings = this.uatMeetings.filter(detail => detail.id !== id);
-              // Recalculate statistics
-              this.calculateStatistics();
+              if (this.uatMeetings.length === 1 && this.meta.current_page > 1) {
+                this.meta.current_page -= 1;
+              }
+              this.fetchList();
 
               Swal.fire(
                 'Deleted!',
@@ -698,17 +314,19 @@ export default {
         }
       });
     },
-    getReasonText(reason, playMode) {
-      if (reason == 1) return 'Work';
-      if (reason == 2) {
-        let text = 'Gaming';
-        if (playMode == 1) text += ' (Multiplayer)';
-        else if (playMode == 2) text += ' (Singleplayer)';
-        return text;
-      }
-      return 'Not Specified';
-    }
-  }
+  },
+  watch: {
+    filters: {
+      handler() {
+        this.meta.current_page = 1;
+        this.fetchList();
+      },
+      deep: true
+    },
+  },
+  created() {
+    this.fetchList();
+  },
 };
 </script>
 
@@ -757,20 +375,6 @@ export default {
   font-size: 0.9em;
 }
 
-/* Statistics Cards */
-.card.border-left-primary {
-  border-left: 0.25rem solid #4e73df !important;
-}
-.card.border-left-success {
-  border-left: 0.25rem solid #1cc88a !important;
-}
-.card.border-left-info {
-  border-left: 0.25rem solid #36b9cc !important;
-}
-.card.border-left-warning {
-  border-left: 0.25rem solid #f6c23e !important;
-}
-
 /* Filter Section */
 .filter-card {
   background-color: #f8f9fc;
@@ -806,10 +410,6 @@ export default {
 
   .filter-card .col-md-3 {
     margin-bottom: 10px;
-  }
-
-  .statistics-cards .col-xl-3 {
-    margin-bottom: 15px;
   }
 }
 

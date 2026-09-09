@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use App\Models\MasterSku;
 use App\Models\Suppliers;
 use Illuminate\Http\Request;
@@ -10,41 +11,31 @@ use Illuminate\Support\Facades\Validator;
 
 class MasterSkuController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     public function index(Request $request)
     {
         $query = MasterSku::with(['suppliers']);
 
-        if ($request->filled('supplier_id')) {
-            $query->where('supplier_id', $request->supplier_id);
-        }
+        $this->applyEqualsFilter($query, $request, 'supplier_id', 'supplier_id');
+        $this->applyEqualsFilter($query, $request, 'lkp_status_sku', 'lkp_status_sku');
 
-        if ($request->filled('lkp_status_sku')) {
-            $query->where('lkp_status_sku', $request->lkp_status_sku);
-        }
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('sku_code', 'LIKE', "%{$search}%")
-                    ->orWhere('product_name', 'LIKE', "%{$search}%")
-                    ->orWhere('from', 'LIKE', "%{$search}%");
+        $search = $request->input('search');
+        if (is_scalar($search) && $search !== '') {
+            $escaped = addcslashes((string) $search, '%_\\');
+            $query->where(function ($q) use ($escaped) {
+                $q->where('sku_code', 'LIKE', '%' . $escaped . '%')
+                    ->orWhere('product_name', 'LIKE', '%' . $escaped . '%')
+                    ->orWhere('from', 'LIKE', '%' . $escaped . '%');
             });
         }
 
-        $query->orderBy($request->get('order_by', 'created_at'), $request->get('order_direction', 'desc'));
+        $this->resolveSortAndApply($query, $request, ['sku_code', 'product_name', 'unit_type', 'cost', 'created_at'], 'created_at', 'id', ['cost'], 'desc');
 
-        $results = $query->paginate($request->get('per_page', 15));
+        $perPage = $this->resolvePerPage($request, 15);
+        $results = $query->paginate($perPage);
 
-        return response()->json([
-            'success' => true,
-            'data' => $results->items(),
-            'meta' => [
-                'total' => $results->total(),
-                'per_page' => $results->perPage(),
-                'current_page' => $results->currentPage(),
-                'last_page' => $results->lastPage(),
-            ],
-        ]);
+        return $this->paginatedResponse($results);
     }
 
     public function search(Request $request)
@@ -104,14 +95,13 @@ class MasterSkuController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'sku_code' => 'required|string|max:50|unique:master_sku,sku_code',
             'product_name' => 'nullable|string|max:50',
             'supplier_id' => 'nullable|exists:suppliers,id',
             'product_raw_id' => 'nullable|exists:product_raw,id',
             'from' => 'nullable|string|max:50',
             'cost' => 'nullable|numeric|min:0',
             'unit_type' => 'nullable|string|max:50',
-            'lkp_status_sku' => 'nullable|integer|between:1,7',
+            'lkp_status_sku' => 'nullable|integer|between:1,8',
         ]);
 
         if ($validator->fails()) {
@@ -120,8 +110,12 @@ class MasterSkuController extends Controller
 
         DB::beginTransaction();
         try {
+            // sku_code is always system-generated, never client-supplied --
+            // QV-MSKU-000001, QV-MSKU-000002, ... (see BusinessId::next()).
+            $skuCode = \App\Support\BusinessId::next('master_sku', 'sku_code', 'QV-MSKU-', 6);
+
             $masterSku = MasterSku::create([
-                'sku_code' => $request->sku_code,
+                'sku_code' => $skuCode,
                 'product_name' => $request->product_name,
                 'supplier_id' => $request->supplier_id,
                 'product_raw_id' => $request->product_raw_id,
@@ -160,7 +154,7 @@ class MasterSkuController extends Controller
             'from' => 'nullable|string|max:50',
             'cost' => 'nullable|numeric|min:0',
             'unit_type' => 'nullable|string|max:50',
-            'lkp_status_sku' => 'nullable|integer|between:1,7',
+            'lkp_status_sku' => 'nullable|integer|between:1,8',
         ]);
 
         if ($validator->fails()) {
@@ -207,7 +201,7 @@ class MasterSkuController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'lkp_status_sku' => 'required|integer|between:1,7',
+            'lkp_status_sku' => 'required|integer|between:1,8',
         ]);
 
         if ($validator->fails()) {

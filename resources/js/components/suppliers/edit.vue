@@ -69,23 +69,14 @@
                                                 </div>
                                                 <div class="col-md-6 mb-3">
                                                     <label class="small font-weight-bold text-muted">Photo</label>
-                                                    <div class="custom-file">
-                                                        <input type="file" @change='onFileSelect' class="custom-file-input" id="photoInputEdit" accept="image/jpeg,image/jpg,image/png">
-                                                        <label class="custom-file-label" for="photoInputEdit" id="photoLabelEdit">
-                                                            {{ photoFileName || 'Choose new file (optional)' }}
-                                                        </label>
+                                                    <div class="photo-upload-btn" :class="{ 'has-photo': previewPhoto || form.photo }" title="Click to change photo">
+                                                        <img v-if="previewPhoto || form.photo" :src="previewPhoto || form.photo" alt="photo">
+                                                        <input type="file" @change='onFileSelect' accept="image/jpeg,image/jpg,image/png">
                                                     </div>
-                                                    <small class="text-danger" v-if='errors.photo'>{{ errors.photo[0] }}</small>
+                                                    <small class="text-success d-block" v-if='displayPhotoName'>Uploaded: {{ displayPhotoName }}</small>
+                                                    <small class="text-muted d-block" v-if='previewPhoto || form.photo'>Click the photo above to replace it</small>
+                                                    <small class="text-danger d-block" v-if='errors.photo'>{{ errors.photo[0] }}</small>
                                                     <small class="text-muted d-block">Max size: 1MB. Supported: JPG, PNG, JPEG</small>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group" v-if="form.photo || previewPhoto">
-                                            <div class="form-row">
-                                                <div class="col-md-12 text-center">
-                                                    <p class="small text-muted mb-2">{{ previewPhoto ? 'New Photo Preview:' : 'Current Photo:' }}</p>
-                                                    <img :src="previewPhoto || form.photo" class="img-thumbnail" width="150" height="150" alt="Preview">
                                                 </div>
                                             </div>
                                         </div>
@@ -153,6 +144,17 @@
             }
         },
         computed: {
+            // Shows the freshly-picked file's real name if one was just
+            // selected; otherwise derives a display name from the existing
+            // stored photo's path (not the original upload filename --
+            // that isn't stored/returned separately by this API).
+            displayPhotoName() {
+                if (this.photoFileName) return this.photoFileName;
+                if (this.originalPhoto && !this.originalPhoto.startsWith('data:')) {
+                    return this.originalPhoto.split('/').pop();
+                }
+                return null;
+            },
             formattedPhone: {
                 get() {
                     return this.form.phone;
@@ -209,9 +211,6 @@
                     this.form.photo = event.target.result;
                 };
                 reader.readAsDataURL(file);
-
-                // Update the label text
-                document.getElementById('photoLabelEdit').textContent = file.name;
             },
 
             suppliersUpdate() {
@@ -249,13 +248,37 @@
 </script>
 
 <style scoped>
-.custom-file-label::after {
-    content: "Browse";
+.photo-upload-btn {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    border: 1px dashed #adb5bd;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
 }
-
-.img-thumbnail {
+.photo-upload-btn img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border: 2px solid #dee2e6;
+}
+.photo-upload-btn input[type="file"] {
+    font-size: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.photo-upload-btn:not(.has-photo)::before {
+    content: '+';
+    font-size: 1.5rem;
+    color: #adb5bd;
+    pointer-events: none;
 }
 
 .btn:disabled {

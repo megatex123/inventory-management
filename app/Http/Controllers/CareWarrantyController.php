@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\CareWarranty;
 use App\Models\CareData;
+use App\Models\InvCare;
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +14,64 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class CareWarrantyController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     public function index(Request $request)
+    {
+        $query = $this->buildCareWarrantyQuery($request);
+
+        $this->resolveSortAndApply($query, $request, ['care_warranty_id', 'care_invoice_id', 'product_id', 'created_at'], 'created_at', 'id', [], 'desc');
+
+        $perPage = $this->resolvePerPage($request, 10);
+        $careWarranties = $query->paginate($perPage);
+
+        $transformedData = collect($careWarranties->items())->map(function ($item) {
+            return $this->formatCareWarantyItem($item);
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $transformedData,
+            'meta' => [
+                'total' => $careWarranties->total(),
+                'per_page' => $careWarranties->perPage(),
+                'current_page' => $careWarranties->currentPage(),
+                'last_page' => $careWarranties->lastPage(),
+                'from' => $careWarranties->firstItem(),
+                'to' => $careWarranties->lastItem(),
+            ]
+        ]);
+    }
+
+    /**
+     * All care warranties matching the same filters as index(), unpaginated,
+     * for the export feature. Added in the List Page Standardization
+     * initiative (Batch 18) -- this route previously did not exist, so
+     * "Export All" and "Export Filtered" (Excel format) silently 404'd via
+     * the {id} wildcard treating "all" as an id.
+     */
+    public function all(Request $request)
+    {
+        $query = $this->buildCareWarrantyQuery($request);
+        $query->orderBy('created_at', 'desc');
+
+        $items = $query->get()->map(function ($item) {
+            return $this->formatCareWarantyItem($item);
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $items,
+        ]);
+    }
+
+    /**
+     * Shared filter-building logic for index() and all() -- extracted
+     * during Batch 18 of the List Page Standardization initiative so the
+     * two endpoints' filter semantics cannot drift apart. Sorting and
+     * pagination are NOT applied here; each caller adds its own.
+     */
+    private function buildCareWarrantyQuery(Request $request)
     {
         $query = CareWarranty::with([
             'careData.customer' => function ($q) {
@@ -78,32 +137,7 @@ class CareWarrantyController extends Controller
             });
         }
 
-        // Sorting
-        $sortField = $request->get('sort_field', 'created_at');
-        $sortDirection = $request->get('sort_direction', 'desc');
-        $query->orderBy($sortField, $sortDirection);
-
-        // Pagination
-        $perPage = $request->get('per_page', 15);
-        $careWarranties = $query->paginate($perPage);
-
-        // Transform data
-        $transformedData = collect($careWarranties->items())->map(function ($item) {
-            return $this->formatCareWarantyItem($item);
-        });
-
-        return response()->json([
-            'success' => true,
-            'data' => $transformedData,
-            'meta' => [
-                'total' => $careWarranties->total(),
-                'per_page' => $careWarranties->perPage(),
-                'current_page' => $careWarranties->currentPage(),
-                'last_page' => $careWarranties->lastPage(),
-                'from' => $careWarranties->firstItem(),
-                'to' => $careWarranties->lastItem(),
-            ]
-        ]);
+        return $query;
     }
 
     /**
@@ -115,7 +149,6 @@ class CareWarrantyController extends Controller
 
         try {
             $validator = Validator::make($request->all(), [
-                'care_warranty_id' => 'required|string|max:255|unique:care_warranty,care_warranty_id',
                 'care_data_id' => 'required|exists:care_data,id',
                 'care_invoice_id' => 'required|string|max:255',
                 'product_id' => 'nullable|string|max:255',
@@ -152,7 +185,17 @@ class CareWarrantyController extends Controller
             // Set default values for boolean fields if not provided
             $data['reset_status'] = $data['reset_status'] ?? false;
 
+            $data['care_warranty_id'] = \App\Support\BusinessId::next('care_warranty', 'care_warranty_id', 'CARE-CLM-', 6);
+
             $CareWarranty = CareWarranty::create($data);
+
+            // The selected substitute unit is now in use -- mark it
+            // Occupied so it stops showing up as an available substitute
+            // for other claims (InvCareController::getByCategory() only
+            // returns Active units).
+            if (!empty($data['i_qvca_id'])) {
+                InvCare::where('id', $data['i_qvca_id'])->update(['status' => InvCare::STATUS_OCCUPIED]);
+            }
 
             DB::commit();
 
@@ -230,7 +273,22 @@ class CareWarrantyController extends Controller
                 ], 422);
             }
 
-            $CareWarranty->update($validator->validated());
+            $oldQvcaId = $CareWarranty->i_qvca_id;
+            $validated = $validator->validated();
+
+            $CareWarranty->update($validated);
+
+            // If the substitute unit selection changed, release the old
+            // one back to Active and occupy the new one -- keeps the
+            // "available substitutes" list accurate after an edit.
+            if (array_key_exists('i_qvca_id', $validated) && $validated['i_qvca_id'] != $oldQvcaId) {
+                if (!empty($oldQvcaId)) {
+                    InvCare::where('id', $oldQvcaId)->update(['status' => InvCare::STATUS_ACTIVE]);
+                }
+                if (!empty($validated['i_qvca_id'])) {
+                    InvCare::where('id', $validated['i_qvca_id'])->update(['status' => InvCare::STATUS_OCCUPIED]);
+                }
+            }
 
             DB::commit();
 
@@ -270,6 +328,11 @@ class CareWarrantyController extends Controller
 
         try {
             $CareWarranty = CareWarranty::findOrFail($id);
+
+            if (!empty($CareWarranty->i_qvca_id)) {
+                InvCare::where('id', $CareWarranty->i_qvca_id)->update(['status' => InvCare::STATUS_ACTIVE]);
+            }
+
             $CareWarranty->delete();
 
             DB::commit();
@@ -392,118 +455,4 @@ class CareWarrantyController extends Controller
         return $item;
     }
 
-    /**
-     * Get the next available warranty ID
-     */
-    public function getNextId()
-    {
-        try {
-            // Maximum number of warranty IDs (4 digits = 0001 to 9999)
-            $maxNumber = 9999;
-            $foundAvailableId = false;
-            $attempts = 0;
-            $maxAttempts = 100; // Prevent infinite loop
-            $nextNumber = 1;
-
-            // Keep trying until we find an available ID
-            while (!$foundAvailableId && $attempts < $maxAttempts) {
-                // Get the last warranty record ordered by ID descending
-                $lastWarranty = CareWarranty::orderBy('id', 'desc')->first();
-
-                if (!$lastWarranty || !$lastWarranty->care_warranty_id) {
-                    $nextNumber = 1;
-                } else {
-                    // Extract the number from the last ID (format: QV-CLA-XXXX)
-                    preg_match('/QV-CLA-(\d+)/', $lastWarranty->care_warranty_id, $matches);
-
-                    if (isset($matches[1]) && is_numeric($matches[1])) {
-                        $nextNumber = intval($matches[1]) + 1;
-                    } else {
-                        $nextNumber = 1;
-                    }
-                }
-
-                // Handle overflow
-                if ($nextNumber > $maxNumber) {
-                    // If we've exceeded the max, we need to find a gap
-                    $nextNumber = $this->findFirstAvailableWarrantyNumber();
-                    if ($nextNumber === null) {
-                        // No available numbers found
-                        return response()->json([
-                            'success' => false,
-                            'message' => 'No available warranty IDs left',
-                            'data' => null
-                        ], 400);
-                    }
-                }
-
-                // Format with leading zeros
-                $warrantyId = 'QV-CLA-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-
-                // Check if this ID already exists (to prevent duplicates)
-                $existingWarranty = CareWarranty::where('care_warranty_id', $warrantyId)->first();
-
-                if (!$existingWarranty) {
-                    $foundAvailableId = true;
-                } else {
-                    // If it exists, increment and try again
-                    $nextNumber++;
-                    $attempts++;
-                }
-            }
-
-            if (!$foundAvailableId) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unable to find an available warranty ID after multiple attempts',
-                    'data' => null
-                ], 400);
-            }
-
-            // Prepare the response
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'warranty_id' => $warrantyId,      // For frontend expecting underscore
-                    'warrantyId' => $warrantyId,       // For frontend expecting camelCase
-                    'next_number' => $nextNumber,
-                    'nextNumber' => $nextNumber
-                ],
-                'message' => 'Warranty ID generated successfully'
-            ], 200);
-
-        } catch (\Exception $e) {
-            Log::error('Failed to generate warranty ID: ' . $e->getMessage(), [
-                'exception' => $e
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to generate warranty ID',
-                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error',
-                'data' => null
-            ], 500);
-        }
-    }
-
-    /**
-     * Helper method to find the first available warranty number
-     *
-     * @return int|null
-     */
-    private function findFirstAvailableWarrantyNumber()
-    {
-        $maxNumber = 9999;
-
-        for ($i = 1; $i <= $maxNumber; $i++) {
-            $warrantyId = 'QV-CLA-' . str_pad($i, 4, '0', STR_PAD_LEFT);
-            $exists = CareWarranty::where('care_warranty_id', $warrantyId)->exists();
-
-            if (!$exists) {
-                return $i;
-            }
-        }
-
-        return null; // No available numbers
-    }
 }

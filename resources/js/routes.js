@@ -138,11 +138,11 @@ let masterskuedit = require('./components/master_sku/edit.vue').default;
 let invcare = require('./components/inv_care/index.vue').default;
 let invcarecreate = require('./components/inv_care/create.vue').default;
 let invcareedit = require('./components/inv_care/edit.vue').default;
+let invserve = require('./components/inv_serve/index.vue').default;
+let invservecreate = require('./components/inv_serve/create.vue').default;
+let invserveedit = require('./components/inv_serve/edit.vue').default;
 
 //inv excl serve
-let invexclserve = require('./components/inv_excl_serve/index.vue').default;
-let invexclservecreate = require('./components/inv_excl_serve/create.vue').default;
-let invexclserveedit = require('./components/inv_excl_serve/edit.vue').default;
 
 //merch items
 let merchitems = require('./components/merch_items/index.vue').default;
@@ -154,10 +154,6 @@ let invmerch = require('./components/inv_merch/index.vue').default;
 let invmerchcreate = require('./components/inv_merch/create.vue').default;
 let invmerchedit = require('./components/inv_merch/edit.vue').default;
 
-//inv excl merch
-let invexclmerch = require('./components/inv_excl_merch/index.vue').default;
-let invexclmerchcreate = require('./components/inv_excl_merch/create.vue').default;
-let invexclmerchedit = require('./components/inv_excl_merch/edit.vue').default;
 
 //merch orders
 let merchorders = require('./components/merch_orders/index.vue').default;
@@ -188,6 +184,12 @@ let invthreadedit = require('./components/inv_thread/edit.vue').default;
 let threadorders = require('./components/thread_orders/index.vue').default;
 let threadorderscreate = require('./components/thread_orders/create.vue').default;
 let threadordersedit = require('./components/thread_orders/edit.vue').default;
+
+//refunds
+let refunds = require('./components/refunds/index.vue').default;
+let refundscreate = require('./components/refunds/create.vue').default;
+let refundsedit = require('./components/refunds/edit.vue').default;
+let refundsprint = require('./components/refunds/print.vue').default;
 
 //inventory movement
 let inventorymovement = require('./components/inventory_movement/index.vue').default;
@@ -344,11 +346,10 @@ export const routes=[
       { path: '/inv-care', component: invcare, name: 'invcare', meta: { layout: 'app' } },
       { path: '/inv-care/create', component: invcarecreate, name: 'invcarecreate', meta: { layout: 'app' } },
       { path: '/inv-care/edit/:id', component: invcareedit, name: 'invcareedit', meta: { layout: 'app' } },
-
-      // inv-excl-serve
-      { path: '/inv-excl-serve', component: invexclserve, name: 'invexclserve', meta: { layout: 'app' } },
-      { path: '/inv-excl-serve/create', component: invexclservecreate, name: 'invexclservecreate', meta: { layout: 'app' } },
-      { path: '/inv-excl-serve/edit/:id', component: invexclserveedit, name: 'invexclserveedit', meta: { layout: 'app' } },
+      // inv-serve
+      { path: '/inv-serve', component: invserve, name: 'invserve', meta: { layout: 'app' } },
+      { path: '/inv-serve/create', component: invservecreate, name: 'invservecreate', meta: { layout: 'app' } },
+      { path: '/inv-serve/edit/:id', component: invserveedit, name: 'invserveedit', meta: { layout: 'app' } },
 
       // merch-items
       { path: '/merch-items', component: merchitems, name: 'merchitems', meta: { layout: 'app' } },
@@ -360,10 +361,6 @@ export const routes=[
       { path: '/inv-merch/create', component: invmerchcreate, name: 'invmerchcreate', meta: { layout: 'app' } },
       { path: '/inv-merch/edit/:id', component: invmerchedit, name: 'invmerchedit', meta: { layout: 'app' } },
 
-      // inv-excl-merch
-      { path: '/inv-excl-merch', component: invexclmerch, name: 'invexclmerch', meta: { layout: 'app' } },
-      { path: '/inv-excl-merch/create', component: invexclmerchcreate, name: 'invexclmerchcreate', meta: { layout: 'app' } },
-      { path: '/inv-excl-merch/edit/:id', component: invexclmerchedit, name: 'invexclmerchedit', meta: { layout: 'app' } },
 
       // merch-orders
       { path: '/merch-orders', component: merchorders, name: 'merchorders', meta: { layout: 'app' } },
@@ -394,6 +391,12 @@ export const routes=[
       { path: '/thread-orders', component: threadorders, name: 'threadorders', meta: { layout: 'app' } },
       { path: '/thread-orders/create', component: threadorderscreate, name: 'threadorderscreate', meta: { layout: 'app' } },
       { path: '/thread-orders/edit/:id', component: threadordersedit, name: 'threadordersedit', meta: { layout: 'app' } },
+
+      // refunds
+      { path: '/refunds', component: refunds, name: 'refunds', meta: { layout: 'app' } },
+      { path: '/refunds/create', component: refundscreate, name: 'refundscreate', meta: { layout: 'app' } },
+      { path: '/refunds/edit/:id', component: refundsedit, name: 'refundsedit', meta: { layout: 'app' } },
+      { path: '/refunds/print/:id', component: refundsprint, name: 'refundsprint', meta: { layout: 'app' } },
 
       // inventory movement
       { path: '/inventory-movements', component: inventorymovement, name: 'inventorymovement', meta: { layout: 'app' } },

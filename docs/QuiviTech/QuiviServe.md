@@ -43,25 +43,29 @@ Every perk column follows the same pattern: a boolean "eligible/active" flag (mo
 - `three_year_warranty`, `unlimited_troubleshooting`, `troubleshooting` — descriptive/flag columns (varchar, not boolean — check current usage before assuming Yes/No semantics)
 - `cable_management` + `_claim1`..`_claim4` (+dates) — claimable **four times**
 - `annual_dust_cleaning` description + `_year1`/`_year2`/`_year3` + `claim_date_year1..3` — free annual deep cleaning, years 1–3
-- `dust_cleaning_50_description` + `_year4`..`_year7` + matching claim dates — 50% off dust cleaning, years 4–7
+- `dust_cleaning_50_description` + `_year4`..`_year10` + matching claim dates — 50% off dust cleaning, years 4–10 (extended from years 4–7 as of 2026-08-07 — the 2026-07-11 restructure undershot the tier's documented "3 years unlimited, next 7 years = 50% off" perk text, which means years 4–10, not 4–7; see `serves` id=3's own `description` field for the source wording)
 - `upgrade_service_50_description` + `_year1`..`_year3` + matching claim dates — 50% off upgrade service, years 1–3
-- `upgrade_service_30_description` + `_year4`..`_year7` + matching claim dates — 30% off upgrade service, years 4–7
+- `upgrade_service_30_description` + `_year4`..`_year10` + matching claim dates — 30% off upgrade service, years 4–10 (same 2026-08-07 extension)
 - `promo_code` (actual code string) + `generate_code` + `promo_claim`
 
 **Don't confuse a `*_claim`/`*_next_build`/`promo_code` string column with the adjacent `*_claim`/`promo_claim` *boolean* column** — a rendering bug that displayed the claim boolean (`true`) instead of the actual code string was found and fixed in `serve_mps/index.vue`'s Promo Code column; the same column-name-similarity trap exists in `ServePce`.
 
 ## Where it fits in the flow
 
-Created by `OrderController::updateserve()` on approval — see [[QuiviCraft]]. Order-list quick-launch buttons (`allorder.vue`) find-or-create the `ServeBek`/`ServeMps` record via `GET /api/{serve-bek|serve-mps}/order/{orderId}`; PCE has its own richer create/edit flow instead.
+Created by `OrderController::updateserve()` on approval — see [[QuiviCraft]]. Order-list quick-launch buttons (`allorder.vue`) find-or-create the `ServeBek`/`ServeMps`/`ServePce` record via `GET /api/{serve-bek|serve-mps|serve-pce}/order/{orderId}` — PCE uses the same quick-launch pattern as BEK/MPS, not a different flow; `ServePceController::getByOrder()` is structurally identical to the BEK/MPS equivalents. **As of 2026-08-07, all three `getByOrder()` methods seed `date_start` from `serve_data.start_serve_date`** (previously only `ServeMps` did) — see below.
 
-**`ServeData.start_serve_date`** (with its `start_serve_enabled` toggle — the "Start QuiviServe?" switch on the `serve_data` create/edit form) is the actual "QuiviServe started on" date. It is *not* the same field as each tier sub-record's own `date_start` (`ServeMps`/`ServeBek`/`ServePce`), which is a separately-entered date used for that tier's own perk-window math (e.g. `ServeMps`'s claim-eligibility windows). For MPS, `date_start` is now connected to it (fixed 2026-07-24): `ServeMpsController::getByOrder()` seeds `date_start` from `serve_data.start_serve_date` at quick-launch creation time, and `serve_mps/create.vue`/`edit.vue` backfill `form.date_start` from the selected `ServeData`'s start date (never overwriting an already-set value) — it stays a plain editable field afterward, not a live-synced one. `ServeBek`/`ServePce` still have the same disconnect and haven't been fixed the same way.
+**`ServeData.start_serve_date`** (with its `start_serve_enabled` toggle — the "Start QuiviServe?" switch on the `serve_data` create/edit form) is the actual "QuiviServe started on" date. It is *not* the same field as each tier sub-record's own `date_start` (`ServeMps`/`ServeBek`/`ServePce`), which is a separately-entered date used for that tier's own perk-window math (e.g. `ServeMps`'s claim-eligibility windows). `date_start` is connected to it at two points, for all three tier types as of 2026-08-07 (originally only `ServeMps`, fixed 2026-07-24 — `ServeBek`/`ServePce` caught up same-session as this note):
+1. **Creation**: `{ServeBek,ServeMps,ServePce}Controller::getByOrder()` seeds `date_start` from `serve_data.start_serve_date` at quick-launch creation time (only if `start_serve_enabled` and a date are both set — otherwise stays `null`, same as before).
+2. **Edit page**: `{serve_bek,serve_mps,serve_pce}/edit.vue` backfill `form.date_start` from the linked `ServeData`'s start date **only when the record's own `date_start` is empty** (never overwrites an already-set value) — this handles records created before this fix, or via any path that bypassed `getByOrder()`. A hint (`"QuiviServe's start date is {date}."` or a warning if QuiviServe hasn't been started yet) is shown below the Start Date field on all three edit pages.
 
-`ServeData`/`ServeBek` also feed [[Inventory-Movement]]'s `InvExclServe` (service-exclusive consumable stock) — a separate, narrower stock pool not reconciled against the general `InvMove` ledger.
+`date_start` stays a plain, independently-editable field after either point populates it — it's a one-time backfill, not a live sync; editing `ServeData.start_serve_date` later does not retroactively update an already-set tier `date_start`. `ServeBekController::formatServeBekItem()`'s `serve_data` sub-object was extended with `start_serve_enabled`/`start_serve_date` to support this (previously only exposed `id`/`qvse_cid`); `ServePceController::formatServePceItem()` already exposed the full `ServeData` model, so no backend change was needed there beyond `getByOrder()`.
+
+`ServeData`/`ServeBek` formerly fed [[Inventory-Movement]]'s `InvExclServe` (service-exclusive consumable stock) — a separate, narrower stock pool not reconciled against the general `InvMove` ledger. **`InvExclServe` was removed entirely on 2026-08-02** (0 live rows, per the project owner's explicit request); `ServeData`/`ServeBek` have no inventory-pool dependency anymore.
 
 ## Related
 - [[Workflow]]
 - [[QuiviCraft]]
 - [[QuiviCare]] — the parallel repair/RMA program
-- [[Inventory-Movement]] — `InvExclServe` stock pool
+- [[Inventory-Movement]] — formerly `InvExclServe` stock pool (removed 2026-08-02)
 - [[Domain-Models]] — schema detail ("Repair/service domain" section)
 - [[API-Routes]] — endpoints ("Serve/Care data" section)

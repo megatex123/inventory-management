@@ -2,21 +2,78 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use App\Models\Categories;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CategoriesController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $categories=Categories::all();
-        return response()->json($categories);
+        $query = Categories::query();
+
+        $this->applyLikeFilter($query, $request, 'name', 'name');
+        $this->applyLikeFilter($query, $request, 'code', 'code');
+        $this->applyStartsWithFilter($query, $request, 'name_starts_with', 'name');
+        $this->applyStartsWithFilter($query, $request, 'code_starts_with', 'code');
+        $this->applyYearMonthFilter($query, $request);
+        $this->resolveSortAndApply($query, $request, ['name', 'code', 'created_at'], 'name');
+
+        $perPage = $this->resolvePerPage($request);
+        $results = $query->paginate($perPage);
+
+        return $this->paginatedResponse($results);
+    }
+
+    /**
+     * All categories, unpaginated, for dropdown/lookup consumers.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function all()
+    {
+        return response()->json(Categories::orderBy('name')->get());
+    }
+
+    /**
+     * Distinct filter option values computed across the whole table.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function filterOptions()
+    {
+        $nameStartingLetters = Categories::selectRaw('DISTINCT UPPER(LEFT(name, 1)) as letter')
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
+            ->orderBy('letter')
+            ->pluck('letter');
+
+        $codeStartingLetters = Categories::selectRaw('DISTINCT UPPER(LEFT(code, 1)) as letter')
+            ->whereNotNull('code')
+            ->where('code', '!=', '')
+            ->orderBy('letter')
+            ->pluck('letter');
+
+        $availableYears = Categories::selectRaw('DISTINCT YEAR(created_at) as year')
+            ->orderByDesc('year')
+            ->pluck('year');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'name_starting_letters' => $nameStartingLetters,
+                'code_starting_letters' => $codeStartingLetters,
+                'available_years' => $availableYears,
+            ],
+        ]);
     }
 
     /**

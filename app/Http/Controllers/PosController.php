@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\products;
+use App\Models\Customers;
 use App\Support\BusinessId;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 class PosController extends Controller
 {
     public function addCategoryToCart(Request $request)
@@ -37,7 +39,23 @@ public function orderdone(Request $request)
         'total_amount' => 'required|numeric',
         'is_reason' => 'required|integer',
         'skip_quivicare' => 'nullable|boolean',
+        'build_way' => 'nullable|in:onsite,studio',
+        'tag_along' => 'nullable|boolean',
+        'upgrade_pce_enabled' => 'nullable|boolean',
+        'upgrade_pce_notes' => 'nullable|string|max:500',
     ]);
+
+    // Customer approval is only valid for 6 months from approved_at (same
+    // window CustomersController::index()/all() use to compute
+    // time_remaining = "Expired") -- block placing a new order for a
+    // customer whose approval has lapsed, matches the UI's disabled
+    // dropdown option but is the real, authoritative check.
+    $customer = Customers::find($validateData['customer_id']);
+    if ($customer && $customer->approved_at && Carbon::now()->gt(Carbon::parse($customer->approved_at)->addMonths(6))) {
+        return response()->json([
+            'message' => 'This customer\'s approval has expired. Please renew the customer before placing a new order.',
+        ], 422);
+    }
 
     $cartProducts = DB::table('pos')->get();
 
@@ -106,8 +124,13 @@ public function orderdone(Request $request)
         $careTierId = 3; // VIS10N
     }
 
-    $orderId = BusinessId::next('order', 'order_id', 'QV-ORDR-', 6);
+    $orderId = BusinessId::next('order', 'order_id', 'QV-BLDP-', 6);
 
+    $craftTagId = BusinessId::next('order', 'craft_tag_id', 'BLDP-DRF-', 6) . '-01';
+
+    // craft_data_id is intentionally NOT generated here -- it's only
+    // assigned when the order is approved (OrderController::updateApprove()),
+    // never on creation or rejection.
     $data = [
         'order_id' => $orderId,
         'customer_id' => $request->customer_id,
@@ -121,7 +144,18 @@ public function orderdone(Request $request)
         'serve_id' => $serveTierId,
         'care_id' => $careTierId,
         'is_reason' => $request->is_reason,
+        'craft_tag_id' => $craftTagId,
         'skip_quivicare' => $request->boolean('skip_quivicare'),
+        'build_way' => $request->build_way,
+        // The frontend always sends the tag_along key (Task 2 Step 6), with
+        // a JS value of null/true/false -- axios serializes null as an
+        // explicit JSON null, so $request->has('tag_along') is ALWAYS true
+        // here and cannot be used to detect "value is null". Check the
+        // value itself instead: $request->boolean() would otherwise
+        // silently convert a real null into false.
+        'tag_along' => is_null($request->tag_along) ? null : (bool) $request->tag_along,
+        'upgrade_pce_enabled' => is_null($request->upgrade_pce_enabled) ? null : (bool) $request->upgrade_pce_enabled,
+        'upgrade_pce_notes' => $request->upgrade_pce_notes,
     ];
 
     $order_id = DB::table('order')->insertGetId($data);

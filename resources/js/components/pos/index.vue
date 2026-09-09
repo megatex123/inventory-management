@@ -79,10 +79,7 @@
                         <div class="popup-info">
                           <h6>{{ product.product_name }}</h6>
                           <p><strong>Price:</strong> RM {{ formatNumber(product.price) }}</p>
-                          <p><strong>Last Updated:</strong> {{ formatDate(product.price_updated_at) }}</p>
                           <p><strong>Category:</strong> {{ product.category_name }}</p>
-                          <p v-if="product.product_qty < 1" class="text-danger"><strong>Status:</strong> Stock Out</p>
-                          <p v-else><strong>Status:</strong> In Stock</p>
                           <!-- Show restriction warning in popup -->
                           <p v-if="getCategoryRestrictionMessage(product)" class="text-warning restriction-warning">
                             ⚠️ {{ getCategoryRestrictionMessage(product) }}
@@ -94,10 +91,6 @@
                       <h6 class="card-title text-truncate" :title="product.product_name">{{ product.product_name }}</h6>
                       <div class="d-flex flex-wrap align-items-center gap-2">
                         <span class="badge badge-success price-badge">RM {{ formatNumber(product.price) }}</span>
-                        <span class="badge badge-primary date-badge">
-                            Updated: {{ formatDate(product.price_updated_at) }}
-                        </span>
-                        <span class="badge badge-danger stock-badge" v-if="product.product_qty < 1">Stock Out</span>
                         <!-- Show category restriction badge -->
                         <span v-if="getCategoryRestrictionMessage(product)" class="badge badge-warning restriction-badge">
                             Restricted
@@ -222,8 +215,13 @@
                   <label class="mb-2">Customer Name</label>
                   <select class="form-control" v-model="customer_id" required>
                     <option value="" disabled>Select a customer</option>
-                    <option v-for="customer in Customers" :key="customer.id" :value="customer.id">
-                      {{ customer.full_name }}
+                    <option
+                      v-for="customer in Customers"
+                      :key="customer.id"
+                      :value="customer.id"
+                      :disabled="customer.time_remaining === 'Expired'"
+                    >
+                      {{ customer.full_name }}{{ customer.time_remaining === 'Expired' ? ' (Expired - renewal required)' : '' }}
                     </option>
                   </select>
                   <!-- Build Type Section - Radio Buttons -->
@@ -260,6 +258,74 @@
                       <small class="text-muted">Select the purpose of this build (optional)</small>
                   </div>
 
+                  <!-- Build Ways Section - Radio Buttons -->
+                  <div class="mt-3">
+                      <label class="mb-2 font-weight-bold">Build Ways</label>
+                      <div class="d-flex">
+                      <div class="form-check mr-4">
+                          <input
+                          class="form-check-input"
+                          type="radio"
+                          name="buildWay"
+                          id="buildOnsite"
+                          value="onsite"
+                          v-model="build_way"
+                          >
+                          <label class="form-check-label" for="buildOnsite">
+                          Onsite
+                          </label>
+                      </div>
+                      <div class="form-check">
+                          <input
+                          class="form-check-input"
+                          type="radio"
+                          name="buildWay"
+                          id="buildStudio"
+                          value="studio"
+                          v-model="build_way"
+                          >
+                          <label class="form-check-label" for="buildStudio">
+                          Studio
+                          </label>
+                      </div>
+                      </div>
+                      <small class="text-muted">Select where this build will take place (optional)</small>
+                  </div>
+
+                  <!-- Tag Along Section - Radio Buttons, only when Onsite -->
+                  <div class="mt-3" v-if="build_way === 'onsite'">
+                      <label class="mb-2 font-weight-bold">TAG ALONG</label>
+                      <div class="d-flex">
+                      <div class="form-check mr-4">
+                          <input
+                          class="form-check-input"
+                          type="radio"
+                          name="tagAlong"
+                          id="tagAlongYes"
+                          :value="true"
+                          v-model="tag_along"
+                          >
+                          <label class="form-check-label" for="tagAlongYes">
+                          Yes
+                          </label>
+                      </div>
+                      <div class="form-check">
+                          <input
+                          class="form-check-input"
+                          type="radio"
+                          name="tagAlong"
+                          id="tagAlongNo"
+                          :value="false"
+                          v-model="tag_along"
+                          >
+                          <label class="form-check-label" for="tagAlongNo">
+                          No
+                          </label>
+                      </div>
+                      </div>
+                      <small class="text-muted">Does the customer want to be present during the onsite build?</small>
+                  </div>
+
                   <!-- QuiviCare Opt-Out -->
                   <div class="mt-3">
                       <div class="custom-control custom-switch">
@@ -274,6 +340,32 @@
                           </label>
                       </div>
                       <small class="text-muted">When checked, QuiviCare won't be created when this order is confirmed</small>
+                  </div>
+
+                  <!-- Upgrade PCE -->
+                  <div class="mt-3" v-if="!skip_quivicare && totalSub > 10000.00">
+                      <div class="custom-control custom-switch">
+                          <input
+                          type="checkbox"
+                          class="custom-control-input"
+                          id="upgradePceEnabled"
+                          v-model="upgrade_pce_enabled"
+                          >
+                          <label class="custom-control-label" for="upgradePceEnabled">
+                          {{ upgrade_pce_enabled ? 'Upgrade PCE Enabled (+RM69.90)' : 'Upgrade PCE Disabled' }}
+                          </label>
+                      </div>
+                      <div v-if="upgrade_pce_enabled" class="mt-2">
+                          <label class="form-label small">Upgrade PCE Notes <span class="text-danger">*</span></label>
+                          <textarea
+                          v-model="upgrade_pce_notes"
+                          class="form-control"
+                          rows="3"
+                          :maxlength="500"
+                          ></textarea>
+                          <small class="form-text text-muted" v-if="upgrade_pce_notes">{{ upgrade_pce_notes.length }}/500 characters</small>
+                      </div>
+                      <small class="text-muted">Only applies if this order ends up on the Collector's Edition tier at approval — adds RM69.90 to the QuiviServe service fee</small>
                   </div>
 
                   <button class="btn btn-primary mt-3" type="submit" :disabled="carts.length === 0 || cartValidationErrors.length > 0">Submit Order</button>
@@ -302,6 +394,10 @@ export default {
       selectedCategoryId: null,
       selectedSubCategoryId: null,
       build_type: null,
+      build_way: null,
+      tag_along: null,
+      upgrade_pce_enabled: null,
+      upgrade_pce_notes: '',
       skip_quivicare: false,
       // Category rules configuration based on requirements
       categoryRules: {
@@ -469,16 +565,6 @@ export default {
     }
   },
   methods: {
-    formatDate(dateString) {
-      if (!dateString) return 'N/A';
-      const date = new Date(dateString);
-      return date.toLocaleDateString('en-MY', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      });
-    },
-
     formatNumber(value) {
       return Number(value).toLocaleString('en-US', {
         minimumFractionDigits: 2,
@@ -822,7 +908,7 @@ export default {
     },
 
     getCustomer() {
-      axios.get('/api/customer')
+      axios.get('/api/customer/all')
         .then(res => {
           this.Customers = res.data;
         })
@@ -832,7 +918,7 @@ export default {
     },
 
     getEmp() {
-      axios.get('/api/product')
+      axios.get('/api/product/all')
         .then(res => {
           this.suppliers = res.data;
           this.CatProduct = res.data;
@@ -843,7 +929,7 @@ export default {
     },
 
     getCat() {
-      axios.get('/api/categories')
+      axios.get('/api/categories/all')
         .then(res => {
           this.categories = res.data;
         })
@@ -853,7 +939,7 @@ export default {
     },
 
     getSubCategoriesOptions() {
-      axios.get('/api/sub-categories')
+      axios.get('/api/sub-categories/all')
         .then(res => {
           this.subCategoriesOptions = res.data;
         })
@@ -865,6 +951,12 @@ export default {
     orderdone() {
       if (!this.customer_id) {
         notification.customNoti('Please select a customer');
+        return;
+      }
+
+      const selectedCustomer = this.Customers.find(c => c.id === this.customer_id);
+      if (selectedCustomer && selectedCustomer.time_remaining === 'Expired') {
+        notification.customNoti('This customer\'s approval has expired. Please renew the customer before placing a new order.');
         return;
       }
 
@@ -881,13 +973,22 @@ export default {
         return;
       }
 
+      if (this.upgrade_pce_enabled && !this.upgrade_pce_notes.trim()) {
+        notification.customNoti('Upgrade PCE notes are required when upgrade is enabled');
+        return;
+      }
+
       const data = {
         customer_id: this.customer_id,
         total_amount: this.totalSub,
         total_qty: this.totalCart,
         cart_items: this.carts,
         is_reason: this.build_type,
-        skip_quivicare: this.skip_quivicare
+        skip_quivicare: this.skip_quivicare,
+        build_way: this.build_way,
+        tag_along: this.tag_along,
+        upgrade_pce_enabled: this.upgrade_pce_enabled,
+        upgrade_pce_notes: this.upgrade_pce_notes
       };
 
       axios.post('/api/orderdone', data)
@@ -896,13 +997,33 @@ export default {
           this.carts = [];
           this.customer_id = '';
           this.build_type = null;
+          this.build_way = null;
+          this.tag_along = null;
           this.skip_quivicare = false;
+          this.upgrade_pce_enabled = null;
+          this.upgrade_pce_notes = '';
           this.getCarts();
         })
         .catch(err => {
           console.error('Error placing order:', err);
           notification.customNoti('Error placing order');
         });
+    }
+  },
+  watch: {
+    build_way(newVal) {
+      if (newVal !== 'onsite') {
+        this.tag_along = null;
+      }
+    },
+    totalSub(newVal) {
+      // Upgrade PCE is only offered above RM10,000 -- if the cart drops
+      // back under the threshold, clear any selection so a hidden toggle
+      // can't silently submit as still enabled.
+      if (newVal <= 10000.00) {
+        this.upgrade_pce_enabled = null;
+        this.upgrade_pce_notes = '';
+      }
     }
   },
   created() {

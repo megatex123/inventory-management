@@ -12,38 +12,6 @@
       <div class="card-body">
         <form @submit.prevent="saveWarranty">
           <div class="row">
-            <div class="col-md-4">
-              <div class="form-group">
-                <label>Warranty ID <span class="text-danger">*</span></label>
-                <div class="input-group">
-                  <input
-                    type="text"
-                    class="form-control"
-                    v-model="form.care_warranty_id"
-                    :class="{ 'is-invalid': errors.care_warranty_id }"
-                    readonly
-                    required
-                  >
-                  <div class="input-group-append">
-                    <button
-                      class="btn btn-outline-secondary"
-                      type="button"
-                      @click="generateNewId"
-                      title="Generate New ID"
-                    >
-                      <i class="fas fa-sync-alt"></i>
-                    </button>
-                  </div>
-                </div>
-                <small class="form-text text-muted">
-                  Auto-generated ID in format: QV-CLA-xxxx
-                </small>
-                <div v-if="errors.care_warranty_id" class="invalid-feedback d-block">
-                  {{ errors.care_warranty_id[0] }}
-                </div>
-              </div>
-            </div>
-
             <!-- Care Data Search -->
             <div class="col-md-4 mb-3">
               <label class="form-label">Care Data <span class="text-danger">*</span></label>
@@ -133,7 +101,7 @@
                             </span>
                           </div>
                           <div v-if="item.customer" class="small mt-1" :class="{ 'text-white': highlightedIndex === index }">
-                            <div><i class="fas fa-user mr-1"></i> {{ item.customer.name }}</div>
+                            <div><i class="fas fa-user mr-1"></i> {{ item.customer.full_name }}</div>
                             <div v-if="item.customer.email"><i class="fas fa-envelope mr-1"></i> {{ item.customer.email }}</div>
                           </div>
                           <div v-if="item.order && item.order.invoice_id" class="small mt-1" :class="{ 'text-white': highlightedIndex === index }">
@@ -176,7 +144,7 @@
                 <div class="customer-info bg-light p-3 rounded">
                   <div class="d-flex align-items-center mb-2">
                     <i class="fas fa-user text-primary mr-2"></i>
-                    <strong>{{ selectedCareData.customer.name || 'N/A' }}</strong>
+                    <strong>{{ selectedCareData.customer.full_name || 'N/A' }}</strong>
                   </div>
                   <div class="d-flex align-items-center mb-2">
                     <i class="fas fa-envelope text-primary mr-2"></i>
@@ -276,6 +244,14 @@
                               <i class="fas fa-heartbeat mr-1"></i> Care: {{ product.is_care == 1 ? 'Yes' : 'No' }}
                             </span>
                           </div>
+                          <div class="mt-1">
+                            <span v-if="substituteStock(product.cat) > 0" class="badge badge-success">
+                              <i class="fas fa-box mr-1"></i> Substitute Available &middot; {{ substituteStock(product.cat) }} left
+                            </span>
+                            <span v-else class="badge badge-secondary">
+                              <i class="fas fa-box mr-1"></i> No Substitute In Stock
+                            </span>
+                          </div>
                         </div>
 
                         <!-- Selected Indicator -->
@@ -357,7 +333,7 @@
                     <div class="warranty-card-body">
                       <!-- Warranty Header -->
                       <div class="d-flex justify-content-between align-items-start">
-                        <strong class="warranty-id">{{ warranty.product_name || ('Warranty #' + warranty.id) }}</strong>
+                        <strong class="warranty-id">{{ warranty.item_name || ('Warranty #' + warranty.id) }}</strong>
                         <span class="badge" :class="selectedWarrantyId === warranty.id ? 'badge-success' : 'badge-primary'">
                           ID: {{ warranty.id }}
                         </span>
@@ -365,21 +341,17 @@
 
                       <!-- Warranty Details -->
                       <div class="warranty-details mt-2">
-                        <div v-if="warranty.product_code" class="small">
+                        <div v-if="warranty.inv_care" class="small">
                           <i class="fas fa-qrcode mr-1"></i>
-                          <strong>Code:</strong> {{ warranty.product_code }}
+                          <strong>Tag:</strong> {{ warranty.inv_care }}
                         </div>
-                        <div class="small">
-                          <i class="fas fa-hashtag mr-1"></i>
-                          <strong>Serial No:</strong> {{ warranty.serial_no || 'N/A' }}
+                        <div v-if="warranty.serial_number" class="small">
+                          <i class="fas fa-barcode mr-1"></i>
+                          <strong>Serial No:</strong> {{ warranty.serial_number }}
                         </div>
                         <div class="small">
                           <i class="fas fa-tag mr-1"></i>
                           <strong>Category:</strong> {{ warranty.category_name }}
-                        </div>
-                        <div v-if="warranty.warranty_id" class="small">
-                          <i class="fas fa-id-card mr-1"></i>
-                          <strong>Warranty:</strong> {{ warranty.warranty_id }}
                         </div>
                         <div class="small text-muted">
                           <i class="fas fa-calendar mr-1"></i>
@@ -515,7 +487,6 @@ export default {
     return {
       debugMode: true,
       form: {
-        care_warranty_id: '',
         care_data_id: '',
         care_invoice_id: '',
         product_id: '',
@@ -534,7 +505,6 @@ export default {
       isLoadingCategories: false,
       errors: {},
       saving: false,
-      isGeneratingId: false,
       autoPopulatedInvoice: false,
       searchQuery: '',
       careDataResults: [],
@@ -556,19 +526,31 @@ export default {
       selectedWarranty: null,
       selectedWarrantyId: null,
       loadingWarranties: false,
-      warrantySearch: ''
+      warrantySearch: '',
+
+      // category_id -> count of Active (not yet Occupied) serialized units
+      // in QuiviCare Inventory, used to show a "Substitute Available" tag +
+      // remaining count on each product card (staff replace a damaged
+      // covered part from this stock first, then exchange with the
+      // supplier for a restock).
+      careInventoryByCategory: {}
     }
   },
   mounted() {
     this.fetchCategories()
-    this.generateNewId()
+    this.fetchCareInventoryStock()
     this.debouncedSearch = debounce(this.searchCareDataApi, 300)
+
+    const { order_id: orderId, pro_id: proId } = this.$route.query
+    if (orderId) {
+      this.prefillFromOrder(orderId, proId)
+    }
   },
   methods: {
     async fetchCategories() {
         this.isLoadingCategories = true
         try {
-            const response = await axios.get('/api/categories')
+            const response = await axios.get('/api/categories/all')
             this.categories = response.data || []
         } catch (error) {
             console.error('Error fetching categories:', error)
@@ -577,55 +559,32 @@ export default {
         }
     },
 
+    async fetchCareInventoryStock() {
+      try {
+        const response = await axios.get('/api/inv-care', { params: { per_page: 1000 } })
+        const items = response.data.data || []
+        const byCategory = {}
+        items.forEach(item => {
+          // Each row is one serialized physical unit -- only count ones
+          // that are still Active (status 1), not already Occupied or in
+          // some other non-available state.
+          if (!item.category || item.status !== 1) return
+          byCategory[item.category] = (byCategory[item.category] || 0) + 1
+        })
+        this.careInventoryByCategory = byCategory
+      } catch (error) {
+        console.error('Error fetching QuiviCare inventory stock:', error)
+      }
+    },
+
+    substituteStock(categoryId) {
+      return this.careInventoryByCategory[categoryId] || 0
+    },
+
     getCategoryName(categoryId) {
       if (!categoryId) return 'Unknown'
       const category = this.categories.find(c => c.id == categoryId)
       return category ? category.name : `ID: ${categoryId}`
-    },
-
-    async generateNewId() {
-      if (this.isGeneratingId) return
-
-      this.isGeneratingId = true
-      try {
-        const response = await axios.get('/api/care-warranties/next-id')
-        this.form.care_warranty_id = response.data.data.warranty_id
-      } catch (error) {
-        await this.generateLocalId()
-      } finally {
-        this.isGeneratingId = false
-      }
-    },
-
-    async generateLocalId() {
-      try {
-        const response = await axios.get('/api/care-warranty', {
-          params: {
-            per_page: 1,
-            sort_field: 'care_warranty_id',
-            sort_direction: 'desc'
-          }
-        })
-
-        let nextNumber = 1
-        if (response.data.data && response.data.data.length > 0) {
-          const lastId = response.data.data[0].care_warranty_id
-          const match = lastId.match(/QV-CLA-(\d+)/)
-          if (match) {
-            nextNumber = parseInt(match[1]) + 1
-          }
-        }
-
-        this.form.care_warranty_id = this.formatWarrantyId(nextNumber)
-      } catch (error) {
-        console.error('Error generating local ID:', error)
-        this.form.care_warranty_id = this.formatWarrantyId(Date.now() % 10000)
-      }
-    },
-
-    formatWarrantyId(number) {
-      const paddedNumber = String(number).padStart(4, '0')
-      return `QV-CLA-${paddedNumber}`
     },
 
     formatCurrency(value) {
@@ -732,6 +691,30 @@ export default {
       }
     },
 
+    async prefillFromOrder(orderId, proId) {
+      try {
+        const response = await axios.get(`/api/care-data/order/${orderId}`)
+        const careDataList = response.data.data || []
+        const careData = careDataList[0]
+
+        if (!careData) {
+          console.error('No QuiviCare warranty record found for this order')
+          return
+        }
+
+        await this.selectCareData(careData)
+
+        if (proId) {
+          const product = this.orderProducts.find(p => p.pro_id == proId)
+          if (product) {
+            await this.selectProduct(product)
+          }
+        }
+      } catch (error) {
+        console.error('Error prefilling from order:', error)
+      }
+    },
+
     async selectCareData(item) {
       this.selectedCareData = item
       this.form.care_data_id = item.id
@@ -810,7 +793,7 @@ export default {
       try {
         console.log('Fetching warranties for category ID:', categoryId)
 
-        const response = await axios.get('/api/product-warranty/by-category', {
+        const response = await axios.get('/api/inv-care/by-category', {
           params: {
             category_id: categoryId
           }
@@ -855,10 +838,9 @@ export default {
 
       const search = this.warrantySearch.toLowerCase()
       this.filteredWarranties = this.availableWarranties.filter(warranty =>
-        (warranty.warranty_id && warranty.warranty_id.toLowerCase().includes(search)) ||
-        (warranty.serial_no && warranty.serial_no.toLowerCase().includes(search)) ||
-        (warranty.product_name && warranty.product_name.toLowerCase().includes(search)) ||
-        (warranty.product_code && warranty.product_code.toLowerCase().includes(search))
+        (warranty.item_name && warranty.item_name.toLowerCase().includes(search)) ||
+        (warranty.sku_code && warranty.sku_code.toLowerCase().includes(search)) ||
+        (warranty.inv_care && warranty.inv_care.toLowerCase().includes(search))
       )
     },
 
@@ -868,8 +850,8 @@ export default {
       this.form.i_qvca_id = warranty.id.toString()
 
       // Auto-fill spare item name and category from the warranty
-      if (warranty.product_name) {
-        this.form.spare_item_name = warranty.product_name
+      if (warranty.item_name) {
+        this.form.spare_item_name = warranty.item_name
       }
 
       if (warranty.category_name) {
@@ -954,9 +936,6 @@ export default {
       } catch (error) {
         if (error.response?.status === 422) {
           this.errors = error.response.data.errors || {}
-          if (this.errors.care_warranty_id) {
-            this.generateNewId()
-          }
         }
         if (this.$toast) {
           this.$toast.error(error.response?.data?.message || 'Failed to save warranty')

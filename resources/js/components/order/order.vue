@@ -115,10 +115,10 @@
                                     <table class="table align-items-center table-flush">
                                         <thead class="thead-light">
                                             <tr>
-                                                <th>Order ID</th>
+                                                <sortable-th label="Order ID" sort-key="order_id" :current-sort="sortState" @sort="onSort" />
                                                 <th>Customer</th>
-                                                <th>Payment</th>
-                                                <th>Date</th>
+                                                <sortable-th label="Payment" sort-key="total" :current-sort="sortState" @sort="onSort" />
+                                                <sortable-th label="Date" sort-key="order_date" :current-sort="sortState" @sort="onSort" />
                                                 <th>QuiviCraft</th>
                                                 <th>QuiviServe</th>
                                                 <th>QuiviCare</th>
@@ -129,7 +129,9 @@
                                         <tbody>
                                             <tr v-for='data in filteredOrders' :key="data.id" >
                                                 <td>
-                                                    <span class="badge badge-light font-weight-bold">{{ data.order_id }}</span>
+                                                    <span class="badge badge-light font-weight-bold">{{ data.order_id }}</span><br>
+                                                    <small v-if="data.craft_data_id" class="text-muted d-block">{{ data.craft_data_id }}</small>
+                                                    <small v-if="data.reject_id" class="text-danger d-block">{{ data.reject_id }}</small>
                                                 </td>
                                                 <td>
                                                     <strong>{{ data.customer && data.customer.full_name ? data.customer.full_name : 'N/A' }}</strong><br>
@@ -234,13 +236,18 @@
 
 <script>
 import Swal from 'sweetalert2';
+import SortableTh from '../shared/SortableTh.vue';
 
 export default {
+    components: {
+        SortableTh
+    },
     data() {
         return {
             orders: [],
             searchItem: '',
-            loading: false
+            loading: false,
+            sortState: { key: 'order_id', dir: 'desc' }
         }
     },
     computed: {
@@ -307,7 +314,12 @@ export default {
     methods: {
         getOrders() {
             this.loading = true;
-            axios.get('/api/orders/today')
+            axios.get('/api/orders/today', {
+                params: {
+                    sort_by: this.sortState.key,
+                    sort_dir: this.sortState.dir
+                }
+            })
             .then(res => {
                 this.orders = res.data;
                 this.loading = false;
@@ -322,6 +334,15 @@ export default {
                     confirmButtonText: 'OK'
                 });
             });
+        },
+        onSort(key) {
+            if (this.sortState.key === key) {
+                this.sortState.dir = this.sortState.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+                this.sortState.key = key;
+                this.sortState.dir = 'asc';
+            }
+            this.getOrders();
         },
         refreshData() {
             this.getOrders();

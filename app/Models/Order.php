@@ -30,16 +30,36 @@ class Order extends Model
         'order_year',
         'categories_id',
         'reject_id',
+        'craft_tag_id',
         'no_craft',
+        'craft_id',
         'serve_id',
         'care_id',
         'approve',
         'approved_at',
         'is_reason',
-        'skip_quivicare'
+        'skip_quivicare',
+        'craft_data_id',
+        'build_way',
+        'tag_along',
+        'upgrade_pce_enabled',
+        'upgrade_pce_notes'
     ];
 
     protected $dates = ['deleted_at'];
+
+    protected $casts = [
+        // Without this, `tag_along` (tinyint(1)) comes back from Eloquent as
+        // a raw PHP int (1/0), which serializes to JSON as 1/0 rather than
+        // true/false. order/edit.vue's Tag Along radios use
+        // :value="true"/:value="false" with strict v-model comparison, so a
+        // loaded 1 never matches true -- the radio looked unselected even
+        // when the DB value was saved correctly, making it look like the
+        // save silently failed.
+        'tag_along' => 'boolean',
+        // Same reasoning applies to upgrade_pce_enabled's checkbox v-model.
+        'upgrade_pce_enabled' => 'boolean',
+    ];
 
     public function customer()
     {

@@ -9,6 +9,20 @@
           <h4 class="mb-0">OnSite Handover — {{ order.order_id }}</h4>
           <small class="text-muted">Report {{ onsiteHandover.report_id }} · Round {{ onsiteHandover.round }}</small>
         </div>
+        <div>
+          <router-link to="/orders/all" class="btn btn-outline-secondary mr-2"><i class="fas fa-arrow-left mr-1"></i> Back to Orders</router-link>
+          <button class="btn btn-success mr-2" @click="printPdf">
+            <i class="fas fa-file-pdf mr-1"></i> Print / PDF
+          </button>
+          <button
+            class="btn btn-success"
+            :disabled="!onsiteHandover || onsiteHandover.status === 'completed'"
+            @click="markComplete"
+          >
+            <i class="fas fa-check-circle mr-1"></i>
+            {{ onsiteHandover && onsiteHandover.status === 'completed' ? 'Completed' : 'Mark Complete' }}
+          </button>
+        </div>
       </div>
 
       <report-info-section
@@ -87,6 +101,7 @@
 
 <script>
 import axios from 'axios';
+import Swal from 'sweetalert2';
 import ReportInfoSection from './ReportInfoSection.vue';
 import CustomerInfoSection from './CustomerInfoSection.vue';
 import BuildInfoSection from './BuildInfoSection.vue';
@@ -198,6 +213,97 @@ export default {
     onAcknowledgementSaved(data) {
       Object.assign(this.onsiteHandover, data);
     },
+    printPdf() {
+      window.print();
+    },
+    markComplete() {
+      axios.post(`${this.apiBase}/complete`)
+        .then(res => {
+          this.onsiteHandover = res.data.data;
+          Swal.fire('Marked Complete!', 'This onsite handover is now marked as completed.', 'success');
+        })
+        .catch(() => Swal.fire('Error!', 'Failed to mark onsite handover complete', 'error'));
+    },
   },
 };
 </script>
+
+<style>
+@media print {
+    #accordionSidebar,
+    #sidebarToggleTop,
+    .topbar,
+    .scroll-to-top {
+        display: none !important;
+    }
+
+    .btn,
+    .no-print,
+    .photo-upload-btn,
+    .remove-btn {
+        display: none !important;
+    }
+
+    html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    #wrapper,
+    #content-wrapper,
+    #content,
+    #container-wrapper {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .container-fluid {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 0.5in !important;
+        padding-right: 0.5in !important;
+        box-sizing: border-box !important;
+    }
+
+    .card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+    }
+
+    .table-bordered,
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #000 !important;
+    }
+
+    .text-primary {
+        color: #000 !important;
+    }
+
+    .badge {
+        border: 1px solid #000 !important;
+        background-color: #fff !important;
+        color: #000 !important;
+    }
+
+    .form-control {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .print-only {
+        display: inline !important;
+        font-weight: 700;
+    }
+}
+</style>

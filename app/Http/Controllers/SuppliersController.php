@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use App\Support\BusinessId;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -9,10 +10,72 @@ use Image;
 
 class SuppliersController extends Controller
 {
-    public function index()
+    use FiltersSortsAndPaginates;
+
+    public function index(Request $request)
     {
-        $suppliers = DB::table('suppliers')->get();
-        return response()->json($suppliers);
+        $query = DB::table('suppliers');
+
+        $this->applyLikeFilter($query, $request, 'name', 'name');
+        $this->applyLikeFilter($query, $request, 'shopname', 'shopname');
+        $this->applyLikeFilter($query, $request, 'phone', 'phone');
+        $this->applyStartsWithFilter($query, $request, 'name_starts_with', 'name');
+        $this->applyStartsWithFilter($query, $request, 'shop_starts_with', 'shopname');
+        $this->applyYearMonthFilter($query, $request);
+        $this->resolveSortAndApply($query, $request, ['name', 'shopname', 'created_at'], 'name');
+
+        $perPage = $this->resolvePerPage($request);
+        $results = $query->paginate($perPage);
+
+        return $this->paginatedResponse($results);
+    }
+
+    /**
+     * All suppliers, unpaginated, for dropdown/lookup consumers.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function all()
+    {
+        return response()->json(
+            DB::table('suppliers')->orderBy('name')->get()
+        );
+    }
+
+    /**
+     * Distinct filter option values computed across the whole table.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function filterOptions()
+    {
+        $nameStartingLetters = DB::table('suppliers')
+            ->selectRaw('DISTINCT UPPER(LEFT(name, 1)) as letter')
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
+            ->orderBy('letter')
+            ->pluck('letter');
+
+        $shopStartingLetters = DB::table('suppliers')
+            ->selectRaw('DISTINCT UPPER(LEFT(shopname, 1)) as letter')
+            ->whereNotNull('shopname')
+            ->where('shopname', '!=', '')
+            ->orderBy('letter')
+            ->pluck('letter');
+
+        $availableYears = DB::table('suppliers')
+            ->selectRaw('DISTINCT YEAR(created_at) as year')
+            ->orderByDesc('year')
+            ->pluck('year');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'name_starting_letters' => $nameStartingLetters,
+                'shop_starting_letters' => $shopStartingLetters,
+                'available_years' => $availableYears,
+            ],
+        ]);
     }
 
     public function store(Request $request)

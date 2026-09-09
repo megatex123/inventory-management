@@ -28,10 +28,10 @@
         <div class="card card-stats h-100">
           <div class="card-body">
             <div class="d-flex align-items-center">
-              <div class="icon icon-shape bg-gradient-info text-white rounded-circle shadow"><i class="fas fa-cubes"></i></div>
+              <div class="icon icon-shape bg-gradient-success text-white rounded-circle shadow"><i class="fas fa-check-circle"></i></div>
               <div class="ml-3">
-                <h6 class="card-title text-uppercase text-muted mb-0">Total Stock</h6>
-                <span class="h4 font-weight-bold mb-0">{{ stats.total_stock || 0 }}</span>
+                <h6 class="card-title text-uppercase text-muted mb-0">Active</h6>
+                <span class="h4 font-weight-bold mb-0">{{ stats.active_count || 0 }}</span>
               </div>
             </div>
           </div>
@@ -41,10 +41,10 @@
         <div class="card card-stats h-100">
           <div class="card-body">
             <div class="d-flex align-items-center">
-              <div class="icon icon-shape bg-gradient-warning text-white rounded-circle shadow"><i class="fas fa-exclamation-triangle"></i></div>
+              <div class="icon icon-shape bg-gradient-warning text-white rounded-circle shadow"><i class="fas fa-lock"></i></div>
               <div class="ml-3">
-                <h6 class="card-title text-uppercase text-muted mb-0">Low Stock (&lt;5)</h6>
-                <span class="h4 font-weight-bold mb-0">{{ stats.low_stock_count || 0 }}</span>
+                <h6 class="card-title text-uppercase text-muted mb-0">Occupied</h6>
+                <span class="h4 font-weight-bold mb-0">{{ stats.occupied_count || 0 }}</span>
               </div>
             </div>
           </div>
@@ -84,7 +84,7 @@
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0"><i class="fas fa-table mr-2"></i>Inventory List</h5>
-        <span class="text-muted">Total: {{ total }} records</span>
+        <span class="text-muted">Total: {{ meta.total }} records</span>
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
@@ -92,29 +92,34 @@
             <thead class="thead-light">
               <tr>
                 <th class="text-center">#</th>
-                <th>Item Name</th>
-                <th>SKU Code</th>
+                <sortable-th label="Item Name" sort-key="item_name" :current-sort="sortState" @sort="onSort" />
+                <sortable-th label="SKU Code" sort-key="sku_code" :current-sort="sortState" @sort="onSort" />
                 <th>Category</th>
-                <th class="text-right">Unit Cost</th>
-                <th class="text-right">Current / Max Stock</th>
+                <sortable-th label="Unit Cost" sort-key="unit_cost" :current-sort="sortState" @sort="onSort" class="text-right" />
+                <th>Serial No</th>
+                <th>Status</th>
                 <th class="text-center">Actions</th>
               </tr>
             </thead>
             <tbody v-if="loading">
-              <tr><td colspan="7" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
+              <tr><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></td></tr>
             </tbody>
             <tbody v-else-if="items.length === 0">
-              <tr><td colspan="7" class="text-center py-5"><i class="fas fa-database fa-3x text-muted mb-3"></i><h5 class="text-muted">No inventory items found</h5></td></tr>
+              <tr><td colspan="8" class="text-center py-5"><i class="fas fa-database fa-3x text-muted mb-3"></i><h5 class="text-muted">No inventory items found</h5></td></tr>
             </tbody>
             <tbody v-else>
               <tr v-for="(item, index) in items" :key="item.id">
-                <td class="text-center align-middle">{{ (currentPage - 1) * perPage + index + 1 }}</td>
-                <td class="align-middle font-weight-bold">{{ item.item_name }}</td>
+                <td class="text-center align-middle">{{ (meta.current_page - 1) * meta.per_page + index + 1 }}</td>
+                <td class="align-middle font-weight-bold">
+                  <small class="d-block text-muted font-weight-normal">{{ item.inv_care }}</small>
+                  {{ item.item_name }}
+                </td>
                 <td class="align-middle">{{ item.sku_code }}</td>
                 <td class="align-middle">{{ item.category_lookup ? item.category_lookup.name : (item.categoryLookup ? item.categoryLookup.name : 'N/A') }}</td>
                 <td class="align-middle text-right">RM{{ formatNumber(item.unit_cost) }}</td>
-                <td class="align-middle text-right">
-                  <span :class="item.current_stock < 5 ? 'badge badge-danger' : 'badge badge-success'">{{ item.current_stock }} / {{ item.max_stock }}</span>
+                <td class="align-middle">{{ item.serial_number || '-' }}</td>
+                <td class="align-middle">
+                  <span class="badge" :class="statusBadgeClass(item.status)">{{ statusLabel(item.status) }}</span>
                 </td>
                 <td class="align-middle text-center">
                   <div class="btn-group">
@@ -127,15 +132,12 @@
           </table>
         </div>
       </div>
-      <div v-if="total > 0" class="card-footer d-flex justify-content-between align-items-center">
-        <small class="text-muted">Page {{ currentPage }} of {{ lastPage }}</small>
-        <nav>
-          <ul class="pagination pagination-sm mb-0">
-            <li class="page-item" :class="{ disabled: currentPage === 1 }"><button class="page-link" @click="changePage(currentPage - 1)">&laquo;</button></li>
-            <li class="page-item" v-for="page in pages" :key="page" :class="{ active: page === currentPage }"><button class="page-link" @click="changePage(page)">{{ page }}</button></li>
-            <li class="page-item" :class="{ disabled: currentPage === lastPage }"><button class="page-link" @click="changePage(currentPage + 1)">&raquo;</button></li>
-          </ul>
-        </nav>
+      <div class="card-footer">
+        <pagination-control
+            :meta="meta"
+            @page-change="onPageChange"
+            @per-page-change="onPerPageChange"
+        />
       </div>
     </div>
   </div>
@@ -145,9 +147,37 @@
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import ColumnSearchPanel from '../shared/ColumnSearchPanel.vue';
+import PaginationControl from '../shared/PaginationControl.vue';
+import SortableTh from '../shared/SortableTh.vue';
+import sortablePaginationMixin from '../../mixins/sortablePagination';
+
+const EMPTY_FILTERS = { search: '', category: '', status: '' };
+
+const STATUS_LABELS = {
+  1: 'Active',
+  2: 'Discontinued',
+  3: 'Deprecated',
+  4: 'Testing',
+  5: 'Reserved',
+  6: 'Out of Stock',
+  7: 'Archived',
+  8: 'Occupied',
+};
+
+const STATUS_BADGE_CLASSES = {
+  1: 'badge-success',
+  2: 'badge-secondary',
+  3: 'badge-secondary',
+  4: 'badge-info',
+  5: 'badge-primary',
+  6: 'badge-danger',
+  7: 'badge-dark',
+  8: 'badge-warning',
+};
 
 export default {
-  components: { ColumnSearchPanel },
+  mixins: [sortablePaginationMixin],
+  components: { ColumnSearchPanel, PaginationControl, SortableTh },
   data() {
     return {
       items: [],
@@ -155,40 +185,31 @@ export default {
       stats: {},
       loading: true,
       showFilters: false,
-      filters: { search: '', category: '' },
-      currentPage: 1,
-      perPage: 15,
-      total: 0
+      filters: { ...EMPTY_FILTERS },
+      sortState: { key: 'created_at', dir: 'desc' },
+      meta: { total: 0, per_page: 15, current_page: 1, last_page: 1 },
     };
   },
   computed: {
-    lastPage() {
-      return Math.max(1, Math.ceil(this.total / this.perPage));
-    },
-    pages() {
-      const pages = [];
-      let start = Math.max(1, this.currentPage - 2);
-      let end = Math.min(this.lastPage, this.currentPage + 2);
-      for (let i = start; i <= end; i++) pages.push(i);
-      return pages;
-    },
     filterColumns() {
       return [
-        { key: 'search', label: 'Item Name / SKU Code / Manufacturer', type: 'text' },
+        { key: 'search', label: 'Item Name / SKU Code / Manufacturer / Serial No', type: 'text' },
         { key: 'category', label: 'Category', type: 'select', options: this.categories.map(cat => ({ value: cat.id, label: cat.name })) },
+        { key: 'status', label: 'Status', type: 'select', options: Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label })) },
       ];
     }
   },
   watch: {
     filters: {
       handler() {
-        this.applyFilters();
+        this.meta.current_page = 1;
+        this.fetchList();
       },
       deep: true
     }
   },
-  mounted() {
-    this.fetchItems();
+  created() {
+    this.fetchList();
     this.fetchCategories();
     this.fetchStatistics();
   },
@@ -197,48 +218,50 @@ export default {
       const num = parseFloat(value) || 0;
       return num.toFixed(2);
     },
-    async fetchItems() {
+    statusLabel(status) {
+      return STATUS_LABELS[status] || 'Unknown';
+    },
+    statusBadgeClass(status) {
+      return STATUS_BADGE_CLASSES[status] || 'badge-secondary';
+    },
+    fetchList() {
       this.loading = true;
-      try {
-        const params = { page: this.currentPage, per_page: this.perPage, ...this.filters };
-        Object.keys(params).forEach(key => { if (params[key] === '') delete params[key]; });
-        const res = await axios.get('/api/inv-care', { params });
-        this.items = res.data.data || [];
-        this.total = res.data.meta ? res.data.meta.total : this.items.length;
-      } catch (error) {
-        console.error('Error fetching inventory:', error);
-        Swal.fire('Error!', 'Failed to load inventory', 'error');
-      } finally {
-        this.loading = false;
-      }
+      const params = {
+        page: this.meta.current_page,
+        per_page: this.meta.per_page,
+        sort_by: this.sortState.key,
+        sort_dir: this.sortState.dir,
+        ...this.filters,
+      };
+      Object.keys(params).forEach(key => { if (params[key] === '') delete params[key]; });
+      axios.get('/api/inv-care', { params })
+        .then(res => {
+          this.items = res.data.data || [];
+          this.meta = res.data.meta;
+        })
+        .catch(() => {
+          Swal.fire('Error!', 'Failed to load inventory', 'error');
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
-    async fetchCategories() {
-      try {
-        const res = await axios.get('/api/categories');
-        this.categories = res.data.data || res.data;
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-      }
+    fetchCategories() {
+      axios.get('/api/categories/all')
+        .then(res => {
+          this.categories = res.data;
+        })
+        .catch(() => {});
     },
-    async fetchStatistics() {
-      try {
-        const res = await axios.get('/api/inv-care/statistics');
-        this.stats = res.data.data || {};
-      } catch (error) {
-        console.error('Error fetching statistics:', error);
-      }
-    },
-    applyFilters() {
-      this.currentPage = 1;
-      this.fetchItems();
+    fetchStatistics() {
+      axios.get('/api/inv-care/statistics')
+        .then(res => {
+          this.stats = res.data.data || {};
+        })
+        .catch(() => {});
     },
     resetFilters() {
-      this.filters = { search: '', category: '' };
-    },
-    changePage(page) {
-      if (page < 1 || page > this.lastPage) return;
-      this.currentPage = page;
-      this.fetchItems();
+      this.filters = { ...EMPTY_FILTERS };
     },
     deleteItem(id) {
       Swal.fire({
@@ -253,7 +276,10 @@ export default {
           axios.delete(`/api/inv-care/${id}`)
             .then(() => {
               Swal.fire('Deleted!', 'Inventory record has been deleted.', 'success');
-              this.fetchItems();
+              if (this.items.length === 1 && this.meta.current_page > 1) {
+                this.meta.current_page -= 1;
+              }
+              this.fetchList();
               this.fetchStatistics();
             })
             .catch(() => Swal.fire('Error!', 'Failed to delete inventory record', 'error'));

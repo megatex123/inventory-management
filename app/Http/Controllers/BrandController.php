@@ -2,21 +2,62 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use App\Models\Brand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class BrandController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $Brand=Brand::all();
-        return response()->json($Brand);
+        $query = Brand::query();
+
+        $this->applyLikeFilter($query, $request, 'name', 'name');
+        $this->applyStartsWithFilter($query, $request, 'name_starts_with', 'name');
+        $this->applyYearMonthFilter($query, $request);
+        $this->resolveSortAndApply($query, $request, ['name', 'created_at'], 'name');
+
+        $perPage = $this->resolvePerPage($request);
+        $results = $query->paginate($perPage);
+
+        return $this->paginatedResponse($results);
+    }
+
+    /**
+     * Distinct filter option values computed across the whole table, not
+     * just the current page -- needed because the old client-side
+     * extractFilterOptions() scanned the full unpaginated dataset, which no
+     * longer exists once index() paginates.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function filterOptions()
+    {
+        $nameStartingLetters = Brand::selectRaw('DISTINCT UPPER(LEFT(name, 1)) as letter')
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
+            ->orderBy('letter')
+            ->pluck('letter');
+
+        $availableYears = Brand::selectRaw('DISTINCT YEAR(created_at) as year')
+            ->orderByDesc('year')
+            ->pluck('year');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'name_starting_letters' => $nameStartingLetters,
+                'available_years' => $availableYears,
+            ],
+        ]);
     }
 
     /**

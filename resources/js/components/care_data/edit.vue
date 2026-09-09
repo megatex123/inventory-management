@@ -516,7 +516,7 @@ export default {
     async fetchCustomers() {
       this.loadingCustomers = true;
       try {
-        const response = await axios.get('/api/customer');
+        const response = await axios.get('/api/customer/all');
         this.customers = response.data.data || response.data;
       } catch (error) {
         console.error('Error fetching customers:', error);
@@ -536,7 +536,7 @@ export default {
 
     async fetchCares() {
       try {
-        const response = await axios.get('/api/care');
+        const response = await axios.get('/api/care/all');
         this.cares = response.data.data || response.data;
       } catch (error) {
         console.error('Error fetching cares:', error);

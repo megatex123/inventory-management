@@ -8,9 +8,12 @@ use App\Models\Serves;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 
 class ServePceController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     /**
      * Resolve (or create) the ServePce record for a given order — same
      * order-row quick-launch pattern as ServeBek::getByOrder() /
@@ -48,6 +51,10 @@ class ServePceController extends Controller
                 $servePce = ServePce::create([
                     'serve_pce_id' => "{$serveTypeCode}-{$servePceNumber}",
                     'serve_data_id' => $serveData->id,
+                    // Connect to QuiviServe's own start date rather than leaving it blank.
+                    'date_start' => $serveData->start_serve_enabled && $serveData->start_serve_date
+                        ? $serveData->start_serve_date->format('Y-m-d')
+                        : null,
                 ]);
             }
 
@@ -69,9 +76,11 @@ class ServePceController extends Controller
         $query = ServePce::with(['serveData.customer']); // Load customer through serveData
 
         // Apply filters if provided
-        if ($request->has('qvse_cid') && !empty($request->qvse_cid)) {
-            $query->whereHas('serveData', function($q) use ($request) {
-                $q->where('qvse_cid', 'like', '%' . $request->qvse_cid . '%');
+        $qvseCid = $request->input('qvse_cid');
+        if (is_scalar($qvseCid) && $qvseCid !== '') {
+            $escaped = addcslashes((string) $qvseCid, '%_\\');
+            $query->whereHas('serveData', function ($q) use ($escaped) {
+                $q->where('qvse_cid', 'LIKE', '%' . $escaped . '%');
             });
         }
 
@@ -110,8 +119,10 @@ class ServePceController extends Controller
             $query->where('date_start', '<=', $request->start_date_to);
         }
 
+        $this->resolveSortAndApply($query, $request, ['created_at', 'date_start'], 'created_at', 'id', [], 'desc');
+
         // Pagination
-        $perPage = $request->get('per_page', 15);
+        $perPage = $this->resolvePerPage($request, 15);
         $page = $request->get('page', 1);
 
         $servePces = $query->paginate($perPage, ['*'], 'page', $page);
@@ -121,16 +132,9 @@ class ServePceController extends Controller
             return $this->formatServePceItem($item);
         });
 
-        return response()->json([
-            'success' => true,
-            'data' => $transformedData,
-            'meta' => [
-                'total' => $servePces->total(),
-                'per_page' => $servePces->perPage(),
-                'current_page' => $servePces->currentPage(),
-                'last_page' => $servePces->lastPage(),
-            ]
-        ]);
+        $servePces->setCollection($transformedData);
+
+        return $this->paginatedResponse($servePces);
     }
 
     public function store(Request $request)
@@ -177,6 +181,12 @@ class ServePceController extends Controller
                 'dust_cleaning_50_claim_date_year6' => 'nullable|date',
                 'dust_cleaning_50_year7' => 'nullable|in:0,1,Yes,No',
                 'dust_cleaning_50_claim_date_year7' => 'nullable|date',
+                'dust_cleaning_50_year8' => 'nullable|in:0,1,Yes,No',
+                'dust_cleaning_50_claim_date_year8' => 'nullable|date',
+                'dust_cleaning_50_year9' => 'nullable|in:0,1,Yes,No',
+                'dust_cleaning_50_claim_date_year9' => 'nullable|date',
+                'dust_cleaning_50_year10' => 'nullable|in:0,1,Yes,No',
+                'dust_cleaning_50_claim_date_year10' => 'nullable|date',
                 'upgrade_service_50_description' => 'nullable|string|max:100',
                 'upgrade_service_50_year1' => 'nullable|in:0,1,Yes,No',
                 'upgrade_service_50_claim_date_year1' => 'nullable|date',
@@ -193,6 +203,12 @@ class ServePceController extends Controller
                 'upgrade_service_30_claim_date_year6' => 'nullable|date',
                 'upgrade_service_30_year7' => 'nullable|in:0,1,Yes,No',
                 'upgrade_service_30_claim_date_year7' => 'nullable|date',
+                'upgrade_service_30_year8' => 'nullable|in:0,1,Yes,No',
+                'upgrade_service_30_claim_date_year8' => 'nullable|date',
+                'upgrade_service_30_year9' => 'nullable|in:0,1,Yes,No',
+                'upgrade_service_30_claim_date_year9' => 'nullable|date',
+                'upgrade_service_30_year10' => 'nullable|in:0,1,Yes,No',
+                'upgrade_service_30_claim_date_year10' => 'nullable|date',
                 'promo_code' => 'nullable|string|max:50|unique:serve_pce,promo_code',
                 'generate_code' => 'nullable|in:0,1',
                 'promo_claim' => 'nullable|in:0,1',
@@ -231,8 +247,10 @@ class ServePceController extends Controller
                 'cable_management_claim1', 'cable_management_claim2', 'cable_management_claim3', 'cable_management_claim4',
                 'annual_dust_cleaning_year1', 'annual_dust_cleaning_year2', 'annual_dust_cleaning_year3',
                 'dust_cleaning_50_year4', 'dust_cleaning_50_year5', 'dust_cleaning_50_year6', 'dust_cleaning_50_year7',
+                'dust_cleaning_50_year8', 'dust_cleaning_50_year9', 'dust_cleaning_50_year10',
                 'upgrade_service_50_year1', 'upgrade_service_50_year2', 'upgrade_service_50_year3',
                 'upgrade_service_30_year4', 'upgrade_service_30_year5', 'upgrade_service_30_year6', 'upgrade_service_30_year7',
+                'upgrade_service_30_year8', 'upgrade_service_30_year9', 'upgrade_service_30_year10',
                 'generate_code', 'promo_claim'
             ];
 
@@ -336,6 +354,12 @@ class ServePceController extends Controller
                 'dust_cleaning_50_claim_date_year6' => 'nullable|date',
                 'dust_cleaning_50_year7' => 'nullable|in:0,1,Yes,No',
                 'dust_cleaning_50_claim_date_year7' => 'nullable|date',
+                'dust_cleaning_50_year8' => 'nullable|in:0,1,Yes,No',
+                'dust_cleaning_50_claim_date_year8' => 'nullable|date',
+                'dust_cleaning_50_year9' => 'nullable|in:0,1,Yes,No',
+                'dust_cleaning_50_claim_date_year9' => 'nullable|date',
+                'dust_cleaning_50_year10' => 'nullable|in:0,1,Yes,No',
+                'dust_cleaning_50_claim_date_year10' => 'nullable|date',
                 'upgrade_service_50_description' => 'nullable|string|max:100',
                 'upgrade_service_50_year1' => 'nullable|in:0,1,Yes,No',
                 'upgrade_service_50_claim_date_year1' => 'nullable|date',
@@ -352,6 +376,12 @@ class ServePceController extends Controller
                 'upgrade_service_30_claim_date_year6' => 'nullable|date',
                 'upgrade_service_30_year7' => 'nullable|in:0,1,Yes,No',
                 'upgrade_service_30_claim_date_year7' => 'nullable|date',
+                'upgrade_service_30_year8' => 'nullable|in:0,1,Yes,No',
+                'upgrade_service_30_claim_date_year8' => 'nullable|date',
+                'upgrade_service_30_year9' => 'nullable|in:0,1,Yes,No',
+                'upgrade_service_30_claim_date_year9' => 'nullable|date',
+                'upgrade_service_30_year10' => 'nullable|in:0,1,Yes,No',
+                'upgrade_service_30_claim_date_year10' => 'nullable|date',
                 'promo_code' => 'nullable|string|max:50|unique:serve_pce,promo_code,' . $id,
                 'generate_code' => 'nullable|in:0,1',
                 'promo_claim' => 'nullable|in:0,1',
@@ -372,8 +402,10 @@ class ServePceController extends Controller
                 'cable_management_claim1', 'cable_management_claim2', 'cable_management_claim3', 'cable_management_claim4',
                 'annual_dust_cleaning_year1', 'annual_dust_cleaning_year2', 'annual_dust_cleaning_year3',
                 'dust_cleaning_50_year4', 'dust_cleaning_50_year5', 'dust_cleaning_50_year6', 'dust_cleaning_50_year7',
+                'dust_cleaning_50_year8', 'dust_cleaning_50_year9', 'dust_cleaning_50_year10',
                 'upgrade_service_50_year1', 'upgrade_service_50_year2', 'upgrade_service_50_year3',
                 'upgrade_service_30_year4', 'upgrade_service_30_year5', 'upgrade_service_30_year6', 'upgrade_service_30_year7',
+                'upgrade_service_30_year8', 'upgrade_service_30_year9', 'upgrade_service_30_year10',
                 'generate_code', 'promo_claim'
             ];
 
@@ -512,6 +544,15 @@ class ServePceController extends Controller
             $item['qvse_cid'] = $servePce->serveData->qvse_cid;
             $item['serve_data'] = $servePce->serveData;
             $item['serve_data_id'] = $servePce->serveData->serve_id;
+
+            // Fall back to QuiviServe's own start date when this record's
+            // own date_start was never seeded (e.g. rows created before
+            // getByOrder()'s date_start seeding was added) -- matches
+            // serve_pce/edit.vue's display-side backfill so the list and
+            // edit pages agree.
+            if (!$item['date_start'] && $servePce->serveData->start_serve_enabled && $servePce->serveData->start_serve_date) {
+                $item['date_start'] = $servePce->serveData->start_serve_date->format('Y-m-d');
+            }
 
             // Add customer info if loaded
             if ($servePce->serveData->relationLoaded('customer') && $servePce->serveData->customer) {

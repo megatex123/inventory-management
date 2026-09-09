@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use App\Models\InvMerch;
 use App\Models\MasterSku;
 use Illuminate\Http\Request;
@@ -10,37 +11,35 @@ use Illuminate\Support\Facades\Validator;
 
 class InvMerchController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     public function index(Request $request)
     {
         $query = InvMerch::with(['masterSku']);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        $this->applyEqualsFilter($query, $request, 'status', 'status');
+
+        $isExclusive = $request->input('is_exclusive');
+        if (is_scalar($isExclusive) && $isExclusive !== '') {
+            $query->where('is_exclusive', (bool) $isExclusive);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('item_name', 'LIKE', "%{$search}%")
-                    ->orWhere('sku_code', 'LIKE', "%{$search}%")
-                    ->orWhere('inv_merch_id', 'LIKE', "%{$search}%");
+        $search = $request->input('search');
+        if (is_scalar($search) && $search !== '') {
+            $escaped = addcslashes((string) $search, '%_\\');
+            $query->where(function ($q) use ($escaped) {
+                $q->where('item_name', 'LIKE', '%' . $escaped . '%')
+                    ->orWhere('sku_code', 'LIKE', '%' . $escaped . '%')
+                    ->orWhere('inv_merch_id', 'LIKE', '%' . $escaped . '%');
             });
         }
 
-        $query->orderBy($request->get('order_by', 'created_at'), $request->get('order_direction', 'desc'));
+        $this->resolveSortAndApply($query, $request, ['inv_merch_id', 'item_name', 'sku_code', 'unit_cost', 'created_at'], 'created_at', 'id', [], 'desc');
 
-        $results = $query->paginate($request->get('per_page', 15));
+        $perPage = $this->resolvePerPage($request, 15);
+        $results = $query->paginate($perPage);
 
-        return response()->json([
-            'success' => true,
-            'data' => $results->items(),
-            'meta' => [
-                'total' => $results->total(),
-                'per_page' => $results->perPage(),
-                'current_page' => $results->currentPage(),
-                'last_page' => $results->lastPage(),
-            ],
-        ]);
+        return $this->paginatedResponse($results);
     }
 
     public function search(Request $request)
@@ -94,6 +93,7 @@ class InvMerchController extends Controller
             'current_stock' => 'required|integer|min:0',
             'to_restock' => 'nullable|integer|min:0',
             'status' => 'nullable|integer',
+            'is_exclusive' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -115,6 +115,7 @@ class InvMerchController extends Controller
                 'to_restock' => $request->to_restock ?? 0,
                 'status' => $request->status ?? 1,
                 'generate_id' => $request->generate_id ?? 0,
+                'is_exclusive' => $request->boolean('is_exclusive'),
             ]);
 
             DB::commit();
@@ -146,6 +147,7 @@ class InvMerchController extends Controller
             'current_stock' => 'required|integer|min:0',
             'to_restock' => 'nullable|integer|min:0',
             'status' => 'nullable|integer',
+            'is_exclusive' => 'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -154,7 +156,7 @@ class InvMerchController extends Controller
 
         try {
             $item->update($request->only([
-                'sku_code', 'item_name', 'unit_cost', 'max_stock', 'current_stock', 'to_restock', 'status',
+                'sku_code', 'item_name', 'unit_cost', 'max_stock', 'current_stock', 'to_restock', 'status', 'is_exclusive',
             ]));
 
             return response()->json([
@@ -191,6 +193,8 @@ class InvMerchController extends Controller
                 'total_items' => InvMerch::count(),
                 'total_stock' => (int) InvMerch::sum('current_stock'),
                 'low_stock_count' => InvMerch::whereColumn('current_stock', '<', 'to_restock')->count(),
+                'exclusive_items' => InvMerch::where('is_exclusive', true)->count(),
+                'general_items' => InvMerch::where('is_exclusive', false)->count(),
             ],
         ]);
     }

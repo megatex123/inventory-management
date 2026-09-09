@@ -157,6 +157,14 @@
                                             <td class="text-muted">
                                                 <span v-if="data.is_care == 1" class="badge badge-success">Covered</span>
                                                 <span v-else class="badge badge-secondary">Not Covered</span>
+                                                <button
+                                                    v-if="data.is_care == 1 && onsiteHandoverCompleted"
+                                                    class="btn btn-sm btn-outline-warning ml-1 py-0 px-1"
+                                                    title="Register a warranty replacement for this item"
+                                                    @click="goToCreateCareWarranty(data)"
+                                                >
+                                                    <i class="fas fa-wrench"></i>
+                                                </button>
                                             </td>
 
                                             <td class="text-center">
@@ -206,14 +214,17 @@
 
                                     <tr v-if="order.craft">
                                         <td colspan="3" class="font-weight-bold">QuiviCraft</td>
-                                        <td class="text-left">{{ order.craft.name }}</td>
-                                        <td class="text-right">{{ order.craft.code }}</td>
+                                        <td class="text-left">
+                                            <small v-if="order.build_way" class="d-block text-muted text-uppercase">{{ order.build_way }}</small>
+                                            <small v-if="order.tag_along" class="d-block text-muted">TAG ALONG</small>
+                                        </td>
+                                        <td class="text-right">{{ order.craft_tag_id || '-' }}</td>
                                         <td class="text-left">Building Fee</td>
                                         <td class="text-right">
                                             RM {{ formatNumber(order.craft.fee ? order.craft.fee : 0) }}
                                         </td>
                                     </tr>
-                                    <tr class="table-active" v-if="order.approve != 1">
+                                    <tr class="table-active">
                                         <td colspan="6" class="font-weight-bold text-uppercase">Total Deposit Amount</td>
                                         <td class="text-right font-weight-bold text-primary">
                                         RM {{ formatNumber(totalPayAmount) }}
@@ -226,7 +237,7 @@
                                         <td class="text-right">{{ serve.code }}</td>
                                         <td class="text-left">Service Fee</td>
                                         <td class="text-right">
-                                            RM {{ formatNumber(serve.fee) }}
+                                            RM {{ formatNumber(serveLineItemPrice) }}
                                         </td>
                                     </tr>
                                     <tr v-else-if="order.serve_data && order.serve_data[0] && order.serve_data[0].serve">
@@ -235,7 +246,7 @@
                                         <td class="text-right">{{ order.serve_data[0].serve.code }}</td>
                                         <td class="text-left">Service Fee</td>
                                         <td class="text-right">
-                                            RM {{ formatNumber(order.serve_data[0].serve.fee) }}
+                                            RM {{ formatNumber(serveLineItemPrice) }}
                                         </td>
                                     </tr>
                                     <tr v-else>
@@ -250,7 +261,7 @@
                                         <td class="text-right">{{ care.code }}</td>
                                         <td class="text-left">Warranty Fee</td>
                                         <td class="text-right">
-                                            RM {{ formatNumber(care.care_charge) }}
+                                            RM {{ formatNumber(careLineItemPrice) }}
                                         </td>
                                     </tr>
                                     <tr v-else-if="order.care_data && order.care_data[0] && order.care_data[0].care">
@@ -259,7 +270,7 @@
                                         <td class="text-right">{{ order.care_data[0].care.code }}</td>
                                         <td class="text-left">Warranty Fee</td>
                                         <td class="text-right">
-                                            RM {{ formatNumber(order.care_data[0].price) }}
+                                            RM {{ formatNumber(careLineItemPrice) }}
                                         </td>
                                     </tr>
                                     <tr v-else>
@@ -267,16 +278,10 @@
                                         <td colspan="5" class="text-center">-</td>
                                     </tr>
                                     </template>
-                                    <tr class="table-active" v-if="order.approve != 1">
+                                    <tr class="table-active">
                                         <td colspan="6" class="font-weight-bold text-uppercase">Grand Total Amount</td>
                                         <td class="text-right font-weight-bold text-primary">
                                          RM {{ formatNumber(grandTotalAmount) }}
-                                        </td>
-                                    </tr>
-                                    <tr class="table-active" v-else>
-                                        <td colspan="6" class="font-weight-bold text-uppercase">Grand Total Amount</td>
-                                        <td class="text-right font-weight-bold text-primary">
-                                        RM {{ formatNumber(totalPayAmount) }}
                                         </td>
                                     </tr>
                                     </tbody>
@@ -320,6 +325,7 @@ export default {
       care: null,
       careCharge: 0,  // Add this to store care charge
       details: [],
+      onsiteHandoverCompleted: false,
       showOrder: true,
       showProducts: true,
       showPayment: true,
@@ -340,45 +346,59 @@ export default {
       return this.details.reduce((sum, item) => sum + Number(item.sub_total || 0), 0);
     },
     totalPayAmount() {
+      // Total Deposit Amount = Total Product Payment + QuiviCraft
+      // Building Fee only -- it does NOT include QuiviServe/QuiviCare
+      // fees, those are added afterward to reach Grand Total Amount.
       if (!this.order) return 0;
 
       const craftFee = this.order.craft && this.order.craft.fee ? Number(this.order.craft.fee) : 0;
-      const serveFee = this.order.serve_data && this.order.serve_data[0] && this.order.serve_data[0].serve && this.order.serve_data[0].serve.fee
-          ? Number(this.order.serve_data[0].serve.fee)
-          : 0;
-      const carePrice = this.order.skip_quivicare ? 0 : (this.careCharge || (this.order.care_data && this.order.care_data[0] && this.order.care_data[0].price
-          ? Number(this.order.care_data[0].price)
-          : 0));
 
-      return Number(this.grandTotalPrice) + craftFee + serveFee + carePrice;
+      return Number(this.grandTotalPrice) + craftFee;
     },
     grandTotalAmount() {
       if (!this.order) return 0;
 
       const craftFee = this.order.craft && this.order.craft.fee ? Number(this.order.craft.fee) : 0;
+      const carePrice = this.order.skip_quivicare ? 0 : this.careLineItemPrice;
 
-      let serveFee = 0;
-        if (this.serve){
-            serveFee = this.serve && this.serve.fee ? Number(this.serve.fee) : 0;
-        }
-        else{
-            serveFee = this.order.serve_data && this.order.serve_data[0] && this.order.serve_data[0].serve && this.order.serve_data[0].serve.fee
-            ? Number(this.order.serve_data[0].serve.fee)
-            : 0;
-        }
+      return Number(this.grandTotalPrice) + craftFee + this.serveLineItemPrice + carePrice;
+    },
+    serveLineItemPrice() {
+      // QuiviServe's fee is a flat, per-tier rate (Serves.fee) -- it's
+      // never recalculated per order the way QuiviCare's is, so there's
+      // no staleness/approval-gating concern here: just add the
+      // Upgrade PCE bump live, based on the order's current flag.
+      if (!this.order) return 0;
 
-      let carePrice = 0;
-        if (this.order.skip_quivicare) {
-            carePrice = 0;
-        } else if (this.care) {
-            carePrice = this.care && this.care.care_charge ? Number(this.care.care_charge) : 0;
-        } else {
-            carePrice = this.careCharge || (this.order.care_data && this.order.care_data[0] && this.order.care_data[0].price
-                ? Number(this.order.care_data[0].price)
-                : 0);
-        }
+      let base = 0;
+      if (this.serve && this.serve.fee) {
+        base = Number(this.serve.fee);
+      } else if (this.order.serve_data && this.order.serve_data[0] && this.order.serve_data[0].serve && this.order.serve_data[0].serve.fee) {
+        base = Number(this.order.serve_data[0].serve.fee);
+      }
 
-      return Number(this.grandTotalPrice) + craftFee + serveFee + carePrice;
+      // Upgrade PCE's +RM69.90 applies to the QuiviServe service fee,
+      // not the QuiviCare warranty fee.
+      if (this.order.upgrade_pce_enabled) {
+        base += 69.90;
+      }
+      return base;
+    },
+    careLineItemPrice() {
+      if (!this.order) return 0;
+
+      // Prefer the persisted, actually-charged CareData.price once the
+      // order is approved (order.approve === 1) -- the real, final
+      // amount -- else fall back to the live tier lookup's base rate.
+      // No Upgrade PCE bump here; that applies to serveLineItemPrice.
+      if (this.order.approve === 1 && this.order.care_data && this.order.care_data[0] && this.order.care_data[0].price) {
+        return Number(this.order.care_data[0].price);
+      }
+
+      return this.care && this.care.care_charge ? Number(this.care.care_charge)
+          : (this.order.care_data && this.order.care_data[0] && this.order.care_data[0].care && this.order.care_data[0].care.fee
+              ? Number(this.order.care_data[0].care.fee)
+              : 0);
     }
   },
   methods: {
@@ -392,6 +412,7 @@ export default {
           this.order = res.data.order;
           this.serve = res.data.serve;
           this.care = res.data.care;
+          this.onsiteHandoverCompleted = !!res.data.onsite_handover_completed;
           this.loading = false;
         })
         .catch(error => {
@@ -407,6 +428,12 @@ export default {
         .catch(error => {
           console.error('Error fetching order products:', error);
         });
+    },
+    goToCreateCareWarranty(data) {
+      this.$router.push({
+        path: '/care-warranty/create',
+        query: { order_id: this.order.id, pro_id: data.pro_id }
+      });
     },
     toggleOrder() {
       this.showOrder = !this.showOrder;
@@ -440,7 +467,6 @@ export default {
 </script>
 
 <style>
-    /* Your existing styles remain the same */
     @media print {
         #accordionSidebar,
         #sidebarToggleTop,
@@ -449,18 +475,36 @@ export default {
             display: none !important;
         }
 
-        .btn {
+        .btn,
+        .no-print {
             display: none !important;
         }
 
-        .card {
-            border: 1px solid #ddd !important;
-            box-shadow: none !important;
+        html, body {
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
         }
 
-        #content-wrapper {
-            margin-left: 0 !important;
+        #wrapper,
+        #content-wrapper,
+        #content,
+        #container-wrapper {
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
             width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .container-fluid {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            padding-left: 0.3in !important;
+            padding-right: 0.3in !important;
+            box-sizing: border-box !important;
         }
 
         .my-5 {
@@ -468,13 +512,40 @@ export default {
             margin-bottom: 0 !important;
         }
 
-        .table-bordered {
-            border: 1px solid #000 !important;
+        .card {
+            border: 1px solid #ddd !important;
+            box-shadow: none !important;
+            page-break-inside: avoid;
         }
 
+        .table-responsive {
+            overflow: visible !important;
+        }
+
+        .table-bordered,
         .table-bordered th,
         .table-bordered td {
             border: 1px solid #000 !important;
+        }
+
+        table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 10px !important;
+        }
+
+        th, td {
+            word-wrap: break-word !important;
+            overflow-wrap: break-word !important;
+            padding: 3px 4px !important;
+        }
+
+        /* Fixed pixel widths (e.g. style="width: 100px") make sense on
+           screen but force a too-wide table in print, pushing columns
+           onto extra pages -- let the print table-layout above resize
+           columns proportionally instead. */
+        th[style*="width"], td[style*="width"] {
+            width: auto !important;
         }
 
         .text-primary {
@@ -485,6 +556,10 @@ export default {
             border: 1px solid #000 !important;
             background-color: #fff !important;
             color: #000 !important;
+        }
+
+        tr {
+            page-break-inside: avoid;
         }
     }
 </style>

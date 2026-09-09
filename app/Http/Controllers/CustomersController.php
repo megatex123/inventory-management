@@ -9,15 +9,93 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Image;
 use Carbon\Carbon;
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 
 class CustomersController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     /**
      * Display all customers
      */
-    public function index()
+    public function index(Request $request)
     {
-        $customers = Customers::with(['careData.care', 'careData.order'])
+        $query = Customers::query();
+
+        $this->applyLikeFilter($query, $request, 'customer_id', 'customer_id');
+        $this->applyLikeFilter($query, $request, 'full_name', 'full_name');
+        $this->applyLikeFilter($query, $request, 'feedback', 'feedback');
+
+        $emailPhone = $request->input('email_phone');
+        if (is_scalar($emailPhone) && $emailPhone !== '') {
+            $escaped = addcslashes((string) $emailPhone, '%_\\');
+            $query->where(function ($q) use ($escaped) {
+                $q->where('email', 'LIKE', '%' . $escaped . '%')
+                    ->orWhere('phone', 'LIKE', '%' . $escaped . '%');
+            });
+        }
+
+        $this->applyEqualsFilter($query, $request, 'contact_method', 'contact_method');
+
+        $consent = $request->input('consent');
+        if (is_scalar($consent) && $consent !== '') {
+            $query->where('consent', $consent === '1' ? 1 : 0);
+        }
+
+        $approve = $request->input('approve');
+        if (is_scalar($approve) && $approve !== '') {
+            $query->where('approve', $approve === 'Approved' ? 1 : 0);
+        }
+
+        $this->resolveSortAndApply($query, $request, ['full_name', 'customer_id', 'created_at'], 'created_at', 'id', [], 'desc');
+
+        $perPage = $this->resolvePerPage($request);
+        $paginated = $query->with(['careData.care', 'careData.order', 'serveData.serve'])->paginate($perPage);
+
+        $paginated->getCollection()->transform(function ($customer) {
+            if ($customer->approved_at) {
+                $today = Carbon::now();
+                $approvedAt = Carbon::parse($customer->approved_at);
+                $expiryDate = $approvedAt->copy()->addMonths(6);
+
+                if ($today->gt($expiryDate)) {
+                    $customer->time_remaining = "Expired";
+                    $customer->months_remaining = 0;
+                    $customer->days_remaining = 0;
+                } else {
+                    $diff = $today->diff($expiryDate);
+
+                    $customer->months_remaining = $diff->m;
+                    $customer->days_remaining = $diff->d;
+
+                    $customer->time_remaining = $diff->m . " Months " . $diff->d . " Days";
+                }
+
+                $customer->range_start = $today->toDateTimeString();
+                $customer->range_end = $expiryDate->toDateTimeString();
+            }
+
+            $this->attachLongestCareMembership($customer);
+            $this->attachLongestServeMembership($customer);
+
+            return $customer;
+        });
+
+        return $this->paginatedResponse($paginated);
+    }
+
+    /**
+     * All customers, unpaginated, with the SAME query and membership
+     * computation as the pre-pagination index() -- preserved byte-for-byte
+     * since this endpoint has by far the largest external-consumer surface
+     * in this initiative (12 call sites across 10 files as of Batch 10),
+     * all of which expect a bare array of fully-computed customer objects.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function all()
+    {
+        $customers = Customers::with(['careData.care', 'careData.order', 'serveData.serve'])
             ->latest()
             ->get()
             ->map(function($customer) {
@@ -44,6 +122,7 @@ class CustomersController extends Controller
                 }
 
                 $this->attachLongestCareMembership($customer);
+            $this->attachLongestServeMembership($customer);
 
                 return $customer;
             });
@@ -73,6 +152,30 @@ class CustomersController extends Controller
         $customer->care_membership_order_id = optional($longest)->order_id;
 
         $customer->unsetRelation('careData');
+    }
+
+    /**
+     * QuiviServe tier maps 1:1 to a fixed membership duration -- Essential
+     * Kit (BEK) = 1 year, Prime Series (MPS) = 2 years, Collector's Edition
+     * (PCE) = 10 years -- matching the assembly-warranty field names on
+     * each tier's own record (ServeBek.one_year_assembly_warranty,
+     * ServeMps.two_year_assembly_warranty, ServePce's year1..year10
+     * annual service fields). Unlike QuiviCare, there's no computed
+     * active/expired concept for QuiviServe today, so this just surfaces
+     * the tier + its duration.
+     */
+    private function attachLongestServeMembership($customer)
+    {
+        $latest = $customer->serveData
+            ->sortByDesc(fn($serveData) => $serveData->created_at)
+            ->first();
+
+        $durations = [1 => '1 Year', 2 => '2 Years', 3 => '10 Years'];
+
+        $customer->serve_membership_tier = optional(optional($latest)->serve)->name;
+        $customer->serve_membership_duration = $latest ? ($durations[$latest->lkp_serve_id] ?? null) : null;
+
+        $customer->unsetRelation('serveData');
     }
 
     public function getActiveCustomers()
@@ -119,7 +222,7 @@ class CustomersController extends Controller
         DB::beginTransaction();
 
         try {
-            $customerId = BusinessId::next('customers', 'customer_id', 'QV-CUST-', 6);
+            $customerId = BusinessId::next('customers', 'customer_id', 'QV-VIES-', 6);
 
             $customer = Customers::create([
                 'customer_id'      => $customerId,

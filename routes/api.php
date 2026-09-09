@@ -33,15 +33,28 @@ Route::post('/customer/public/{token}', 'CustomersController@publicUpdate');
 |--------------------------------------------------------------------------
 */
 Route::apiResource('/employee', 'EmployeesController');
+Route::get('/suppliers/all', 'SuppliersController@all');
+Route::get('/suppliers/filter-options', 'SuppliersController@filterOptions');
 Route::apiResource('/suppliers', 'SuppliersController');
+Route::get('/categories/all', 'CategoriesController@all');
+Route::get('/categories/filter-options', 'CategoriesController@filterOptions');
 Route::apiResource('/categories', 'CategoriesController');
+Route::get('/sub-categories/all', 'SubCategoriesController@all');
+Route::get('/sub-categories/filter-options', 'SubCategoriesController@filterOptions');
 Route::apiResource('/sub-categories', 'SubCategoriesController');
+Route::get('/craft/filter-options', 'CraftController@filterOptions');
 Route::apiResource('/craft', 'CraftController');
+Route::get('/care/all', 'CaresController@all');
+Route::get('/care/filter-options', 'CaresController@filterOptions');
 Route::apiResource('/care', 'CaresController');
 Route::apiResource('/serves', 'ServesController');
+Route::get('/product/all', 'ProductsController@all');
+Route::get('/product/filter-options', 'ProductsController@filterOptions');
 Route::apiResource('/product', 'ProductsController');
 Route::apiResource('/expens', 'ExpensesController');
+Route::get('/customer/all', 'CustomersController@all');
 Route::apiResource('/customer', 'CustomersController');
+Route::get('/brand/filter-options', 'BrandController@filterOptions');
 Route::apiResource('/brand', 'BrandController');
 
 Route::post('/customer/{id}/generate-update-link', 'CustomersController@generateUpdateLink');
@@ -79,6 +92,7 @@ Route::post('/orderdone', 'PosController@orderdone');
 
 Route::get('/orders', 'OrderController@getorders');
 Route::get('/orders/today', 'OrderController@today');
+Route::get('/orders/all', 'OrderController@allOrders');
 Route::get('/orders/details/{id}', 'OrderController@details');
 Route::get('/orders/orderdetails/{id}', 'OrderController@orderdetails');
 Route::put('/order/{id}/approve', 'OrderController@updateApprove');
@@ -148,6 +162,7 @@ Route::prefix('order/{orderId}/onsite-handover/{round}')->group(function () {
     Route::post('/post-build-software', 'OnsiteHandoverController@updatePostBuildSoftware');
     Route::post('/customer-acceptance', 'OnsiteHandoverController@updateCustomerAcceptance');
     Route::post('/acknowledgement', 'OnsiteHandoverController@updateAcknowledgement');
+    Route::post('/complete', 'OnsiteHandoverController@complete');
 });
 
 /*
@@ -164,6 +179,7 @@ Route::prefix('order/{orderId}/onsite-handover-studio/{round}')->group(function 
     Route::post('/post-transport', 'OnsiteHandoverStudioController@updatePostTransport');
     Route::post('/post-handover', 'OnsiteHandoverStudioController@updatePostHandover');
     Route::post('/customer-acceptance', 'OnsiteHandoverStudioController@updateCustomerAcceptance');
+    Route::post('/complete', 'OnsiteHandoverStudioController@complete');
 });
 
 /*
@@ -201,6 +217,9 @@ Route::get('/today/stock', 'PosController@todaystock');
 |--------------------------------------------------------------------------
 */
 Route::get('/meetings', 'MeetingController@index');
+Route::get('/meetings/all', 'MeetingController@all');
+Route::get('/meetings/statistics', 'MeetingController@statistics');
+Route::get('/meetings/filter-options', 'MeetingController@filterOptions');
 Route::get('/meetings/{meeting}', 'MeetingController@show');
 Route::post('/meetings', 'MeetingController@store');
 Route::put('/meetings/{meeting}', 'MeetingController@update');
@@ -212,6 +231,8 @@ Route::delete('/meetings/{meeting}', 'MeetingController@destroy');
 |--------------------------------------------------------------------------
 */
 Route::get('/meeting-details', 'MeetingDetailsController@index');
+Route::get('/meeting-details/all', 'MeetingDetailsController@all');
+Route::get('/meeting-details/statistics', 'MeetingDetailsController@statistics');
 Route::get('/meeting-details/{id}', 'MeetingDetailsController@show');
 Route::post('/meeting-details', 'MeetingDetailsController@store');
 Route::put('/meeting-details/{id}', 'MeetingDetailsController@update');
@@ -279,7 +300,7 @@ Route::prefix('care-warranty')->group(function () {
     Route::get('/', 'CareWarrantyController@index');
     Route::post('/', 'CareWarrantyController@store');
     Route::get('/statistics', 'CareWarrantyController@statistics');
-    Route::get('/next-id', 'CareWarrantyController@getNextId');
+    Route::get('/all', 'CareWarrantyController@all');
     Route::get('/{id}', 'CareWarrantyController@show');
     Route::put('/{id}', 'CareWarrantyController@update');
     Route::delete('/{id}', 'CareWarrantyController@destroy');
@@ -311,6 +332,7 @@ Route::prefix('inv-care')->group(function () {
     Route::post('/', 'InvCareController@store');
     Route::get('/statistics', 'InvCareController@statistics');
     Route::get('/search', 'InvCareController@search');
+    Route::get('/by-category', 'InvCareController@getByCategory');
 
     Route::prefix('{id}')->group(function () {
         Route::get('/', 'InvCareController@show');
@@ -321,18 +343,18 @@ Route::prefix('inv-care')->group(function () {
     });
 });
 
-Route::prefix('inv-excl-serve')->group(function () {
-    Route::get('/', 'InvExclServeController@index');
-    Route::post('/', 'InvExclServeController@store');
-    Route::get('/statistics', 'InvExclServeController@statistics');
-    Route::get('/search', 'InvExclServeController@search');
+Route::prefix('inv-serve')->group(function () {
+    Route::get('/', 'InvServeController@index');
+    Route::post('/', 'InvServeController@store');
+    Route::get('/statistics', 'InvServeController@statistics');
+    Route::get('/search', 'InvServeController@search');
 
     Route::prefix('{id}')->group(function () {
-        Route::get('/', 'InvExclServeController@show');
-        Route::get('/edit', 'InvExclServeController@edit');
-        Route::put('/', 'InvExclServeController@update');
-        Route::patch('/', 'InvExclServeController@update');
-        Route::delete('/', 'InvExclServeController@destroy');
+        Route::get('/', 'InvServeController@show');
+        Route::get('/edit', 'InvServeController@edit');
+        Route::put('/', 'InvServeController@update');
+        Route::patch('/', 'InvServeController@update');
+        Route::delete('/', 'InvServeController@destroy');
     });
 });
 
@@ -470,21 +492,6 @@ Route::prefix('inv-merch')->group(function () {
     });
 });
 
-Route::prefix('inv-excl-merch')->group(function () {
-    Route::get('/', 'InvExclMerchController@index');
-    Route::post('/', 'InvExclMerchController@store');
-    Route::get('/statistics', 'InvExclMerchController@statistics');
-    Route::get('/search', 'InvExclMerchController@search');
-
-    Route::prefix('{id}')->group(function () {
-        Route::get('/', 'InvExclMerchController@show');
-        Route::get('/edit', 'InvExclMerchController@edit');
-        Route::put('/', 'InvExclMerchController@update');
-        Route::patch('/', 'InvExclMerchController@update');
-        Route::delete('/', 'InvExclMerchController@destroy');
-    });
-});
-
 Route::prefix('merch-orders')->group(function () {
     Route::get('/', 'MerchOrderController@index');
     Route::post('/', 'MerchOrderController@store');
@@ -583,6 +590,26 @@ Route::prefix('thread-orders')->group(function () {
         Route::put('/', 'ThreadOrderController@update');
         Route::patch('/', 'ThreadOrderController@update');
         Route::delete('/', 'ThreadOrderController@destroy');
+    });
+});
+
+/*
+|--------------------------------------------------------------------------
+| REFUND ROUTES
+|--------------------------------------------------------------------------
+*/
+Route::prefix('refunds')->group(function () {
+    Route::get('/', 'RefundController@index');
+    Route::post('/', 'RefundController@store');
+    Route::get('/statistics', 'RefundController@statistics');
+    Route::get('/order-options', 'RefundController@orderOptions');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'RefundController@show');
+        Route::get('/edit', 'RefundController@edit');
+        Route::put('/', 'RefundController@update');
+        Route::patch('/', 'RefundController@update');
+        Route::delete('/', 'RefundController@destroy');
     });
 });
 

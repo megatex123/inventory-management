@@ -24,7 +24,7 @@
                                                 </div>
                                                 <div class="col-6">
                                                     <label>Product Code</label>
-                                                    <input type="text" class="form-control" v-model='form.product_code'>
+                                                    <input type="text" class="form-control" value="(auto-generated on save)" disabled readonly>
                                                     <small class="text-danger" v-if='errors.product_code'>
                                                         {{errors.product_code[0]}}
                                                     </small>
@@ -62,7 +62,10 @@
                                             <div class="form-row">
                                                 <div class="col-6">
                                                     <label>Brand</label>
-                                                    <input type="text" class="form-control" v-model='form.brand_id'>
+                                                    <select v-model='form.brand_id' class="form-control">
+                                                        <option :value="null">-- Select Brand --</option>
+                                                        <option :value="brand.id" v-for='brand in brands'>{{brand.name}}</option>
+                                                    </select>
                                                     <small class="text-danger" v-if='errors.brand_id'>
                                                         {{errors.brand_id[0]}}
                                                     </small>
@@ -163,21 +166,13 @@
                                         </div> -->
 
                                         <div class="form-group">
-                                            <div class="form-row">
-                                                <div class="col-6">
-                                                    <input type="file" @change='onFileSelect' class="custom-file-input"
-                                                        id="customFile">
-                                                    <small class="text-danger" v-if='errors.photo'>
-                                                        {{errors.photo[0]}}</small> </small>
-                                                    <label class="custom-file-label" for="customFile">Choose
-                                                        file</label>
-                                                </div>
-                                                <div class="col-6">
-                                                    <img :src="form.photo" width="40px" height="40px" alt="">
-
-                                                </div>
+                                            <label class="small text-muted mb-1">Photo</label>
+                                            <div class="photo-upload-btn" :class="{ 'has-photo': form.photo }">
+                                                <img v-if="form.photo" :src="form.photo" alt="photo">
+                                                <input type="file" accept="image/*" @change='onFileSelect'>
                                             </div>
-
+                                            <small class="text-success d-block" v-if='photoFileName'>Uploaded: {{ photoFileName }}</small>
+                                            <small class="text-danger d-block" v-if='errors.photo'>{{errors.photo[0]}}</small>
                                         </div>
 
                                         <div class="form-group">
@@ -208,14 +203,19 @@
             };
             let id = this.$route.params.id
 
-            axios.get('/api/categories')
+            axios.get('/api/categories/all')
                 .then(res => {
                     this.categories = res.data;
                 })
 
-            axios.get('/api/suppliers')
+            axios.get('/api/suppliers/all')
                 .then(res => {
                     this.suppliers = res.data;
+                })
+
+            axios.get('/api/brand', { params: { per_page: 100 } })
+                .then(res => {
+                    this.brands = res.data.data || [];
                 })
 
         },
@@ -230,7 +230,7 @@
                     selling_price: null,
                     supplier_id: null,
                     buying_date: null,
-                    image: null,
+                    photo: null,
                     product_qty: null,
                     brand_id: null,
                     price: null,
@@ -241,20 +241,22 @@
                 errors: {},
                 categories: {},
                 suppliers: {},
+                brands: {},
+                photoFileName: null,
             }
         },
         methods: {
             onFileSelect(event) {
                 let file = event.target.files[0];
+                if (!file) return;
 
                 if (file.size > 1048770) {
                     notification.Image_size()
                 } else {
                     let reader = new FileReader();
                     reader.onload = event => {
-                        this.form.photo = event.target.result
-                        console.log(event.target.result);
-
+                        this.$set(this.form, 'photo', event.target.result);
+                        this.photoFileName = file.name;
                     };
                     reader.readAsDataURL(file);
                 }
@@ -269,13 +271,44 @@
                     })
 
                     .catch(err => {
-                        this.errors = err.response.data.errors;
+                        this.errors = (err.response && err.response.data && err.response.data.errors) || {};
                         notification.error();
                     })
             }
         },
     }
 </script>
-<style lang="">
-
+<style scoped>
+.photo-upload-btn {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    border: 1px dashed #adb5bd;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.photo-upload-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.photo-upload-btn input[type="file"] {
+    font-size: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.photo-upload-btn:not(.has-photo)::before {
+    content: '+';
+    font-size: 1.5rem;
+    color: #adb5bd;
+    pointer-events: none;
+}
 </style>

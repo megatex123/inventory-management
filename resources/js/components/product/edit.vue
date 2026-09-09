@@ -26,7 +26,7 @@
                                                 </div>
                                                 <div class="col-6">
                                                     <label>Product Code</label>
-                                                    <input type="text" class="form-control" v-model='form.product_code'>
+                                                    <input type="text" class="form-control" :value="form.product_code" disabled readonly>
                                                     <small class="text-danger" v-if='errors.product_code'>
                                                         {{errors.product_code[0]}}
                                                     </small>
@@ -64,7 +64,10 @@
                                             <div class="form-row">
                                                 <div class="col-6">
                                                     <label>Brand</label>
-                                                    <input type="text" class="form-control" v-model='form.brand_id'>
+                                                    <select v-model='form.brand_id' class="form-control">
+                                                        <option :value="null">-- Select Brand --</option>
+                                                        <option :value="brand.id" v-for='brand in brands'>{{brand.name}}</option>
+                                                    </select>
                                                     <small class="text-danger" v-if='errors.brand_id'>
                                                         {{errors.brand_id[0]}}
                                                     </small>
@@ -168,23 +171,14 @@
 
                                         <!-- Image Upload -->
                                         <div class="form-group">
-                                            <div class="form-row">
-                                                <div class="col-6">
-                                                    <div class="custom-file">
-                                                        <input type="file" @change='onFileSelect' class="custom-file-input" id="customFile">
-                                                        <label class="custom-file-label" for="customFile">Choose new image (optional)</label>
-                                                    </div>
-                                                    <small class="text-danger" v-if='errors.image'>
-                                                        {{errors.image[0]}}
-                                                    </small>
-                                                </div>
-                                                <div class="col-6">
-                                                    <div v-if="form.image">
-                                                        <p>Current Image:</p>
-                                                        <img :src="form.image" width="80px" height="80px" alt="Product Image" style="object-fit: cover;">
-                                                    </div>
-                                                </div>
+                                            <label class="small text-muted mb-1">Photo</label>
+                                            <div class="photo-upload-btn" :class="{ 'has-photo': form.image }" title="Click to change photo">
+                                                <img v-if="form.image" :src="form.image" alt="Product Image">
+                                                <input type="file" accept="image/*" @change='onFileSelect'>
                                             </div>
+                                            <small class="text-success d-block" v-if='displayPhotoName'>Uploaded: {{ displayPhotoName }}</small>
+                                            <small class="text-muted d-block" v-if='form.image'>Click the photo above to replace it</small>
+                                            <small class="text-danger d-block" v-if='errors.image'>{{errors.image[0]}}</small>
                                         </div>
 
                                         <!-- Submit Button -->
@@ -217,19 +211,19 @@ export default {
                 console.log('Product data loaded:', this.form)
             })
 
-        axios.get('/api/categories')
+        axios.get('/api/categories/all')
             .then(res => {
                 this.categories = res.data
             })
 
-        axios.get('/api/suppliers')
+        axios.get('/api/suppliers/all')
             .then(res => {
                 this.suppliers = res.data
             })
 
-        axios.get('/api/suppliers')
+        axios.get('/api/brand', { params: { per_page: 100 } })
             .then(res => {
-                this.suppliers = res.data
+                this.brands = res.data.data || []
             })
     },
     data() {
@@ -254,7 +248,22 @@ export default {
             errors: {},
             categories: [],
             suppliers: [],
+            brands: [],
+            newPhotoFileName: null,
         }
+    },
+    computed: {
+        // Shows the freshly-picked file's real name if one was just
+        // selected; otherwise derives a display name from the existing
+        // stored photo's path (not the original upload filename -- that
+        // isn't stored/returned separately by this API).
+        displayPhotoName() {
+            if (this.newPhotoFileName) return this.newPhotoFileName;
+            if (this.form.image && !this.form.image.startsWith('data:')) {
+                return this.form.image.split('/').pop();
+            }
+            return null;
+        },
     },
     methods: {
         onFileSelect(event) {
@@ -270,7 +279,7 @@ export default {
             let reader = new FileReader();
             reader.onload = event => {
                 this.form.image = event.target.result
-                console.log('New image selected');
+                this.newPhotoFileName = file.name;
             };
             reader.readAsDataURL(file);
         },
@@ -316,9 +325,36 @@ export default {
 </script>
 
 <style scoped>
-.custom-file-label {
+.photo-upload-btn {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    border: 1px dashed #adb5bd;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+}
+.photo-upload-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.photo-upload-btn input[type="file"] {
+    font-size: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.photo-upload-btn:not(.has-photo)::before {
+    content: '+';
+    font-size: 1.5rem;
+    color: #adb5bd;
+    pointer-events: none;
 }
 </style>

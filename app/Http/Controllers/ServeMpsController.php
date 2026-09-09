@@ -8,9 +8,12 @@ use App\Models\ServeData;
 use App\Models\Serves;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 
 class ServeMpsController extends Controller
 {
+    use FiltersSortsAndPaginates;
+
     /**
      * Display a listing of the resource with filters and statistics
      */
@@ -21,8 +24,14 @@ class ServeMpsController extends Controller
             $query = ServeMps::query();
 
             // Apply filters
+            // `qvse_cid` is NOT a column on serve_mps -- it is an accessor that
+            // reads through the serveData relation (see ServeMps::getQvseCidAttribute).
+            // Filtering it directly produced a 1054 "Unknown column" error.
             if ($request->has('qvse_cid') && !empty($request->qvse_cid)) {
-                $query->where('qvse_cid', 'like', '%' . $request->qvse_cid . '%');
+                $needle = '%' . addcslashes($request->qvse_cid, '%_\\') . '%';
+                $query->whereHas('serveData', function ($q) use ($needle) {
+                    $q->where('qvse_cid', 'like', $needle);
+                });
             }
 
             if ($request->has('date_start_from') && !empty($request->date_start_from)) {
@@ -86,11 +95,11 @@ class ServeMpsController extends Controller
                 $query->where('rm100_promo_code_next_build', 'like', '%' . $request->promo_code . '%');
             }
 
-            // Order by latest
-            $query->orderBy('created_at', 'desc');
+            // Order by
+            $this->resolveSortAndApply($query, $request, ['created_at', 'date_start'], 'created_at', 'id', [], 'desc');
 
             // Pagination
-            $perPage = $request->get('per_page', 10);
+            $perPage = $this->resolvePerPage($request, 10);
             $page = $request->get('page', 1);
 
             // Get paginated results
@@ -100,6 +109,7 @@ class ServeMpsController extends Controller
             $transformedData = [];
             foreach ($serveMps->items() as $item) {
                 $customerInfo = null;
+                $serveData = null;
                 if ($item->serve_data_id) {
                     $serveData = ServeData::with('customer')->find($item->serve_data_id);
                     if ($serveData && $serveData->customer) {
@@ -115,7 +125,16 @@ class ServeMpsController extends Controller
                     'id' => $item->id,
                     'serve_data_id' => $item->serve_data_id,
                     'qvse_cid' => $item->qvse_cid,
-                    'date_start' => $item->date_start ? $item->date_start->format('Y-m-d') : null,
+                    // Fall back to QuiviServe's own start date when this
+                    // record's own date_start was never seeded (e.g. rows
+                    // created before getByOrder()'s date_start seeding was
+                    // added) -- matches serve_mps/edit.vue's display-side
+                    // backfill so the list and edit pages agree.
+                    'date_start' => $item->date_start
+                        ? $item->date_start->format('Y-m-d')
+                        : (($serveData && $serveData->start_serve_enabled && $serveData->start_serve_date)
+                            ? $serveData->start_serve_date->format('Y-m-d')
+                            : null),
                     'two_year_assembly_warranty' => (bool)$item->two_year_assembly_warranty,
                     'two_free_onsite_troubleshooting_first_6_months' => (bool)$item->two_free_onsite_troubleshooting_first_6_months,
                     'two_free_onsite_troubleshooting_claim_1' => (bool)$item->two_free_onsite_troubleshooting_claim_1,

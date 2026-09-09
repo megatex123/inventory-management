@@ -11,3 +11,5 @@ Homestead.yaml
 *.sql
 npm-debug.log
 yarn-error.log
+/.superpowers/brainstorm/
+.claude/settings.local.json
