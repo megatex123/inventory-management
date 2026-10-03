@@ -251,6 +251,30 @@ Route::delete('/uat-meeting/{id}', 'UatMeetingController@destroy');
 
 /*
 |--------------------------------------------------------------------------
+| DRAFT CASE / BUILD PROPOSAL ROUTES
+| Pre-order proposal stage: Meeting/UAT -> Draft Case -> Build Proposal
+| -> approval -> POS cart (Order.build_proposal_id).
+|--------------------------------------------------------------------------
+*/
+Route::prefix('draft-case')->group(function () {
+    Route::get('/', 'DraftCaseController@index');
+    Route::post('/', 'DraftCaseController@store');
+    Route::get('/{id}', 'DraftCaseController@show');
+    Route::put('/{id}', 'DraftCaseController@update');
+    Route::delete('/{id}', 'DraftCaseController@destroy');
+});
+
+Route::prefix('build-proposal')->group(function () {
+    Route::get('/', 'BuildProposalController@index');
+    Route::post('/', 'BuildProposalController@store');
+    Route::get('/{id}', 'BuildProposalController@show');
+    Route::put('/{id}', 'BuildProposalController@update');
+    Route::put('/{id}/approve', 'BuildProposalController@updateApprove');
+    Route::delete('/{id}', 'BuildProposalController@destroy');
+});
+
+/*
+|--------------------------------------------------------------------------
 | SERVE DATA ROUTES
 |--------------------------------------------------------------------------
 */
@@ -362,6 +386,7 @@ Route::prefix('inventory-movements')->group(function () {
     Route::get('/', 'InventoryMovementController@index');
     Route::post('/', 'InventoryMovementController@store');
     Route::get('/statistics', 'InventoryMovementController@statistics');
+    Route::post('/transfer', 'InventoryMovementController@transfer');
 
     Route::prefix('{id}')->group(function () {
         Route::get('/', 'InventoryMovementController@show');

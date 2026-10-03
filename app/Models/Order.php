@@ -22,6 +22,7 @@ class Order extends Model
         'order_id',
         'invoice_id',
         'customer_id',
+        'build_proposal_id',
         'qty',
         'sub_total',
         'total',
@@ -69,6 +70,16 @@ class Order extends Model
     public function craft()
     {
         return $this->belongsTo(Craft::class);
+    }
+
+    public function buildProposal()
+    {
+        return $this->belongsTo(BuildProposal::class, 'build_proposal_id');
+    }
+
+    public function quivicraftOrderDetail()
+    {
+        return $this->hasOne(QuivicraftOrderDetail::class, 'order_id');
     }
 
     public function serve()

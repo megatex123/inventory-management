@@ -116,15 +116,31 @@ The last of the 4 QuiviCare QC report sub-projects — shipped 2026-07-28. A lig
 - Reuses the shared `PhotoUploadField.vue` component (no new photo widget needed) and the same auto-populated read-only cross-report/tier lookup pattern as the QuiviCraft version.
 - Route/API shape is `order/{orderId}/onsite-handover-studio/{round}` — quick-launch button on the QuiviCraft list sits next to the other 3 QC report buttons. This completes all 4 sub-projects of the QuiviCare QC Report system.
 
+## 8. Draft Case / Build Proposal (pre-order proposal stage)
+
+Added 2026-10-03, backend-only so far (no frontend yet — see [[Work-In-Progress]]). This is the one genuinely new stage identified when reconciling a client-supplied ERD against the live system: a proposal sits between a `Meeting`/`UatMeeting` consultation and the point an order is staged in the POS cart.
+
+- **`DraftCase`** (`draft_cases` table) — `draft_case_id` business code (`DC-XXXX`), `belongsTo(Meeting::class)`, `status` (`draft`/`proposed`/`cancelled`), free-text `notes`. One draft case per meeting is not enforced — nothing stops creating several.
+- **`BuildProposal`** (`build_proposals` table) — `build_proposal_id` business code (`BP-XXXX`), `belongsTo(DraftCase::class)`, `status` (`pending`/`approved`/`rejected`), `valid_date`, free-text `build` (no structured BOM yet — a text field, not line items), `price`, `approved_at`. Creating a proposal flips its parent `DraftCase.status` to `proposed`.
+- **Approval**: `PUT /api/build-proposal/{id}/approve` (`BuildProposalController::updateApprove()`) sets `approved`/`rejected` + `approved_at` — separate from, and upstream of, `OrderController::updateApprove()`'s order-level approval.
+- **Link to `Order`**: `Order.build_proposal_id` (nullable FK, additive migration) lets staff later stage a POS order against an approved proposal. Nothing currently auto-creates the `Order` or pre-fills the POS cart from an approved `BuildProposal` — that linkage is manual today (set `build_proposal_id` when the order is created), not automatic. Wiring POS to read from an approved proposal is the natural next step, not yet built.
+
+## 9. QuivicraftOrderDetail (consolidated read model)
+
+Added 2026-10-03, additive only — does **not** replace or change `OrderDetails` (the per-product line items) or the separate `ServeData`/`CareData` records, which remain the source of truth. `QuivicraftOrderDetail` (`quivicraft_order_details` table, `hasOne` on `Order`) is written in `OrderController::updateApprove()` right alongside the existing `updateserve()`/`updatecare()` calls, holding one summary row per approved order (`serve_id`, `care_id` unless `skip_quivicare`, `total_price`, `date`/`build_date`). Exists to match a client ERD's "QuiviCraft Order Detail" table without restructuring the live Craft/Serve/Care schema.
+
 ## Known gaps
 
 - Auto tier assignment can **change** an order's craft/serve/care tier after the fact if line items are edited post-approval — re-check whether `ServeData`/`CareData` get updated to match, or just the `order` row (not yet audited; see [[Work-In-Progress]] before assuming).
+- Draft Case / Build Proposal has no frontend yet, and nothing auto-stages a POS order from an approved proposal — see [[Work-In-Progress]].
 
 ## Related
 - [[Workflow]]
 - [[Product-Catalog]]
 - [[QuiviServe]]
 - [[QuiviCare]]
+- [[Customer-Onboarding]] — `Meeting`/`UatMeeting`, upstream of Draft Case
+- [[Inventory-Movement]] — Stock Movement transfer support, built the same day
 - [[Domain-Models]] — schema detail ("Orders / POS" and "Craft inspection" / "Performance Testing" sections)
 - [[API-Routes]] — endpoints ("POS / Cart / Orders" and "Craft inspection" / "Performance Testing" sections)
 - [[Frontend-Components]]

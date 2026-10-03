@@ -865,6 +865,22 @@ class OrderController extends Controller
                         throw new \Exception('Failed to update care data: ' . ($careData['error'] ?? $careData['message'] ?? 'Unknown error'));
                     }
                 }
+
+                // Consolidated read-model row joining Craft/Serve/Care for
+                // this order -- additive only, doesn't replace OrderDetails
+                // (line items) or the separate ServeData/CareData records.
+                \App\Models\QuivicraftOrderDetail::updateOrCreate(
+                    ['order_id' => $order->id],
+                    [
+                        'quivicraft_order_id' => \App\Models\QuivicraftOrderDetail::where('order_id', $order->id)->value('quivicraft_order_id')
+                            ?? \App\Support\BusinessId::next('quivicraft_order_details', 'quivicraft_order_id', 'QVCT-OD-', 6),
+                        'serve_id' => $order->serve_id,
+                        'care_id' => $order->skip_quivicare ? null : $order->care_id,
+                        'total_price' => $order->total,
+                        'date' => $order->approved_at,
+                        'build_date' => $order->approved_at,
+                    ]
+                );
             } else {
                 $order->approved_at = null;
 

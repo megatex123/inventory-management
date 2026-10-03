@@ -21,6 +21,14 @@ class InvMove extends Model
         'type',
         'quantity',
         'unit_cost',
+        'movement_type',
+        'from_inventory_type',
+        'from_inventory_id',
+        'to_inventory_type',
+        'to_inventory_id',
+        'reference_type',
+        'notes',
+        'increase_decrease',
     ];
 
     protected $casts = [

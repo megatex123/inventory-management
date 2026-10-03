@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
+use App\Models\InvMerch;
 use App\Models\InvMove;
+use App\Models\InvThread;
 use App\Models\MasterSku;
 use App\Models\Destination;
 use Illuminate\Http\Request;
@@ -193,6 +195,95 @@ class InventoryMovementController extends Controller
         $movement->delete();
 
         return response()->json(['success' => true, 'message' => 'Movement deleted successfully']);
+    }
+
+    /**
+     * The quantity-pool inventories a transfer can move stock between.
+     * InvCare is deliberately excluded -- each row there is one serialized
+     * unit, not a quantity counter, so "transfer N units" doesn't apply to
+     * it the way it does to InvMerch/InvThread.
+     */
+    private const TRANSFERABLE_TYPES = [
+        'InvMerch' => InvMerch::class,
+        'InvThread' => InvThread::class,
+    ];
+
+    /**
+     * Move stock between two InvMerch/InvThread pool rows, recording one
+     * inv_move ledger row via the From/To pool columns this migration
+     * added -- the gap flagged against the Stock Movement ERD, where the
+     * old ledger could only log in/out against a single destination.
+     */
+    public function transfer(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'from_inventory_type' => 'required|in:' . implode(',', array_keys(self::TRANSFERABLE_TYPES)),
+            'from_inventory_id' => 'required|integer',
+            'to_inventory_type' => 'required|in:' . implode(',', array_keys(self::TRANSFERABLE_TYPES)),
+            'to_inventory_id' => 'required|integer',
+            'quantity' => 'required|integer|min:1',
+            'notes' => 'nullable|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $validator->errors()], 422);
+        }
+
+        $fromModelClass = self::TRANSFERABLE_TYPES[$request->from_inventory_type];
+        $toModelClass = self::TRANSFERABLE_TYPES[$request->to_inventory_type];
+
+        DB::beginTransaction();
+
+        try {
+            $fromPool = $fromModelClass::findOrFail($request->from_inventory_id);
+            $toPool = $toModelClass::findOrFail($request->to_inventory_id);
+
+            if ($fromPool->current_stock < $request->quantity) {
+                throw new \Exception("Insufficient stock in source pool: has {$fromPool->current_stock}, requested {$request->quantity}");
+            }
+
+            $fromPool->decrement('current_stock', $request->quantity);
+            $toPool->increment('current_stock', $request->quantity);
+
+            $masterSku = $fromPool->masterSku;
+            $destination = $this->findOrCreateDestination('Internal Transfer');
+
+            $movement = InvMove::create([
+                'movement_id' => $this->nextMovementId(),
+                'date' => Carbon::now(),
+                'master_sku_id' => $masterSku ? $masterSku->id : null,
+                'destination_id' => $destination->id,
+                'item_name' => $fromPool->item_name,
+                'type' => 'Transfer',
+                'movement_type' => 'transfer',
+                'from_inventory_type' => $request->from_inventory_type,
+                'from_inventory_id' => $fromPool->id,
+                'to_inventory_type' => $request->to_inventory_type,
+                'to_inventory_id' => $toPool->id,
+                'quantity' => $request->quantity,
+                'unit_cost' => $fromPool->unit_cost,
+                'notes' => $request->notes,
+                'increase_decrease' => 'decrease',
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'movement' => $movement,
+                    'from_pool' => $fromPool->fresh(),
+                    'to_pool' => $toPool->fresh(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 
     public function statistics()
