@@ -3,7 +3,7 @@
     <div class="card shadow-sm form-card">
       <div class="card-header bg-primary text-white">
         <div class="d-flex justify-content-between align-items-center">
-          <h4 class="mb-0"><i class="fas fa-edit mr-2"></i>Edit UAT Meeting</h4>
+          <h4 class="mb-0"><i class="fas fa-edit mr-2"></i>Edit UAT</h4>
           <router-link to="/uat-meeting" class="btn btn-light btn-sm"><i class="fas fa-arrow-left mr-1"></i> Back to List</router-link>
         </div>
       </div>
@@ -167,7 +167,7 @@
           <div class="form-actions mt-4 pt-3 border-top">
             <button type="submit" class="btn btn-primary" :disabled="loading">
               <span v-if="loading" class="spinner-border spinner-border-sm mr-2"></span>
-              <i v-else class="fas fa-save mr-2"></i> Update UAT Meeting
+              <i v-else class="fas fa-save mr-2"></i> Update UAT
             </button>
           </div>
         </form>

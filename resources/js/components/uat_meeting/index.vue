@@ -3,9 +3,9 @@
     <!-- Card Header -->
     <div class="card">
       <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-        <h2 class="mb-1 font-weight-bold text-primary">UAT Meeting</h2>
+        <h2 class="mb-1 font-weight-bold text-primary">UAT List</h2>
         <router-link to="/uat-meeting/create" class="btn btn-primary m-0">
-          UAT Meeting
+          Create UAT
         </router-link>
       </div>
 

@@ -34713,7 +34713,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/uat-meeting', payload).then(function (res) {
         sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
           title: 'Success!',
-          text: "UAT Meeting ".concat(res.data.data.uat_id, " created successfully"),
+          text: "UAT ".concat(res.data.data.uat_id, " created successfully"),
           icon: 'success',
           timer: 2000,
           showConfirmButton: false
@@ -53310,7 +53310,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "text-center mb-4"
-  }, [_c("h2", [_vm._v("Create Meeting")])]);
+  }, [_c("h2", [_vm._v("Create Consultation")])]);
 }];
 render._withStripped = true;
 
@@ -53484,7 +53484,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "text-center mb-4"
-  }, [_c("h2", [_vm._v("Edit Meeting")])]);
+  }, [_c("h2", [_vm._v("Edit Consultation")])]);
 }];
 render._withStripped = true;
 
@@ -53518,7 +53518,7 @@ var render = function render() {
     attrs: {
       to: "/meeting/create"
     }
-  }, [_vm._v("\n        Create Meeting\n      ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n        Create Consultation\n      ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "row mt-3 px-3"
   }, [_c("div", {
     staticClass: "col-xl-3 col-md-6 mb-4"
@@ -54736,7 +54736,7 @@ var render = function render() {
     attrs: {
       disabled: _vm.loading
     }
-  }, [_vm._v("\n            " + _vm._s(_vm.loading ? "Saving..." : "Save Meeting Details") + "\n          ")]), _vm._v(" "), _c("router-link", {
+  }, [_vm._v("\n            " + _vm._s(_vm.loading ? "Saving..." : "Save Meeting") + "\n          ")]), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-secondary ml-2",
     attrs: {
       to: "/meeting-details"
@@ -54756,7 +54756,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "text-center mb-4"
-  }, [_c("h2", [_vm._v("Create Meeting Details")])]);
+  }, [_c("h2", [_vm._v("Create Meeting")])]);
 }];
 render._withStripped = true;
 
@@ -54787,7 +54787,7 @@ var render = function render() {
     staticClass: "card-body"
   }, [_c("div", {
     staticClass: "text-center mb-4"
-  }, [_c("h2", [_vm._v(_vm._s(_vm.isEditMode ? "Edit" : "Create") + " Meeting Details")])]), _vm._v(" "), _c("form", {
+  }, [_c("h2", [_vm._v(_vm._s(_vm.isEditMode ? "Edit" : "Create") + " Meeting")])]), _vm._v(" "), _c("form", {
     on: {
       submit: function submit($event) {
         $event.preventDefault();
@@ -55605,7 +55605,7 @@ var render = function render() {
     attrs: {
       disabled: _vm.loading
     }
-  }, [_vm._v("\n            " + _vm._s(_vm.loading ? "Saving..." : _vm.isEditMode ? "Update" : "Save") + " Meeting Details\n          ")]), _vm._v(" "), _c("router-link", {
+  }, [_vm._v("\n            " + _vm._s(_vm.loading ? "Saving..." : _vm.isEditMode ? "Update" : "Save") + " Meeting\n          ")]), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-secondary ml-2",
     attrs: {
       to: "/meeting-details"
@@ -55667,12 +55667,12 @@ var render = function render() {
     staticClass: "card-header py-3 d-flex flex-row align-items-center justify-content-between"
   }, [_c("h2", {
     staticClass: "mb-1 font-weight-bold text-primary"
-  }, [_vm._v("Meeting Details")]), _vm._v(" "), _c("router-link", {
+  }, [_vm._v("Meeting List")]), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-primary m-0",
     attrs: {
       to: "/meeting-details/create"
     }
-  }, [_vm._v("\n        Create Meeting Details\n      ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n        Create Meeting\n      ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "row mt-3 px-3"
   }, [_c("div", {
     staticClass: "col-xl-3 col-md-6 mb-4"
@@ -89997,7 +89997,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Create UAT Meeting\n          ")])])])])])]);
+  }), _vm._v(" Create UAT\n          ")])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -90006,7 +90006,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-plus-circle mr-2"
-  }), _vm._v("Create UAT Meeting")]);
+  }), _vm._v("Create UAT")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -90656,7 +90656,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Update UAT Meeting\n          ")])])])])])]);
+  }), _vm._v(" Update UAT\n          ")])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -90665,7 +90665,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-edit mr-2"
-  }), _vm._v("Edit UAT Meeting")]);
+  }), _vm._v("Edit UAT")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -90702,12 +90702,12 @@ var render = function render() {
     staticClass: "card-header py-3 d-flex flex-row align-items-center justify-content-between"
   }, [_c("h2", {
     staticClass: "mb-1 font-weight-bold text-primary"
-  }, [_vm._v("UAT Meeting")]), _vm._v(" "), _c("router-link", {
+  }, [_vm._v("UAT List")]), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-primary m-0",
     attrs: {
       to: "/uat-meeting/create"
     }
-  }, [_vm._v("\n        UAT Meeting\n      ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n        Create UAT\n      ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "row px-3 mb-3"
   }, [_c("div", {
     staticClass: "col-12"

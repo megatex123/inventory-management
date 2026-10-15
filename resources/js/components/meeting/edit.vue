@@ -3,7 +3,7 @@
         <div class="card shadow-sm form-card">
           <div class="card-body">
             <div class="text-center mb-4">
-                <h2>Edit Meeting</h2>
+                <h2>Edit Consultation</h2>
             </div>
             <form @submit.prevent="submitMeeting" enctype="multipart/form-data">
             <label>Customer</label>

@@ -3,7 +3,7 @@
     <div class="card shadow-sm form-card">
       <div class="card-header bg-primary text-white">
         <div class="d-flex justify-content-between align-items-center">
-          <h4 class="mb-0"><i class="fas fa-plus-circle mr-2"></i>Create UAT Meeting</h4>
+          <h4 class="mb-0"><i class="fas fa-plus-circle mr-2"></i>Create UAT</h4>
           <router-link to="/uat-meeting" class="btn btn-light btn-sm"><i class="fas fa-arrow-left mr-1"></i> Back to List</router-link>
         </div>
       </div>
@@ -169,7 +169,7 @@
           <div class="form-actions mt-4 pt-3 border-top">
             <button type="submit" class="btn btn-primary" :disabled="loading">
               <span v-if="loading" class="spinner-border spinner-border-sm mr-2"></span>
-              <i v-else class="fas fa-save mr-2"></i> Create UAT Meeting
+              <i v-else class="fas fa-save mr-2"></i> Create UAT
             </button>
           </div>
         </form>
@@ -243,7 +243,7 @@ export default {
 
       axios.post('/api/uat-meeting', payload)
         .then(res => {
-          Swal.fire({ title: 'Success!', text: `UAT Meeting ${res.data.data.uat_id} created successfully`, icon: 'success', timer: 2000, showConfirmButton: false })
+          Swal.fire({ title: 'Success!', text: `UAT ${res.data.data.uat_id} created successfully`, icon: 'success', timer: 2000, showConfirmButton: false })
             .then(() => this.$router.push('/uat-meeting'));
         })
         .catch(error => {

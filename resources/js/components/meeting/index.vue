@@ -5,7 +5,7 @@
       <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
         <h2 class="mb-1 font-weight-bold text-primary">Consultation List</h2>
         <router-link to="/meeting/create" class="btn btn-primary m-0">
-          Create Meeting
+          Create Consultation
         </router-link>
       </div>
 
