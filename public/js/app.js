@@ -53513,7 +53513,7 @@ var render = function render() {
     staticClass: "card-header py-3 d-flex flex-row align-items-center justify-content-between"
   }, [_c("h2", {
     staticClass: "mb-1 font-weight-bold text-primary"
-  }, [_vm._v("Meetings")]), _vm._v(" "), _c("router-link", {
+  }, [_vm._v("Consultation List")]), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-primary m-0",
     attrs: {
       to: "/meeting/create"
