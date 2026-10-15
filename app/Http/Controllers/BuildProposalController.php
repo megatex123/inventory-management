@@ -11,7 +11,7 @@ class BuildProposalController extends Controller
 {
     public function index(Request $request)
     {
-        $query = BuildProposal::with('draftCase.meeting.customer');
+        $query = BuildProposal::with('draftCase.uatMeeting.meeting.customer');
 
         if ($request->filled('draft_case_id')) {
             $query->where('draft_case_id', $request->draft_case_id);
@@ -48,7 +48,7 @@ class BuildProposalController extends Controller
 
     public function show($id)
     {
-        return response()->json(BuildProposal::with('draftCase.meeting.customer')->findOrFail($id));
+        return response()->json(BuildProposal::with('draftCase.uatMeeting.meeting.customer')->findOrFail($id));
     }
 
     public function update(Request $request, $id)

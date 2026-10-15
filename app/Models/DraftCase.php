@@ -11,14 +11,14 @@ class DraftCase extends Model
 
     protected $fillable = [
         'draft_case_id',
-        'meeting_id',
+        'uat_meeting_id',
         'status',
         'notes',
     ];
 
-    public function meeting()
+    public function uatMeeting()
     {
-        return $this->belongsTo(Meeting::class);
+        return $this->belongsTo(UatMeeting::class, 'uat_meeting_id');
     }
 
     public function buildProposals()

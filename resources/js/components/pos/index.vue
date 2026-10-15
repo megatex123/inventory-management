@@ -211,6 +211,11 @@
                   </div>
                 </div>
 
+                <div v-if="build_proposal" class="alert alert-info">
+                  Building from approved proposal <strong>{{ build_proposal.build_proposal_id }}</strong>
+                  <span v-if="build_proposal.price"> (RM {{ build_proposal.price }})</span>.
+                </div>
+
                 <form @submit.prevent="orderdone">
                   <label class="mb-2">Customer Name</label>
                   <select class="form-control" v-model="customer_id" required>
@@ -399,6 +404,8 @@ export default {
       upgrade_pce_enabled: null,
       upgrade_pce_notes: '',
       skip_quivicare: false,
+      build_proposal_id: null,
+      build_proposal: null,
       // Category rules configuration based on requirements
       categoryRules: {
         'CPU': { min: 1, max: 1, description: 'Exactly 1 required' },
@@ -988,7 +995,8 @@ export default {
         build_way: this.build_way,
         tag_along: this.tag_along,
         upgrade_pce_enabled: this.upgrade_pce_enabled,
-        upgrade_pce_notes: this.upgrade_pce_notes
+        upgrade_pce_notes: this.upgrade_pce_notes,
+        build_proposal_id: this.build_proposal_id,
       };
 
       axios.post('/api/orderdone', data)
@@ -1032,6 +1040,23 @@ export default {
     this.getSubCategoriesOptions();
     this.getCustomer();
     this.getCarts();
+
+    // Staging a cart against an approved Build Proposal -- arrived here
+    // via its "Create QuiviCraft" link (?build_proposal_id=X). Pre-fills
+    // the customer and locks Order.build_proposal_id into the checkout
+    // payload so the eventual order carries the link back to the proposal.
+    if (this.$route.query.build_proposal_id) {
+      this.build_proposal_id = this.$route.query.build_proposal_id;
+      axios.get(`/api/build-proposal/${this.build_proposal_id}`).then(res => {
+        this.build_proposal = res.data;
+        const customer = res.data.draft_case && res.data.draft_case.uat_meeting && res.data.draft_case.uat_meeting.meeting
+          ? res.data.draft_case.uat_meeting.meeting.customer
+          : null;
+        if (customer) {
+          this.customer_id = customer.id;
+        }
+      });
+    }
   }
 }
 </script>

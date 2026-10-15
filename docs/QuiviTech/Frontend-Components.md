@@ -104,6 +104,8 @@ Batch 2+ (wiring both components into the ~37 real list pages) is a follow-up in
 
 **OnSite Handover (Studio, added 2026-07-28)** — 7 self-contained section components under `resources/js/components/onsite_handover_studio/`, following the identical `apiBase`/`initialData` + `FIELD_KEYS` + `save()`-emits-`saved` contract, mounted from `onsite_handover_studio/index.vue` — the last of the 4 QuiviCare QC report feature directories. Sections: ReportInformationSection, BuildInformationSection, StudioDocumentationVerificationSection, ArrivalSection, PostTransportSection, PostHandoverSection, CustomerAcceptanceSection.
 
+**Draft Case / Build Proposal (added 2026-10-15)** — `resources/js/components/draft_case/{index,create}.vue` and `build_proposal/{index,create}.vue`, deliberately plain (table + form, no filter/pagination infra). `draft_case/create.vue` only lists UAT Meetings with `customer_approval === 'approved'`. `build_proposal/index.vue` shows Approve/Reject buttons on `pending` rows and a "Create QuiviCraft" link (`/pos?build_proposal_id={id}`) on `approved` rows; `pos/index.vue` reads that query param in `created()` to pre-fill the customer and carry `build_proposal_id` through `orderdone()`.
+
 Build: Laravel Mix (`webpack.mix.js`) compiles to `public/js/app.js`. That compiled file shows up as modified in `git status` — it's a build artifact; regenerate with `npm run dev`/`npm run production` rather than hand-editing, and don't be surprised if it diffs on every build.
 
 ## Related

@@ -99,6 +99,14 @@ let uatmeeting = require('./components/uat_meeting/index').default;
 let createuatmeeting = require('./components/uat_meeting/create.vue').default;
 let uatmeetingedit = require('./components/uat_meeting/edit.vue').default;
 
+//draftcase
+let draftcase = require('./components/draft_case/index').default;
+let createdraftcase = require('./components/draft_case/create.vue').default;
+
+//buildproposal
+let buildproposal = require('./components/build_proposal/index').default;
+let createbuildproposal = require('./components/build_proposal/create.vue').default;
+
 //servedata
 let servedata = require('./components/serve_data/index').default;
 let createservedata = require('./components/serve_data/create.vue').default;
@@ -306,6 +314,14 @@ export const routes=[
       { path: '/uat-meeting', component: uatmeeting, name: 'uatmeeting', meta: { layout: 'app' } },
       { path: '/uat-meeting/create', component: createuatmeeting, name: 'createuatmeeting', meta: { layout: 'app' } },
       { path: '/uat-meeting/edit/:id', component: uatmeetingedit, name: 'uatmeetingedit', meta: { layout: 'app' } },
+
+      // draft case:
+      { path: '/draft-case', component: draftcase, name: 'draftcase', meta: { layout: 'app' } },
+      { path: '/draft-case/create', component: createdraftcase, name: 'createdraftcase', meta: { layout: 'app' } },
+
+      // build proposal:
+      { path: '/build-proposal', component: buildproposal, name: 'buildproposal', meta: { layout: 'app' } },
+      { path: '/build-proposal/create', component: createbuildproposal, name: 'createbuildproposal', meta: { layout: 'app' } },
 
       // serve-data:
       { path: '/serve-data', component: servedata, name: 'servedata', meta: { layout: 'app' } },

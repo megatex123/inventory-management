@@ -118,12 +118,13 @@ The last of the 4 QuiviCare QC report sub-projects — shipped 2026-07-28. A lig
 
 ## 8. Draft Case / Build Proposal (pre-order proposal stage)
 
-Added 2026-10-03, backend-only so far (no frontend yet — see [[Work-In-Progress]]). This is the one genuinely new stage identified when reconciling a client-supplied ERD against the live system: a proposal sits between a `Meeting`/`UatMeeting` consultation and the point an order is staged in the POS cart.
+Added 2026-10-03 (backend), frontend + the correct source record added 2026-10-15. This is the one genuinely new stage identified when reconciling a client-supplied ERD against the live system: a proposal sits between an **approved** `UatMeeting` and the point an order is staged in the POS cart.
 
-- **`DraftCase`** (`draft_cases` table) — `draft_case_id` business code (`DC-XXXX`), `belongsTo(Meeting::class)`, `status` (`draft`/`proposed`/`cancelled`), free-text `notes`. One draft case per meeting is not enforced — nothing stops creating several.
+- **`DraftCase`** (`draft_cases` table) — `draft_case_id` business code (`DC-XXXX`), `belongsTo(UatMeeting::class, 'uat_meeting_id')`, `status` (`draft`/`proposed`/`cancelled`), free-text `notes`. **Branches off `UatMeeting`, not `Meeting`/consultation directly** — a Draft Case only makes sense once the UAT build-spec is captured and the customer has signed off on it (`UatMeeting.customer_approval === 'approved'`); `DraftCaseController::store()` returns 422 if the referenced UAT Meeting isn't approved yet. (This corrects the original 2026-10-03 design, which wrongly linked to the bare `Meeting`.) One draft case per UAT meeting is not enforced — nothing stops creating several.
 - **`BuildProposal`** (`build_proposals` table) — `build_proposal_id` business code (`BP-XXXX`), `belongsTo(DraftCase::class)`, `status` (`pending`/`approved`/`rejected`), `valid_date`, free-text `build` (no structured BOM yet — a text field, not line items), `price`, `approved_at`. Creating a proposal flips its parent `DraftCase.status` to `proposed`.
 - **Approval**: `PUT /api/build-proposal/{id}/approve` (`BuildProposalController::updateApprove()`) sets `approved`/`rejected` + `approved_at` — separate from, and upstream of, `OrderController::updateApprove()`'s order-level approval.
-- **Link to `Order`**: `Order.build_proposal_id` (nullable FK, additive migration) lets staff later stage a POS order against an approved proposal. Nothing currently auto-creates the `Order` or pre-fills the POS cart from an approved `BuildProposal` — that linkage is manual today (set `build_proposal_id` when the order is created), not automatic. Wiring POS to read from an approved proposal is the natural next step, not yet built.
+- **Link to `Order` / POS**: `Order.build_proposal_id` (nullable FK). An approved proposal's row in `build_proposal/index.vue` shows a **"Create QuiviCraft"** link to `/pos?build_proposal_id={id}`; `pos/index.vue`'s `created()` hook reads that query param, fetches the proposal, pre-fills the customer, shows a banner, and includes `build_proposal_id` in the `orderdone()` payload so the resulting `Order` carries the link back automatically. This is the "once UAT/proposal is approved, user can create QuiviCraft" flow.
+- **Frontend**: `resources/js/components/draft_case/{index,create}.vue` and `build_proposal/{index,create}.vue`, routed at `/draft-case`, `/draft-case/create`, `/build-proposal`, `/build-proposal/create`. Sidebar: new **"Draft Case"** top-level group (between Meeting and QuiviCraft), with **Draft Case** and **Build Proposal** sub-sections.
 
 ## 9. QuivicraftOrderDetail (consolidated read model)
 
@@ -132,7 +133,7 @@ Added 2026-10-03, additive only — does **not** replace or change `OrderDetails
 ## Known gaps
 
 - Auto tier assignment can **change** an order's craft/serve/care tier after the fact if line items are edited post-approval — re-check whether `ServeData`/`CareData` get updated to match, or just the `order` row (not yet audited; see [[Work-In-Progress]] before assuming).
-- Draft Case / Build Proposal has no frontend yet, and nothing auto-stages a POS order from an approved proposal — see [[Work-In-Progress]].
+- Draft Case / Build Proposal's frontend is intentionally minimal (plain table + form, no filters/pagination infra like the older modules) — fine for a new, lightly-used module, but revisit if usage grows.
 
 ## Related
 - [[Workflow]]

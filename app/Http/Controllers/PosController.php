@@ -43,6 +43,7 @@ public function orderdone(Request $request)
         'tag_along' => 'nullable|boolean',
         'upgrade_pce_enabled' => 'nullable|boolean',
         'upgrade_pce_notes' => 'nullable|string|max:500',
+        'build_proposal_id' => 'nullable|exists:build_proposals,id',
     ]);
 
     // Customer approval is only valid for 6 months from approved_at (same
@@ -156,6 +157,7 @@ public function orderdone(Request $request)
         'tag_along' => is_null($request->tag_along) ? null : (bool) $request->tag_along,
         'upgrade_pce_enabled' => is_null($request->upgrade_pce_enabled) ? null : (bool) $request->upgrade_pce_enabled,
         'upgrade_pce_notes' => $request->upgrade_pce_notes,
+        'build_proposal_id' => $request->build_proposal_id ?: null,
     ];
 
     $order_id = DB::table('order')->insertGetId($data);
