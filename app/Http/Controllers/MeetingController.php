@@ -198,7 +198,7 @@ class MeetingController extends Controller
                 'title'            => $request->title,
                 'meeting_date'     => $request->meeting_date,
                 'meeting_notes'    => $request->meeting_notes,
-                'document'         => $request->document,
+                'document'         => $validated['document'] ?? null,
             ]);
 
             $meeting->save();
