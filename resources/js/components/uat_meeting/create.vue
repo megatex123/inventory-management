@@ -215,6 +215,9 @@ export default {
     this.fetchMeetings();
     this.fetchRequirementMeetings();
     this.fetchOrders();
+    if (this.$route.query.meeting_id) {
+      this.form.meeting_id = Number(this.$route.query.meeting_id);
+    }
   },
   methods: {
     fetchMeetings() {

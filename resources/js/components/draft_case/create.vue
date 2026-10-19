@@ -52,6 +52,12 @@ export default {
     axios.get('/api/uat-meeting', { params: { customerApproval: 'approved', per_page: 100 } })
       .then(res => {
         this.uatMeetings = res.data.data || [];
+        if (this.$route.query.uat_meeting_id) {
+          const id = Number(this.$route.query.uat_meeting_id);
+          if (this.uatMeetings.some(u => u.id === id)) {
+            this.form.uat_meeting_id = id;
+          }
+        }
       })
       .finally(() => this.loadingUatMeetings = false);
   },

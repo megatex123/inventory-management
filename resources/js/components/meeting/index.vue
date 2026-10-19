@@ -269,27 +269,30 @@
                   >
                     <i class="fas fa-trash"></i>
                   </button>
-                  <router-link
-                    :to="`/meeting-details?meeting_id=${meeting.id}`"
+                  <button
                     class="btn btn-sm btn-outline-primary mr-1"
+                    :disabled="navigatingId === meeting.id"
+                    @click="goToMeetingDetails(meeting.id)"
                     title="Meeting (requirement details)"
                   >
                     <i class="fas fa-list-alt"></i>
-                  </router-link>
-                  <router-link
-                    :to="`/uat-meeting?meeting_id=${meeting.id}`"
+                  </button>
+                  <button
                     class="btn btn-sm btn-outline-info mr-1"
+                    :disabled="navigatingId === meeting.id"
+                    @click="goToUatMeeting(meeting.id)"
                     title="UAT (changes)"
                   >
                     <i class="fas fa-exchange-alt"></i>
-                  </router-link>
-                  <router-link
-                    :to="`/draft-case?meeting_id=${meeting.id}`"
+                  </button>
+                  <button
                     class="btn btn-sm btn-outline-success"
-                    title="Draft Case"
+                    :disabled="navigatingId === meeting.id"
+                    @click="goToDraftCase(meeting.id)"
+                    title="Draft Case / QuiviCraft"
                   >
                     <i class="fas fa-file-signature"></i>
-                  </router-link>
+                  </button>
                 </div>
               </td>
             </tr>
@@ -364,7 +367,8 @@ export default {
       monthNames: [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
-      ]
+      ],
+      navigatingId: null,
     };
   },
   computed: {
@@ -492,6 +496,63 @@ export default {
       } else {
         this.expandedNotes.push(meetingId);
       }
+    },
+    // Each of these checks whether this consultation already has a related
+    // record -- if so, open it directly; if not, jump straight to its
+    // create form pre-filled with this consultation, instead of always
+    // landing on a (possibly empty) filtered list.
+    goToMeetingDetails(meetingId) {
+      this.navigatingId = meetingId;
+      axios.get('/api/meeting-details', { params: { meetingId, per_page: 1 } })
+        .then(res => {
+          const existing = (res.data.data || [])[0];
+          if (existing) {
+            this.$router.push(`/meeting-details/edit/${existing.id}`);
+          } else {
+            this.$router.push(`/meeting-details/create?meeting_id=${meetingId}`);
+          }
+        })
+        .finally(() => this.navigatingId = null);
+    },
+    goToUatMeeting(meetingId) {
+      this.navigatingId = meetingId;
+      axios.get('/api/uat-meeting', { params: { meetingId, per_page: 1 } })
+        .then(res => {
+          const existing = (res.data.data || [])[0];
+          if (existing) {
+            this.$router.push(`/uat-meeting/edit/${existing.id}`);
+          } else {
+            this.$router.push(`/uat-meeting/create?meeting_id=${meetingId}`);
+          }
+        })
+        .finally(() => this.navigatingId = null);
+    },
+    goToDraftCase(meetingId) {
+      this.navigatingId = meetingId;
+      axios.get('/api/draft-case', { params: { meeting_id: meetingId, per_page: 1 } })
+        .then(res => {
+          const existing = (res.data.data || [])[0];
+          if (existing) {
+            // No single-record edit page for Draft Case yet -- open the
+            // filtered list, which does show this one.
+            this.$router.push(`/draft-case?meeting_id=${meetingId}`);
+            return null;
+          }
+          // No draft case yet -- if this consultation already has an
+          // approved UAT, jump straight to Create Draft Case pre-filled
+          // with it; otherwise send staff to UAT first, since Draft Case
+          // can't be created without an approved UAT.
+          return axios.get('/api/uat-meeting', { params: { meetingId, customerApproval: 'approved', per_page: 1 } })
+            .then(uatRes => {
+              const approvedUat = (uatRes.data.data || [])[0];
+              if (approvedUat) {
+                this.$router.push(`/draft-case/create?uat_meeting_id=${approvedUat.id}`);
+              } else {
+                this.$router.push(`/uat-meeting?meeting_id=${meetingId}`);
+              }
+            });
+        })
+        .finally(() => this.navigatingId = null);
     },
     deleteMeeting(id) {
       Swal.fire({

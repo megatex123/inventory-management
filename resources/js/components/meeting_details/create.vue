@@ -304,6 +304,9 @@ export default {
   },
   mounted() {
     this.fetchMeetings();
+    if (this.$route.query.meeting_id) {
+      this.form.meeting_id = Number(this.$route.query.meeting_id);
+    }
   },
   watch: {
     'form.reason': function(newVal) {

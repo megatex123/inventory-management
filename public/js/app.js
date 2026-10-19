@@ -9699,6 +9699,14 @@ __webpack_require__.r(__webpack_exports__);
       }
     }).then(function (res) {
       _this.uatMeetings = res.data.data || [];
+      if (_this.$route.query.uat_meeting_id) {
+        var id = Number(_this.$route.query.uat_meeting_id);
+        if (_this.uatMeetings.some(function (u) {
+          return u.id === id;
+        })) {
+          _this.form.uat_meeting_id = id;
+        }
+      }
     })["finally"](function () {
       return _this.loadingUatMeetings = false;
     });
@@ -13410,7 +13418,8 @@ var EMPTY_FILTERS = {
       },
       expandedNotes: [],
       availableYears: [],
-      monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+      monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      navigatingId: null
     };
   },
   computed: {
@@ -13543,8 +13552,88 @@ var EMPTY_FILTERS = {
         this.expandedNotes.push(meetingId);
       }
     },
-    deleteMeeting: function deleteMeeting(id) {
+    // Each of these checks whether this consultation already has a related
+    // record -- if so, open it directly; if not, jump straight to its
+    // create form pre-filled with this consultation, instead of always
+    // landing on a (possibly empty) filtered list.
+    goToMeetingDetails: function goToMeetingDetails(meetingId) {
       var _this5 = this;
+      this.navigatingId = meetingId;
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/meeting-details', {
+        params: {
+          meetingId: meetingId,
+          per_page: 1
+        }
+      }).then(function (res) {
+        var existing = (res.data.data || [])[0];
+        if (existing) {
+          _this5.$router.push("/meeting-details/edit/".concat(existing.id));
+        } else {
+          _this5.$router.push("/meeting-details/create?meeting_id=".concat(meetingId));
+        }
+      })["finally"](function () {
+        return _this5.navigatingId = null;
+      });
+    },
+    goToUatMeeting: function goToUatMeeting(meetingId) {
+      var _this6 = this;
+      this.navigatingId = meetingId;
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
+        params: {
+          meetingId: meetingId,
+          per_page: 1
+        }
+      }).then(function (res) {
+        var existing = (res.data.data || [])[0];
+        if (existing) {
+          _this6.$router.push("/uat-meeting/edit/".concat(existing.id));
+        } else {
+          _this6.$router.push("/uat-meeting/create?meeting_id=".concat(meetingId));
+        }
+      })["finally"](function () {
+        return _this6.navigatingId = null;
+      });
+    },
+    goToDraftCase: function goToDraftCase(meetingId) {
+      var _this7 = this;
+      this.navigatingId = meetingId;
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/draft-case', {
+        params: {
+          meeting_id: meetingId,
+          per_page: 1
+        }
+      }).then(function (res) {
+        var existing = (res.data.data || [])[0];
+        if (existing) {
+          // No single-record edit page for Draft Case yet -- open the
+          // filtered list, which does show this one.
+          _this7.$router.push("/draft-case?meeting_id=".concat(meetingId));
+          return null;
+        }
+        // No draft case yet -- if this consultation already has an
+        // approved UAT, jump straight to Create Draft Case pre-filled
+        // with it; otherwise send staff to UAT first, since Draft Case
+        // can't be created without an approved UAT.
+        return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
+          params: {
+            meetingId: meetingId,
+            customerApproval: 'approved',
+            per_page: 1
+          }
+        }).then(function (uatRes) {
+          var approvedUat = (uatRes.data.data || [])[0];
+          if (approvedUat) {
+            _this7.$router.push("/draft-case/create?uat_meeting_id=".concat(approvedUat.id));
+          } else {
+            _this7.$router.push("/uat-meeting?meeting_id=".concat(meetingId));
+          }
+        });
+      })["finally"](function () {
+        return _this7.navigatingId = null;
+      });
+    },
+    deleteMeeting: function deleteMeeting(id) {
+      var _this8 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
         title: 'Are you sure?',
         icon: 'warning',
@@ -13555,11 +13644,11 @@ var EMPTY_FILTERS = {
       }).then(function (result) {
         if (result.isConfirmed) {
           axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]("/api/meetings/".concat(id)).then(function () {
-            if (_this5.meetings.length === 1 && _this5.meta.current_page > 1) {
-              _this5.meta.current_page -= 1;
+            if (_this8.meetings.length === 1 && _this8.meta.current_page > 1) {
+              _this8.meta.current_page -= 1;
             }
-            _this5.fetchList();
-            _this5.fetchStatistics();
+            _this8.fetchList();
+            _this8.fetchStatistics();
             sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Deleted!', 'Meeting has been deleted.', 'success');
           })["catch"](function () {
             sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', 'Failed to delete meeting.', 'error');
@@ -13671,6 +13760,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   mounted: function mounted() {
     this.fetchMeetings();
+    if (this.$route.query.meeting_id) {
+      this.form.meeting_id = Number(this.$route.query.meeting_id);
+    }
   },
   watch: {
     'form.reason': function formReason(newVal) {
@@ -34958,6 +35050,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchMeetings();
     this.fetchRequirementMeetings();
     this.fetchOrders();
+    if (this.$route.query.meeting_id) {
+      this.form.meeting_id = Number(this.$route.query.meeting_id);
+    }
   },
   methods: {
     fetchMeetings: function fetchMeetings() {
@@ -54551,27 +54646,42 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-trash"
-    })]), _vm._v(" "), _c("router-link", {
+    })]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-sm btn-outline-primary mr-1",
       attrs: {
-        to: "/meeting-details?meeting_id=".concat(meeting.id),
+        disabled: _vm.navigatingId === meeting.id,
         title: "Meeting (requirement details)"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.goToMeetingDetails(meeting.id);
+        }
       }
     }, [_c("i", {
       staticClass: "fas fa-list-alt"
-    })]), _vm._v(" "), _c("router-link", {
+    })]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-sm btn-outline-info mr-1",
       attrs: {
-        to: "/uat-meeting?meeting_id=".concat(meeting.id),
+        disabled: _vm.navigatingId === meeting.id,
         title: "UAT (changes)"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.goToUatMeeting(meeting.id);
+        }
       }
     }, [_c("i", {
       staticClass: "fas fa-exchange-alt"
-    })]), _vm._v(" "), _c("router-link", {
+    })]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-sm btn-outline-success",
       attrs: {
-        to: "/draft-case?meeting_id=".concat(meeting.id),
-        title: "Draft Case"
+        disabled: _vm.navigatingId === meeting.id,
+        title: "Draft Case / QuiviCraft"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.goToDraftCase(meeting.id);
+        }
       }
     }, [_c("i", {
       staticClass: "fas fa-file-signature"
