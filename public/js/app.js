@@ -13598,67 +13598,19 @@ var EMPTY_FILTERS = {
         return _this6.navigatingId = null;
       });
     },
-    // Walks the whole chain to wherever this consultation's build actually
-    // is right now: Draft Case -> Build Proposal -> (approved) QuiviCraft
-    // order, landing on the furthest real step instead of stopping at the
-    // first link in the chain.
+    // "Draft Case / QuiviCraft": a QuiviCraft order already exists for
+    // this consultation (found by walking Meeting -> UAT -> Draft Case ->
+    // Build Proposal -> Order server-side) -> open it; otherwise -> POS to
+    // create a new one.
     goToDraftCase: function goToDraftCase(meetingId) {
       var _this7 = this;
       this.navigatingId = meetingId;
-      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/draft-case', {
-        params: {
-          meeting_id: meetingId,
-          per_page: 1
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get("/api/meetings/".concat(meetingId, "/quivicraft-order")).then(function (res) {
+        if (res.data.order) {
+          _this7.$router.push("/order/view/".concat(res.data.order.id));
+        } else {
+          _this7.$router.push('/pos');
         }
-      }).then(function (res) {
-        var draftCase = (res.data.data || [])[0];
-        if (!draftCase) {
-          // No draft case yet -- if this consultation already has an
-          // approved UAT, jump straight to Create Draft Case pre-filled
-          // with it; otherwise send staff to UAT first, since Draft Case
-          // can't be created without an approved UAT.
-          return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
-            params: {
-              meetingId: meetingId,
-              customerApproval: 'approved',
-              per_page: 1
-            }
-          }).then(function (uatRes) {
-            var approvedUat = (uatRes.data.data || [])[0];
-            if (approvedUat) {
-              _this7.$router.push("/draft-case/create?uat_meeting_id=".concat(approvedUat.id));
-            } else {
-              _this7.$router.push("/uat-meeting?meeting_id=".concat(meetingId));
-            }
-          });
-        }
-        return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/build-proposal', {
-          params: {
-            draft_case_id: draftCase.id,
-            per_page: 1
-          }
-        }).then(function (bpRes) {
-          var proposal = (bpRes.data.data || [])[0];
-          if (!proposal) {
-            // Draft case exists, no proposal yet -- go create one.
-            _this7.$router.push("/build-proposal/create?draft_case_id=".concat(draftCase.id));
-            return;
-          }
-          if (proposal.status === 'approved') {
-            var order = (proposal.orders || [])[0];
-            if (order) {
-              // Already turned into a real order -- open it directly.
-              _this7.$router.push("/order/view/".concat(order.id));
-            } else {
-              // Approved but no order staged yet -- start QuiviCraft.
-              _this7.$router.push("/pos?build_proposal_id=".concat(proposal.id));
-            }
-          } else {
-            // Pending or rejected -- nothing to approve/create here yet,
-            // open the filtered list so staff can act on it.
-            _this7.$router.push("/build-proposal?draft_case_id=".concat(draftCase.id));
-          }
-        });
       })["finally"](function () {
         return _this7.navigatingId = null;
       });

@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Meeting;
 use App\Models\Customers;
+use App\Models\UatMeeting;
+use App\Models\DraftCase;
+use App\Models\BuildProposal;
+use App\Models\Order;
 use App\Support\BusinessId;
 use App\Http\Controllers\Concerns\FiltersSortsAndPaginates;
 use Illuminate\Http\Request;
@@ -229,6 +233,24 @@ class MeetingController extends Controller
         return response()->json(
             $meeting->load('customer')
         );
+    }
+
+    /**
+     * Walks this consultation's full Draft Case / Build Proposal chain to
+     * find whether a QuiviCraft order already exists for it -- the "Draft
+     * Case / QuiviCraft" quick-link on the Consultation list uses this to
+     * decide between opening the existing order and sending staff to POS
+     * to create one, in a single round trip instead of walking the chain
+     * client-side one step at a time.
+     */
+    public function quivicraftOrder($id)
+    {
+        $uatMeetingIds = UatMeeting::where('meeting_id', $id)->pluck('id');
+        $draftCaseIds = DraftCase::whereIn('uat_meeting_id', $uatMeetingIds)->pluck('id');
+        $buildProposalIds = BuildProposal::whereIn('draft_case_id', $draftCaseIds)->pluck('id');
+        $order = Order::whereIn('build_proposal_id', $buildProposalIds)->latest()->first();
+
+        return response()->json(['order' => $order]);
     }
 
     public function update(Request $request, Meeting $meeting)

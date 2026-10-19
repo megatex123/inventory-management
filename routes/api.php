@@ -220,6 +220,7 @@ Route::get('/meetings', 'MeetingController@index');
 Route::get('/meetings/all', 'MeetingController@all');
 Route::get('/meetings/statistics', 'MeetingController@statistics');
 Route::get('/meetings/filter-options', 'MeetingController@filterOptions');
+Route::get('/meetings/{id}/quivicraft-order', 'MeetingController@quivicraftOrder');
 Route::get('/meetings/{meeting}', 'MeetingController@show');
 Route::post('/meetings', 'MeetingController@store');
 Route::put('/meetings/{meeting}', 'MeetingController@update');

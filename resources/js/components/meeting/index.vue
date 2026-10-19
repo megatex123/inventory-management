@@ -527,54 +527,19 @@ export default {
         })
         .finally(() => this.navigatingId = null);
     },
-    // Walks the whole chain to wherever this consultation's build actually
-    // is right now: Draft Case -> Build Proposal -> (approved) QuiviCraft
-    // order, landing on the furthest real step instead of stopping at the
-    // first link in the chain.
+    // "Draft Case / QuiviCraft": a QuiviCraft order already exists for
+    // this consultation (found by walking Meeting -> UAT -> Draft Case ->
+    // Build Proposal -> Order server-side) -> open it; otherwise -> POS to
+    // create a new one.
     goToDraftCase(meetingId) {
       this.navigatingId = meetingId;
-      axios.get('/api/draft-case', { params: { meeting_id: meetingId, per_page: 1 } })
+      axios.get(`/api/meetings/${meetingId}/quivicraft-order`)
         .then(res => {
-          const draftCase = (res.data.data || [])[0];
-          if (!draftCase) {
-            // No draft case yet -- if this consultation already has an
-            // approved UAT, jump straight to Create Draft Case pre-filled
-            // with it; otherwise send staff to UAT first, since Draft Case
-            // can't be created without an approved UAT.
-            return axios.get('/api/uat-meeting', { params: { meetingId, customerApproval: 'approved', per_page: 1 } })
-              .then(uatRes => {
-                const approvedUat = (uatRes.data.data || [])[0];
-                if (approvedUat) {
-                  this.$router.push(`/draft-case/create?uat_meeting_id=${approvedUat.id}`);
-                } else {
-                  this.$router.push(`/uat-meeting?meeting_id=${meetingId}`);
-                }
-              });
+          if (res.data.order) {
+            this.$router.push(`/order/view/${res.data.order.id}`);
+          } else {
+            this.$router.push('/pos');
           }
-
-          return axios.get('/api/build-proposal', { params: { draft_case_id: draftCase.id, per_page: 1 } })
-            .then(bpRes => {
-              const proposal = (bpRes.data.data || [])[0];
-              if (!proposal) {
-                // Draft case exists, no proposal yet -- go create one.
-                this.$router.push(`/build-proposal/create?draft_case_id=${draftCase.id}`);
-                return;
-              }
-              if (proposal.status === 'approved') {
-                const order = (proposal.orders || [])[0];
-                if (order) {
-                  // Already turned into a real order -- open it directly.
-                  this.$router.push(`/order/view/${order.id}`);
-                } else {
-                  // Approved but no order staged yet -- start QuiviCraft.
-                  this.$router.push(`/pos?build_proposal_id=${proposal.id}`);
-                }
-              } else {
-                // Pending or rejected -- nothing to approve/create here yet,
-                // open the filtered list so staff can act on it.
-                this.$router.push(`/build-proposal?draft_case_id=${draftCase.id}`);
-              }
-            });
         })
         .finally(() => this.navigatingId = null);
     },
