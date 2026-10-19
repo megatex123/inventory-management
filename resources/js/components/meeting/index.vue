@@ -527,28 +527,52 @@ export default {
         })
         .finally(() => this.navigatingId = null);
     },
+    // Walks the whole chain to wherever this consultation's build actually
+    // is right now: Draft Case -> Build Proposal -> (approved) QuiviCraft
+    // order, landing on the furthest real step instead of stopping at the
+    // first link in the chain.
     goToDraftCase(meetingId) {
       this.navigatingId = meetingId;
       axios.get('/api/draft-case', { params: { meeting_id: meetingId, per_page: 1 } })
         .then(res => {
-          const existing = (res.data.data || [])[0];
-          if (existing) {
-            // No single-record edit page for Draft Case yet -- open the
-            // filtered list, which does show this one.
-            this.$router.push(`/draft-case?meeting_id=${meetingId}`);
-            return null;
+          const draftCase = (res.data.data || [])[0];
+          if (!draftCase) {
+            // No draft case yet -- if this consultation already has an
+            // approved UAT, jump straight to Create Draft Case pre-filled
+            // with it; otherwise send staff to UAT first, since Draft Case
+            // can't be created without an approved UAT.
+            return axios.get('/api/uat-meeting', { params: { meetingId, customerApproval: 'approved', per_page: 1 } })
+              .then(uatRes => {
+                const approvedUat = (uatRes.data.data || [])[0];
+                if (approvedUat) {
+                  this.$router.push(`/draft-case/create?uat_meeting_id=${approvedUat.id}`);
+                } else {
+                  this.$router.push(`/uat-meeting?meeting_id=${meetingId}`);
+                }
+              });
           }
-          // No draft case yet -- if this consultation already has an
-          // approved UAT, jump straight to Create Draft Case pre-filled
-          // with it; otherwise send staff to UAT first, since Draft Case
-          // can't be created without an approved UAT.
-          return axios.get('/api/uat-meeting', { params: { meetingId, customerApproval: 'approved', per_page: 1 } })
-            .then(uatRes => {
-              const approvedUat = (uatRes.data.data || [])[0];
-              if (approvedUat) {
-                this.$router.push(`/draft-case/create?uat_meeting_id=${approvedUat.id}`);
+
+          return axios.get('/api/build-proposal', { params: { draft_case_id: draftCase.id, per_page: 1 } })
+            .then(bpRes => {
+              const proposal = (bpRes.data.data || [])[0];
+              if (!proposal) {
+                // Draft case exists, no proposal yet -- go create one.
+                this.$router.push(`/build-proposal/create?draft_case_id=${draftCase.id}`);
+                return;
+              }
+              if (proposal.status === 'approved') {
+                const order = (proposal.orders || [])[0];
+                if (order) {
+                  // Already turned into a real order -- open it directly.
+                  this.$router.push(`/order/view/${order.id}`);
+                } else {
+                  // Approved but no order staged yet -- start QuiviCraft.
+                  this.$router.push(`/pos?build_proposal_id=${proposal.id}`);
+                }
               } else {
-                this.$router.push(`/uat-meeting?meeting_id=${meetingId}`);
+                // Pending or rejected -- nothing to approve/create here yet,
+                // open the filtered list so staff can act on it.
+                this.$router.push(`/build-proposal?draft_case_id=${draftCase.id}`);
               }
             });
         })

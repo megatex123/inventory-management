@@ -8,6 +8,11 @@
         </router-link>
       </div>
 
+      <div v-if="$route.query.draft_case_id" class="alert alert-light border d-flex justify-content-between align-items-center mx-3 mt-3 mb-0">
+        <span>Filtered by draft case</span>
+        <router-link to="/build-proposal" class="btn btn-sm btn-outline-secondary">Clear filter</router-link>
+      </div>
+
       <div class="card-body">
         <div v-if="loading" class="text-center py-5">
           <div class="spinner-border text-primary" role="status"></div>
@@ -45,6 +50,13 @@
                     <button class="btn btn-sm btn-danger" :disabled="actingId === proposal.id" @click="approve(proposal, false)">Reject</button>
                   </div>
                   <router-link
+                    v-else-if="proposal.status === 'approved' && proposal.orders && proposal.orders.length"
+                    :to="`/order/view/${proposal.orders[0].id}`"
+                    class="btn btn-sm btn-outline-primary"
+                  >
+                    View Order
+                  </router-link>
+                  <router-link
                     v-else-if="proposal.status === 'approved'"
                     :to="`/pos?build_proposal_id=${proposal.id}`"
                     class="btn btn-sm btn-primary"
@@ -78,7 +90,7 @@ export default {
   methods: {
     fetchBuildProposals() {
       this.loading = true;
-      axios.get('/api/build-proposal')
+      axios.get('/api/build-proposal', { params: { draft_case_id: this.$route.query.draft_case_id } })
         .then(res => {
           this.buildProposals = res.data.data || [];
         })

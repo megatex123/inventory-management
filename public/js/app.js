@@ -2650,7 +2650,11 @@ __webpack_require__.r(__webpack_exports__);
     fetchBuildProposals: function fetchBuildProposals() {
       var _this = this;
       this.loading = true;
-      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/build-proposal').then(function (res) {
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/build-proposal', {
+        params: {
+          draft_case_id: this.$route.query.draft_case_id
+        }
+      }).then(function (res) {
         _this.buildProposals = res.data.data || [];
       })["finally"](function () {
         return _this.loading = false;
@@ -13594,6 +13598,10 @@ var EMPTY_FILTERS = {
         return _this6.navigatingId = null;
       });
     },
+    // Walks the whole chain to wherever this consultation's build actually
+    // is right now: Draft Case -> Build Proposal -> (approved) QuiviCraft
+    // order, landing on the furthest real step instead of stopping at the
+    // first link in the chain.
     goToDraftCase: function goToDraftCase(meetingId) {
       var _this7 = this;
       this.navigatingId = meetingId;
@@ -13603,29 +13611,52 @@ var EMPTY_FILTERS = {
           per_page: 1
         }
       }).then(function (res) {
-        var existing = (res.data.data || [])[0];
-        if (existing) {
-          // No single-record edit page for Draft Case yet -- open the
-          // filtered list, which does show this one.
-          _this7.$router.push("/draft-case?meeting_id=".concat(meetingId));
-          return null;
+        var draftCase = (res.data.data || [])[0];
+        if (!draftCase) {
+          // No draft case yet -- if this consultation already has an
+          // approved UAT, jump straight to Create Draft Case pre-filled
+          // with it; otherwise send staff to UAT first, since Draft Case
+          // can't be created without an approved UAT.
+          return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
+            params: {
+              meetingId: meetingId,
+              customerApproval: 'approved',
+              per_page: 1
+            }
+          }).then(function (uatRes) {
+            var approvedUat = (uatRes.data.data || [])[0];
+            if (approvedUat) {
+              _this7.$router.push("/draft-case/create?uat_meeting_id=".concat(approvedUat.id));
+            } else {
+              _this7.$router.push("/uat-meeting?meeting_id=".concat(meetingId));
+            }
+          });
         }
-        // No draft case yet -- if this consultation already has an
-        // approved UAT, jump straight to Create Draft Case pre-filled
-        // with it; otherwise send staff to UAT first, since Draft Case
-        // can't be created without an approved UAT.
-        return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
+        return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/build-proposal', {
           params: {
-            meetingId: meetingId,
-            customerApproval: 'approved',
+            draft_case_id: draftCase.id,
             per_page: 1
           }
-        }).then(function (uatRes) {
-          var approvedUat = (uatRes.data.data || [])[0];
-          if (approvedUat) {
-            _this7.$router.push("/draft-case/create?uat_meeting_id=".concat(approvedUat.id));
+        }).then(function (bpRes) {
+          var proposal = (bpRes.data.data || [])[0];
+          if (!proposal) {
+            // Draft case exists, no proposal yet -- go create one.
+            _this7.$router.push("/build-proposal/create?draft_case_id=".concat(draftCase.id));
+            return;
+          }
+          if (proposal.status === 'approved') {
+            var order = (proposal.orders || [])[0];
+            if (order) {
+              // Already turned into a real order -- open it directly.
+              _this7.$router.push("/order/view/".concat(order.id));
+            } else {
+              // Approved but no order staged yet -- start QuiviCraft.
+              _this7.$router.push("/pos?build_proposal_id=".concat(proposal.id));
+            }
           } else {
-            _this7.$router.push("/uat-meeting?meeting_id=".concat(meetingId));
+            // Pending or rejected -- nothing to approve/create here yet,
+            // open the filtered list so staff can act on it.
+            _this7.$router.push("/build-proposal?draft_case_id=".concat(draftCase.id));
           }
         });
       })["finally"](function () {
@@ -37236,7 +37267,14 @@ var render = function render() {
     attrs: {
       to: "/build-proposal/create"
     }
-  }, [_vm._v("\n        Create Build Proposal\n      ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n        Create Build Proposal\n      ")])], 1), _vm._v(" "), _vm.$route.query.draft_case_id ? _c("div", {
+    staticClass: "alert alert-light border d-flex justify-content-between align-items-center mx-3 mt-3 mb-0"
+  }, [_c("span", [_vm._v("Filtered by draft case")]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-sm btn-outline-secondary",
+    attrs: {
+      to: "/build-proposal"
+    }
+  }, [_vm._v("Clear filter")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "card-body"
   }, [_vm.loading ? _c("div", {
     staticClass: "text-center py-5"
@@ -37282,7 +37320,12 @@ var render = function render() {
           return _vm.approve(proposal, false);
         }
       }
-    }, [_vm._v("Reject")])]) : proposal.status === "approved" ? _c("router-link", {
+    }, [_vm._v("Reject")])]) : proposal.status === "approved" && proposal.orders && proposal.orders.length ? _c("router-link", {
+      staticClass: "btn btn-sm btn-outline-primary",
+      attrs: {
+        to: "/order/view/".concat(proposal.orders[0].id)
+      }
+    }, [_vm._v("\n                  View Order\n                ")]) : proposal.status === "approved" ? _c("router-link", {
       staticClass: "btn btn-sm btn-primary",
       attrs: {
         to: "/pos?build_proposal_id=".concat(proposal.id)
