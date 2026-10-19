@@ -9,6 +9,11 @@
         </router-link>
       </div>
 
+      <div v-if="$route.query.meeting_id" class="alert alert-light border d-flex justify-content-between align-items-center mx-3 mt-3 mb-0">
+        <span>Filtered by consultation</span>
+        <router-link to="/meeting-details" class="btn btn-sm btn-outline-secondary">Clear filter</router-link>
+      </div>
+
       <!-- Statistics Cards -->
       <div class="row mt-3 px-3">
         <div class="col-xl-3 col-md-6 mb-4">
@@ -514,6 +519,7 @@ export default {
         budgetRange: this.filters.budgetRange,
         caseSize: this.filters.caseSize,
         features: this.filters.features,
+        meetingId: this.$route.query.meeting_id,
       };
       Object.keys(params).forEach(key => {
         if (params[key] === '') delete params[key];

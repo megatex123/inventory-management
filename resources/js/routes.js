@@ -88,6 +88,7 @@ let home = require('./components/home').default;
 let meeting = require('./components/meeting/index').default;
 let createmeeting = require('./components/meeting/create.vue').default;
 let meetingedit = require('./components/meeting/edit.vue').default;
+let meetingview = require('./components/meeting/view.vue').default;
 
 //meetingdetails
 let meetingdetails = require('./components/meeting_details/index').default;
@@ -304,6 +305,7 @@ export const routes=[
       { path: '/meeting', component: meeting, name: 'meeting', meta: { layout: 'app' } },
       { path: '/meeting/create', component: createmeeting, name: 'createmeeting', meta: { layout: 'app' } },
       { path: '/meeting/edit/:id', component: meetingedit, name: 'meetingedit', meta: { layout: 'app' } },
+      { path: '/meeting/view/:id', component: meetingview, name: 'meetingview', meta: { layout: 'app' } },
 
       // meeting details:
       { path: '/meeting-details', component: meetingdetails, name: 'meetingdetails', meta: { layout: 'app' } },

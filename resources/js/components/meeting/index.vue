@@ -249,6 +249,13 @@
               <td>
                 <div class="btn-group" role="group">
                   <router-link
+                    :to="`/meeting/view/${meeting.id}`"
+                    class="btn btn-sm btn-outline-secondary mr-1"
+                    title="View"
+                  >
+                    <i class="fas fa-eye"></i>
+                  </router-link>
+                  <router-link
                     :to="`/meeting/edit/${meeting.id}`"
                     class="btn btn-sm btn-primary mr-1"
                     title="Edit"
@@ -256,12 +263,33 @@
                     <i class="fas fa-edit"></i>
                   </router-link>
                   <button
-                    class="btn btn-sm btn-danger"
+                    class="btn btn-sm btn-danger mr-1"
                     @click="deleteMeeting(meeting.id)"
                     title="Delete"
                   >
                     <i class="fas fa-trash"></i>
                   </button>
+                  <router-link
+                    :to="`/meeting-details?meeting_id=${meeting.id}`"
+                    class="btn btn-sm btn-outline-primary mr-1"
+                    title="Meeting (requirement details)"
+                  >
+                    <i class="fas fa-list-alt"></i>
+                  </router-link>
+                  <router-link
+                    :to="`/uat-meeting?meeting_id=${meeting.id}`"
+                    class="btn btn-sm btn-outline-info mr-1"
+                    title="UAT (changes)"
+                  >
+                    <i class="fas fa-exchange-alt"></i>
+                  </router-link>
+                  <router-link
+                    :to="`/draft-case?meeting_id=${meeting.id}`"
+                    class="btn btn-sm btn-outline-success"
+                    title="Draft Case"
+                  >
+                    <i class="fas fa-file-signature"></i>
+                  </router-link>
                 </div>
               </td>
             </tr>

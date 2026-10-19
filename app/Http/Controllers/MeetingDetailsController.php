@@ -60,6 +60,7 @@ class MeetingDetailsController extends Controller
 
         $this->applyEqualsFilter($query, $request, 'reason', 'reason');
         $this->applyEqualsFilter($query, $request, 'caseSize', 'case_size');
+        $this->applyEqualsFilter($query, $request, 'meetingId', 'meeting_id');
 
         $budgetRange = $request->input('budgetRange');
         if (is_scalar($budgetRange) && $budgetRange !== '') {

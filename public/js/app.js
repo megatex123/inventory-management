@@ -9746,7 +9746,11 @@ __webpack_require__.r(__webpack_exports__);
     fetchDraftCases: function fetchDraftCases() {
       var _this = this;
       this.loading = true;
-      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/draft-case').then(function (res) {
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/draft-case', {
+        params: {
+          meeting_id: this.$route.query.meeting_id
+        }
+      }).then(function (res) {
         _this.draftCases = res.data.data || [];
       })["finally"](function () {
         return _this.loading = false;
@@ -13582,6 +13586,38 @@ var EMPTY_FILTERS = {
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=script&lang=js":
+/*!**********************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting/view.vue?vue&type=script&lang=js ***!
+  \**********************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  data: function data() {
+    return {
+      meeting: {},
+      loading: true,
+      id: this.$route.params.id
+    };
+  },
+  mounted: function mounted() {
+    var _this = this;
+    axios__WEBPACK_IMPORTED_MODULE_0___default.a.get("/api/meetings/".concat(this.id)).then(function (res) {
+      _this.meeting = res.data;
+    })["finally"](function () {
+      return _this.loading = false;
+    });
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting_details/create.vue?vue&type=script&lang=js":
 /*!********************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting_details/create.vue?vue&type=script&lang=js ***!
@@ -14114,7 +14150,8 @@ var EMPTY_FILTERS = {
         reason: this.filters.reason,
         budgetRange: this.filters.budgetRange,
         caseSize: this.filters.caseSize,
-        features: this.filters.features
+        features: this.filters.features,
+        meetingId: this.$route.query.meeting_id
       };
       Object.keys(params).forEach(function (key) {
         if (params[key] === '') delete params[key];
@@ -35254,7 +35291,8 @@ var EMPTY_FILTERS = {
         sort_dir: this.sortState.dir,
         search: this.filters.search,
         customerApproval: this.filters.customerApproval,
-        changesRequired: this.filters.changesRequired
+        changesRequired: this.filters.changesRequired,
+        meetingId: this.$route.query.meeting_id
       };
       Object.keys(params).forEach(function (key) {
         if (params[key] === '') delete params[key];
@@ -46533,7 +46571,14 @@ var render = function render() {
     }
   }, [_vm._v("\n        Create Draft Case\n      ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "card-body"
-  }, [_vm.loading ? _c("div", {
+  }, [_vm.$route.query.meeting_id ? _c("div", {
+    staticClass: "alert alert-light border d-flex justify-content-between align-items-center"
+  }, [_c("span", [_vm._v("Filtered by consultation")]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-sm btn-outline-secondary",
+    attrs: {
+      to: "/draft-case"
+    }
+  }, [_vm._v("Clear filter")])], 1) : _vm._e(), _vm._v(" "), _vm.loading ? _c("div", {
     staticClass: "text-center py-5"
   }, [_c("div", {
     staticClass: "spinner-border text-primary",
@@ -54479,6 +54524,14 @@ var render = function render() {
         role: "group"
       }
     }, [_c("router-link", {
+      staticClass: "btn btn-sm btn-outline-secondary mr-1",
+      attrs: {
+        to: "/meeting/view/".concat(meeting.id),
+        title: "View"
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-eye"
+    })]), _vm._v(" "), _c("router-link", {
       staticClass: "btn btn-sm btn-primary mr-1",
       attrs: {
         to: "/meeting/edit/".concat(meeting.id),
@@ -54487,7 +54540,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fas fa-edit"
     })]), _vm._v(" "), _c("button", {
-      staticClass: "btn btn-sm btn-danger",
+      staticClass: "btn btn-sm btn-danger mr-1",
       attrs: {
         title: "Delete"
       },
@@ -54498,6 +54551,30 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-trash"
+    })]), _vm._v(" "), _c("router-link", {
+      staticClass: "btn btn-sm btn-outline-primary mr-1",
+      attrs: {
+        to: "/meeting-details?meeting_id=".concat(meeting.id),
+        title: "Meeting (requirement details)"
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-list-alt"
+    })]), _vm._v(" "), _c("router-link", {
+      staticClass: "btn btn-sm btn-outline-info mr-1",
+      attrs: {
+        to: "/uat-meeting?meeting_id=".concat(meeting.id),
+        title: "UAT (changes)"
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-exchange-alt"
+    })]), _vm._v(" "), _c("router-link", {
+      staticClass: "btn btn-sm btn-outline-success",
+      attrs: {
+        to: "/draft-case?meeting_id=".concat(meeting.id),
+        title: "Draft Case"
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-file-signature"
     })])], 1)])]);
   }), _vm._v(" "), _vm.meetings.length === 0 ? _c("tr", [_vm._m(6)]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "card-footer"
@@ -54578,6 +54655,92 @@ var staticRenderFns = [function () {
   }, [_c("i", {
     staticClass: "fas fa-inbox fa-2x mb-2"
   }), _c("br"), _vm._v("\n              No meetings found.\n            ")]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944":
+/*!********************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944 ***!
+  \********************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "container my-5"
+  }, [_c("div", {
+    staticClass: "card shadow-sm form-card"
+  }, [_c("div", {
+    staticClass: "card-body"
+  }, [_vm._m(0), _vm._v(" "), _vm.loading ? _c("div", {
+    staticClass: "text-center py-5"
+  }, [_c("div", {
+    staticClass: "spinner-border text-primary",
+    attrs: {
+      role: "status"
+    }
+  })]) : _c("dl", {
+    staticClass: "row"
+  }, [_c("dt", {
+    staticClass: "col-sm-4"
+  }, [_vm._v("Meeting ID")]), _vm._v(" "), _c("dd", {
+    staticClass: "col-sm-8"
+  }, [_vm._v(_vm._s(_vm.meeting.meeting_id))]), _vm._v(" "), _c("dt", {
+    staticClass: "col-sm-4"
+  }, [_vm._v("Customer")]), _vm._v(" "), _c("dd", {
+    staticClass: "col-sm-8"
+  }, [_vm._v(_vm._s(_vm.meeting.customer ? _vm.meeting.customer.full_name : "-"))]), _vm._v(" "), _c("dt", {
+    staticClass: "col-sm-4"
+  }, [_vm._v("Title")]), _vm._v(" "), _c("dd", {
+    staticClass: "col-sm-8"
+  }, [_vm._v(_vm._s(_vm.meeting.title))]), _vm._v(" "), _c("dt", {
+    staticClass: "col-sm-4"
+  }, [_vm._v("Date")]), _vm._v(" "), _c("dd", {
+    staticClass: "col-sm-8"
+  }, [_vm._v(_vm._s(_vm.meeting.meeting_date))]), _vm._v(" "), _c("dt", {
+    staticClass: "col-sm-4"
+  }, [_vm._v("Notes")]), _vm._v(" "), _c("dd", {
+    staticClass: "col-sm-8"
+  }, [_vm._v(_vm._s(_vm.meeting.meeting_notes || "-"))]), _vm._v(" "), _c("dt", {
+    staticClass: "col-sm-4"
+  }, [_vm._v("Document")]), _vm._v(" "), _c("dd", {
+    staticClass: "col-sm-8"
+  }, [_vm.meeting.document ? _c("a", {
+    attrs: {
+      href: "/storage/".concat(_vm.meeting.document),
+      target: "_blank"
+    }
+  }, [_c("i", {
+    staticClass: "fas fa-file-alt mr-1"
+  }), _vm._v("View Document\n          ")]) : _c("span", {
+    staticClass: "text-muted"
+  }, [_vm._v("No document")])])]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-secondary mt-3",
+    attrs: {
+      to: "/meeting"
+    }
+  }, [_vm._v("Back")]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-primary mt-3 ml-2",
+    attrs: {
+      to: "/meeting/edit/".concat(_vm.id)
+    }
+  }, [_vm._v("Edit")])], 1)])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "text-center mb-4"
+  }, [_c("h2", [_vm._v("Consultation Details")])]);
 }];
 render._withStripped = true;
 
@@ -56352,7 +56515,14 @@ var render = function render() {
     attrs: {
       to: "/meeting-details/create"
     }
-  }, [_vm._v("\n        Create Meeting\n      ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n        Create Meeting\n      ")])], 1), _vm._v(" "), _vm.$route.query.meeting_id ? _c("div", {
+    staticClass: "alert alert-light border d-flex justify-content-between align-items-center mx-3 mt-3 mb-0"
+  }, [_c("span", [_vm._v("Filtered by consultation")]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-sm btn-outline-secondary",
+    attrs: {
+      to: "/meeting-details"
+    }
+  }, [_vm._v("Clear filter")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row mt-3 px-3"
   }, [_c("div", {
     staticClass: "col-xl-3 col-md-6 mb-4"
@@ -91389,7 +91559,14 @@ var render = function render() {
     attrs: {
       to: "/uat-meeting/create"
     }
-  }, [_vm._v("\n        Create UAT\n      ")])], 1), _vm._v(" "), _c("div", {
+  }, [_vm._v("\n        Create UAT\n      ")])], 1), _vm._v(" "), _vm.$route.query.meeting_id ? _c("div", {
+    staticClass: "alert alert-light border d-flex justify-content-between align-items-center mx-3 mt-3 mb-0"
+  }, [_c("span", [_vm._v("Filtered by consultation")]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-sm btn-outline-secondary",
+    attrs: {
+      to: "/uat-meeting"
+    }
+  }, [_vm._v("Clear filter")])], 1) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "row px-3 mb-3"
   }, [_c("div", {
     staticClass: "col-12"
@@ -163998,6 +164175,75 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/meeting/view.vue":
+/*!**************************************************!*\
+  !*** ./resources/js/components/meeting/view.vue ***!
+  \**************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./view.vue?vue&type=template&id=3718f944 */ "./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944");
+/* harmony import */ var _view_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./view.vue?vue&type=script&lang=js */ "./resources/js/components/meeting/view.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _view_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"],
+  _view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["render"],
+  _view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/meeting/view.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/meeting/view.vue?vue&type=script&lang=js":
+/*!**************************************************************************!*\
+  !*** ./resources/js/components/meeting/view.vue?vue&type=script&lang=js ***!
+  \**************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./view.vue?vue&type=script&lang=js */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944":
+/*!********************************************************************************!*\
+  !*** ./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944 ***!
+  \********************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./view.vue?vue&type=template&id=3718f944 */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/meeting_details/create.vue":
 /*!************************************************************!*\
   !*** ./resources/js/components/meeting_details/create.vue ***!
@@ -172574,6 +172820,7 @@ var home = __webpack_require__(/*! ./components/home */ "./resources/js/componen
 var meeting = __webpack_require__(/*! ./components/meeting/index */ "./resources/js/components/meeting/index.vue")["default"];
 var createmeeting = __webpack_require__(/*! ./components/meeting/create.vue */ "./resources/js/components/meeting/create.vue")["default"];
 var meetingedit = __webpack_require__(/*! ./components/meeting/edit.vue */ "./resources/js/components/meeting/edit.vue")["default"];
+var meetingview = __webpack_require__(/*! ./components/meeting/view.vue */ "./resources/js/components/meeting/view.vue")["default"];
 
 //meetingdetails
 var meetingdetails = __webpack_require__(/*! ./components/meeting_details/index */ "./resources/js/components/meeting_details/index.vue")["default"];
@@ -173100,6 +173347,13 @@ var routes = [{
   path: '/meeting/edit/:id',
   component: meetingedit,
   name: 'meetingedit',
+  meta: {
+    layout: 'app'
+  }
+}, {
+  path: '/meeting/view/:id',
+  component: meetingview,
+  name: 'meetingview',
   meta: {
     layout: 'app'
   }

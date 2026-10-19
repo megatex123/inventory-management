@@ -9,6 +9,11 @@
       </div>
 
       <div class="card-body">
+        <div v-if="$route.query.meeting_id" class="alert alert-light border d-flex justify-content-between align-items-center">
+          <span>Filtered by consultation</span>
+          <router-link to="/draft-case" class="btn btn-sm btn-outline-secondary">Clear filter</router-link>
+        </div>
+
         <div v-if="loading" class="text-center py-5">
           <div class="spinner-border text-primary" role="status"></div>
         </div>
@@ -69,7 +74,7 @@ export default {
   methods: {
     fetchDraftCases() {
       this.loading = true;
-      axios.get('/api/draft-case')
+      axios.get('/api/draft-case', { params: { meeting_id: this.$route.query.meeting_id } })
         .then(res => {
           this.draftCases = res.data.data || [];
         })

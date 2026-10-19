@@ -16,6 +16,15 @@ class DraftCaseController extends Controller
         if ($request->filled('uat_meeting_id')) {
             $query->where('uat_meeting_id', $request->uat_meeting_id);
         }
+        if ($request->filled('meeting_id')) {
+            // Draft Case links to a UatMeeting, not a Meeting directly --
+            // this lets the Consultation list's "Draft Case" quick-link
+            // find draft cases belonging to this consultation's UAT(s).
+            $meetingId = $request->meeting_id;
+            $query->whereHas('uatMeeting', function ($q) use ($meetingId) {
+                $q->where('meeting_id', $meetingId);
+            });
+        }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }

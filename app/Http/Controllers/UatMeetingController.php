@@ -32,6 +32,7 @@ class UatMeetingController extends Controller
             });
         }
 
+        $this->applyEqualsFilter($query, $request, 'meetingId', 'meeting_id');
         $this->applyEqualsFilter($query, $request, 'customerApproval', 'customer_approval');
         $this->applyEqualsFilter($query, $request, 'changesRequired', 'changes_required');
         $this->applyEqualsFilter($query, $request, 'quivicareChange', 'quivicare_change');

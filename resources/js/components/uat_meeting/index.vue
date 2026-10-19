@@ -9,6 +9,11 @@
         </router-link>
       </div>
 
+      <div v-if="$route.query.meeting_id" class="alert alert-light border d-flex justify-content-between align-items-center mx-3 mt-3 mb-0">
+        <span>Filtered by consultation</span>
+        <router-link to="/uat-meeting" class="btn btn-sm btn-outline-secondary">Clear filter</router-link>
+      </div>
+
       <!-- Filter Section -->
       <div class="row px-3 mb-3">
         <div class="col-12">
@@ -227,6 +232,7 @@ export default {
         search: this.filters.search,
         customerApproval: this.filters.customerApproval,
         changesRequired: this.filters.changesRequired,
+        meetingId: this.$route.query.meeting_id,
       };
       Object.keys(params).forEach(key => {
         if (params[key] === '') delete params[key];
