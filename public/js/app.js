@@ -13680,15 +13680,17 @@ var EMPTY_FILTERS = {
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../shared/ConsultationTabs.vue */ "./resources/js/components/shared/ConsultationTabs.vue");
+
 
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    ConsultationTabs: _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
   data: function data() {
     return {
       meeting: {},
-      meetingDetailsId: null,
-      uatMeetings: [],
       loading: true,
-      navigating: false,
       id: this.$route.params.id
     };
   },
@@ -13699,39 +13701,6 @@ __webpack_require__.r(__webpack_exports__);
     })["finally"](function () {
       return _this.loading = false;
     });
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/meeting-details', {
-      params: {
-        meetingId: this.id,
-        per_page: 1
-      }
-    }).then(function (res) {
-      var existing = (res.data.data || [])[0];
-      _this.meetingDetailsId = existing ? existing.id : null;
-    });
-    axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
-      params: {
-        meetingId: this.id,
-        per_page: 100
-      }
-    }).then(function (res) {
-      // API default-sorts newest first; tabs read better oldest-first
-      // (UAT, UAT 2, UAT 3 in the order they were actually created).
-      _this.uatMeetings = (res.data.data || []).slice().reverse();
-    });
-  },
-  methods: {
-    goToGuideline: function goToGuideline() {
-      this.navigating = true;
-      if (this.meetingDetailsId) {
-        this.$router.push("/meeting-details/edit/".concat(this.meetingDetailsId));
-      } else {
-        this.$router.push("/meeting-details/create?meeting_id=".concat(this.id));
-      }
-    },
-    goToCreateUat: function goToCreateUat() {
-      this.navigating = true;
-      this.$router.push("/uat-meeting/create?meeting_id=".concat(this.id));
-    }
   }
 });
 
@@ -13748,6 +13717,7 @@ __webpack_require__.r(__webpack_exports__);
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../shared/ConsultationTabs.vue */ "./resources/js/components/shared/ConsultationTabs.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -13755,7 +13725,11 @@ function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    ConsultationTabs: _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
   data: function data() {
     return {
       meetings: [],
@@ -13888,6 +13862,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../shared/ConsultationTabs.vue */ "./resources/js/components/shared/ConsultationTabs.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -13895,7 +13870,11 @@ function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    ConsultationTabs: _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
   props: {
     id: {
       type: [String, Number],
@@ -32789,6 +32768,85 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=script&lang=js":
+/*!*********************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/shared/ConsultationTabs.vue?vue&type=script&lang=js ***!
+  \*********************************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  props: {
+    meetingId: {
+      type: [Number, String],
+      "default": null
+    },
+    // 'consultation' | 'guideline' | 'uat'
+    activeTab: {
+      type: String,
+      required: true
+    },
+    // When activeTab === 'uat', the id of the UAT currently being viewed/edited.
+    activeUatId: {
+      type: [Number, String],
+      "default": null
+    }
+  },
+  data: function data() {
+    return {
+      meetingDetailsId: null,
+      uatMeetings: [],
+      navigating: false
+    };
+  },
+  watch: {
+    meetingId: {
+      immediate: true,
+      handler: function handler(id) {
+        if (id) this.fetchRelated(id);
+      }
+    }
+  },
+  methods: {
+    fetchRelated: function fetchRelated(id) {
+      var _this = this;
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/meeting-details', {
+        params: {
+          meetingId: id,
+          per_page: 1
+        }
+      }).then(function (res) {
+        var existing = (res.data.data || [])[0];
+        _this.meetingDetailsId = existing ? existing.id : null;
+      });
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
+        params: {
+          meetingId: id,
+          per_page: 100
+        }
+      }).then(function (res) {
+        // API default-sorts newest first; tabs read better oldest-first.
+        _this.uatMeetings = (res.data.data || []).slice().reverse();
+      });
+    },
+    goToGuideline: function goToGuideline() {
+      this.navigating = true;
+      if (this.meetingDetailsId) {
+        this.$router.push("/meeting-details/edit/".concat(this.meetingDetailsId));
+      } else {
+        this.$router.push("/meeting-details/create?meeting_id=".concat(this.meetingId));
+      }
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/PaginationControl.vue?vue&type=script&lang=js":
 /*!**********************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/shared/PaginationControl.vue?vue&type=script&lang=js ***!
@@ -35177,6 +35235,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../shared/ConsultationTabs.vue */ "./resources/js/components/shared/ConsultationTabs.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -35185,7 +35244,11 @@ function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" 
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    ConsultationTabs: _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+  },
   data: function data() {
     return {
       meetings: [],
@@ -35298,6 +35361,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../shared/ConsultationTabs.vue */ "./resources/js/components/shared/ConsultationTabs.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -35306,7 +35370,11 @@ function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" 
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    ConsultationTabs: _shared_ConsultationTabs_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+  },
   data: function data() {
     return {
       meetings: [],
@@ -54951,10 +55019,10 @@ render._withStripped = true;
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944&scoped=true":
-/*!********************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944&scoped=true ***!
-  \********************************************************************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944":
+/*!********************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944 ***!
+  \********************************************************************************************************************************************************************************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
@@ -54967,54 +55035,16 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [!_vm.loading ? _c("ul", {
-    staticClass: "nav nav-pills module-tabs mb-3"
-  }, [_vm._m(0), _vm._v(" "), _c("li", {
-    staticClass: "nav-item"
-  }, [_c("button", {
-    staticClass: "nav-link",
+  }, [_c("consultation-tabs", {
     attrs: {
-      type: "button",
-      disabled: _vm.navigating
-    },
-    on: {
-      click: _vm.goToGuideline
+      "meeting-id": _vm.id,
+      "active-tab": "consultation"
     }
-  }, [_vm._v("Guideline")])]), _vm._v(" "), _vm._l(_vm.uatMeetings, function (uat, idx) {
-    return _c("li", {
-      key: uat.id,
-      staticClass: "nav-item"
-    }, [_c("button", {
-      staticClass: "nav-link",
-      attrs: {
-        type: "button",
-        disabled: _vm.navigating
-      },
-      on: {
-        click: function click($event) {
-          return _vm.$router.push("/uat-meeting/edit/".concat(uat.id));
-        }
-      }
-    }, [_vm._v("\n        " + _vm._s(idx === 0 ? "UAT" : "UAT ".concat(idx + 1)) + "\n      ")])]);
-  }), _vm._v(" "), _c("li", {
-    staticClass: "nav-item"
-  }, [_c("button", {
-    staticClass: "nav-link add-tab",
-    attrs: {
-      type: "button",
-      disabled: _vm.navigating,
-      title: "Add UAT"
-    },
-    on: {
-      click: _vm.goToCreateUat
-    }
-  }, [_c("i", {
-    staticClass: "fas fa-plus"
-  })])])], 2) : _vm._e(), _vm._v(" "), _c("div", {
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-body"
-  }, [_vm._m(1), _vm._v(" "), _vm.loading ? _c("div", {
+  }, [_vm._m(0), _vm._v(" "), _vm.loading ? _c("div", {
     staticClass: "text-center py-5"
   }, [_c("div", {
     staticClass: "spinner-border text-primary",
@@ -55066,21 +55096,9 @@ var render = function render() {
     attrs: {
       to: "/meeting/edit/".concat(_vm.id)
     }
-  }, [_vm._v("Edit")])], 1)])]);
+  }, [_vm._v("Edit")])], 1)])], 1);
 };
 var staticRenderFns = [function () {
-  var _vm = this,
-    _c = _vm._self._c;
-  return _c("li", {
-    staticClass: "nav-item"
-  }, [_c("button", {
-    staticClass: "nav-link active",
-    attrs: {
-      type: "button",
-      disabled: ""
-    }
-  }, [_vm._v("Consultation")])]);
-}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -55108,7 +55126,12 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_c("div", {
+  }, [_c("consultation-tabs", {
+    attrs: {
+      "meeting-id": _vm.form.meeting_id,
+      "active-tab": "guideline"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-body"
@@ -55937,7 +55960,7 @@ var render = function render() {
     on: {
       click: _vm.resetForm
     }
-  }, [_vm._v("\n            Reset Form\n          ")])], 1)])])])]);
+  }, [_vm._v("\n            Reset Form\n          ")])], 1)])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -55967,7 +55990,12 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_vm.loading ? _c("div", {
+  }, [!_vm.loading ? _c("consultation-tabs", {
+    attrs: {
+      "meeting-id": _vm.form.meeting_id,
+      "active-tab": "guideline"
+    }
+  }) : _vm._e(), _vm._v(" "), _vm.loading ? _c("div", {
     staticClass: "text-center"
   }, [_vm._m(0), _vm._v(" "), _c("p", [_vm._v("Loading meeting details...")])]) : _c("div", {
     staticClass: "card shadow-sm form-card"
@@ -56814,7 +56842,7 @@ var render = function render() {
     on: {
       click: _vm.deleteMeetingDetail
     }
-  }, [_vm._v("\n            Delete\n          ")]) : _vm._e()], 1)])])])]);
+  }, [_vm._v("\n            Delete\n          ")]) : _vm._e()], 1)])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -86068,6 +86096,95 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true":
+/*!*******************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/shared/ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true ***!
+  \*******************************************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _vm.meetingId ? _c("ul", {
+    staticClass: "nav nav-pills consultation-tabs mb-3"
+  }, [_c("li", {
+    staticClass: "nav-item"
+  }, [_c("button", {
+    staticClass: "nav-link",
+    "class": {
+      active: _vm.activeTab === "consultation"
+    },
+    attrs: {
+      type: "button",
+      disabled: _vm.navigating
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$router.push("/meeting/view/".concat(_vm.meetingId));
+      }
+    }
+  }, [_vm._v("\n      Consultation\n    ")])]), _vm._v(" "), _c("li", {
+    staticClass: "nav-item"
+  }, [_c("button", {
+    staticClass: "nav-link",
+    "class": {
+      active: _vm.activeTab === "guideline"
+    },
+    attrs: {
+      type: "button",
+      disabled: _vm.navigating
+    },
+    on: {
+      click: _vm.goToGuideline
+    }
+  }, [_vm._v("\n      Guideline\n    ")])]), _vm._v(" "), _vm._l(_vm.uatMeetings, function (uat, idx) {
+    return _c("li", {
+      key: uat.id,
+      staticClass: "nav-item"
+    }, [_c("button", {
+      staticClass: "nav-link",
+      "class": {
+        active: _vm.activeTab === "uat" && _vm.activeUatId === uat.id
+      },
+      attrs: {
+        type: "button",
+        disabled: _vm.navigating
+      },
+      on: {
+        click: function click($event) {
+          return _vm.$router.push("/uat-meeting/edit/".concat(uat.id));
+        }
+      }
+    }, [_vm._v("\n      " + _vm._s(idx === 0 ? "UAT" : "UAT ".concat(idx + 1)) + "\n    ")])]);
+  }), _vm._v(" "), _c("li", {
+    staticClass: "nav-item"
+  }, [_c("button", {
+    staticClass: "nav-link add-tab",
+    attrs: {
+      type: "button",
+      disabled: _vm.navigating,
+      title: "Add UAT"
+    },
+    on: {
+      click: function click($event) {
+        return _vm.$router.push("/uat-meeting/create?meeting_id=".concat(_vm.meetingId));
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fas fa-plus"
+  })])])], 2) : _vm._e();
+};
+var staticRenderFns = [];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/PaginationControl.vue?vue&type=template&id=bffaa838":
 /*!********************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/shared/PaginationControl.vue?vue&type=template&id=bffaa838 ***!
@@ -90599,7 +90716,12 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_c("div", {
+  }, [_c("consultation-tabs", {
+    attrs: {
+      "meeting-id": _vm.form.meeting_id,
+      "active-tab": "uat"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-header bg-primary text-white"
@@ -91202,7 +91324,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Create UAT\n          ")])])])])])]);
+  }), _vm._v(" Create UAT\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -91252,7 +91374,13 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_c("div", {
+  }, [_c("consultation-tabs", {
+    attrs: {
+      "meeting-id": _vm.form.meeting_id,
+      "active-tab": "uat",
+      "active-uat-id": Number(_vm.uatMeetingId)
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-header bg-primary text-white"
@@ -91861,7 +91989,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Update UAT\n          ")])])])])])]);
+  }), _vm._v(" Update UAT\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -97434,25 +97562,6 @@ exports.push([module.i, "\n.table th[data-v-4771e67a], .table td[data-v-4771e67a
 
 /***/ }),
 
-/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css":
-/*!*****************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css ***!
-  \*****************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
-// imports
-
-
-// module
-exports.push([module.i, "\n.module-tabs .nav-link[data-v-3718f944] {\n  border: 1px solid #d1d3e2;\n  border-radius: 999px;\n  padding: 0.35rem 1rem;\n  font-size: 0.85rem;\n  font-weight: 600;\n  color: #4e73df;\n  background: #fff;\n  margin-right: 0.4rem;\n}\n.module-tabs .nav-link.active[data-v-3718f944] {\n  background: #4e73df;\n  color: #fff;\n  border-color: #4e73df;\n}\n.module-tabs .nav-link.add-tab[data-v-3718f944] {\n  color: #1cc88a;\n  border-color: #1cc88a;\n  border-style: dashed;\n}\n.module-tabs .nav-link[data-v-3718f944]:disabled {\n  opacity: 0.6;\n}\n", ""]);
-
-// exports
-
-
-/***/ }),
-
 /***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting_details/create.vue?vue&type=style&index=0&id=6f4e9510&scoped=true&lang=css":
 /*!***************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting_details/create.vue?vue&type=style&index=0&id=6f4e9510&scoped=true&lang=css ***!
@@ -98872,6 +98981,25 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 // module
 exports.push([module.i, "\n.filter-panel-enter-active[data-v-1de683f2],\n.filter-panel-leave-active[data-v-1de683f2] {\n  transition: opacity 0.2s ease, transform 0.2s ease;\n}\n.filter-panel-enter[data-v-1de683f2],\n.filter-panel-leave-to[data-v-1de683f2] {\n  opacity: 0;\n  transform: translateY(-8px);\n}\n", ""]);
+
+// exports
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-loader/lib/css-base.js */ "./node_modules/css-loader/lib/css-base.js")(false);
+// imports
+
+
+// module
+exports.push([module.i, "\n.consultation-tabs .nav-link[data-v-308ca536] {\n  border: 1px solid #d1d3e2;\n  border-radius: 999px;\n  padding: 0.35rem 1rem;\n  font-size: 0.85rem;\n  font-weight: 600;\n  color: #4e73df;\n  background: #fff;\n  margin-right: 0.4rem;\n}\n.consultation-tabs .nav-link.active[data-v-308ca536] {\n  background: #4e73df;\n  color: #fff;\n  border-color: #4e73df;\n}\n.consultation-tabs .nav-link.add-tab[data-v-308ca536] {\n  color: #1cc88a;\n  border-color: #1cc88a;\n  border-style: dashed;\n}\n.consultation-tabs .nav-link[data-v-308ca536]:disabled {\n  opacity: 0.6;\n}\n", ""]);
 
 // exports
 
@@ -135594,36 +135722,6 @@ if(false) {}
 
 /***/ }),
 
-/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css":
-/*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css ***!
-  \*********************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-
-var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css");
-
-if(typeof content === 'string') content = [[module.i, content, '']];
-
-var transform;
-var insertInto;
-
-
-
-var options = {"hmr":true}
-
-options.transform = transform
-options.insertInto = undefined;
-
-var update = __webpack_require__(/*! ../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
-
-if(content.locals) module.exports = content.locals;
-
-if(false) {}
-
-/***/ }),
-
 /***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting_details/create.vue?vue&type=style&index=0&id=6f4e9510&scoped=true&lang=css":
 /*!*******************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/meeting_details/create.vue?vue&type=style&index=0&id=6f4e9510&scoped=true&lang=css ***!
@@ -137853,6 +137951,36 @@ if(false) {}
 
 
 var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./ColumnSearchPanel.vue?vue&type=style&index=0&id=1de683f2&scoped=true&lang=css */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ColumnSearchPanel.vue?vue&type=style&index=0&id=1de683f2&scoped=true&lang=css");
+
+if(typeof content === 'string') content = [[module.i, content, '']];
+
+var transform;
+var insertInto;
+
+
+
+var options = {"hmr":true}
+
+options.transform = transform
+options.insertInto = undefined;
+
+var update = __webpack_require__(/*! ../../../../node_modules/style-loader/lib/addStyles.js */ "./node_modules/style-loader/lib/addStyles.js")(content, options);
+
+if(content.locals) module.exports = content.locals;
+
+if(false) {}
+
+/***/ }),
+
+/***/ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader!./node_modules/css-loader??ref--6-1!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src??ref--6-2!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, exports, __webpack_require__) {
+
+
+var content = __webpack_require__(/*! !../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css */ "./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css");
 
 if(typeof content === 'string') content = [[module.i, content, '']];
 
@@ -164586,11 +164714,9 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _view_vue_vue_type_template_id_3718f944_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./view.vue?vue&type=template&id=3718f944&scoped=true */ "./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944&scoped=true");
+/* harmony import */ var _view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./view.vue?vue&type=template&id=3718f944 */ "./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944");
 /* harmony import */ var _view_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./view.vue?vue&type=script&lang=js */ "./resources/js/components/meeting/view.vue?vue&type=script&lang=js");
-/* empty/unused harmony star reexport *//* harmony import */ var _view_vue_vue_type_style_index_0_id_3718f944_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css */ "./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css");
-/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
-
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
 
 
 
@@ -164598,13 +164724,13 @@ __webpack_require__.r(__webpack_exports__);
 
 /* normalize component */
 
-var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
   _view_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"],
-  _view_vue_vue_type_template_id_3718f944_scoped_true__WEBPACK_IMPORTED_MODULE_0__["render"],
-  _view_vue_vue_type_template_id_3718f944_scoped_true__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  _view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["render"],
+  _view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
   false,
   null,
-  "3718f944",
+  null,
   null
   
 )
@@ -164630,35 +164756,19 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css":
-/*!**********************************************************************************************************!*\
-  !*** ./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css ***!
-  \**********************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_style_index_0_id_3718f944_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=style&index=0&id=3718f944&scoped=true&lang=css");
-/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_style_index_0_id_3718f944_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_style_index_0_id_3718f944_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_style_index_0_id_3718f944_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_style_index_0_id_3718f944_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-
-
-/***/ }),
-
-/***/ "./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944&scoped=true":
-/*!********************************************************************************************!*\
-  !*** ./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944&scoped=true ***!
-  \********************************************************************************************/
+/***/ "./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944":
+/*!********************************************************************************!*\
+  !*** ./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944 ***!
+  \********************************************************************************/
 /*! exports provided: render, staticRenderFns */
 /***/ (function(module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./view.vue?vue&type=template&id=3718f944&scoped=true */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944&scoped=true");
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944_scoped_true__WEBPACK_IMPORTED_MODULE_0__["render"]; });
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./view.vue?vue&type=template&id=3718f944 */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/meeting/view.vue?vue&type=template&id=3718f944");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944_scoped_true__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_view_vue_vue_type_template_id_3718f944__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 
@@ -171391,6 +171501,93 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_ColumnSearchPanel_vue_vue_type_template_id_1de683f2_scoped_true__WEBPACK_IMPORTED_MODULE_0__["render"]; });
 
 /* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_ColumnSearchPanel_vue_vue_type_template_id_1de683f2_scoped_true__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
+/***/ "./resources/js/components/shared/ConsultationTabs.vue":
+/*!*************************************************************!*\
+  !*** ./resources/js/components/shared/ConsultationTabs.vue ***!
+  \*************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _ConsultationTabs_vue_vue_type_template_id_308ca536_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true */ "./resources/js/components/shared/ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true");
+/* harmony import */ var _ConsultationTabs_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ConsultationTabs.vue?vue&type=script&lang=js */ "./resources/js/components/shared/ConsultationTabs.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport *//* harmony import */ var _ConsultationTabs_vue_vue_type_style_index_0_id_308ca536_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css */ "./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css");
+/* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
+  _ConsultationTabs_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"],
+  _ConsultationTabs_vue_vue_type_template_id_308ca536_scoped_true__WEBPACK_IMPORTED_MODULE_0__["render"],
+  _ConsultationTabs_vue_vue_type_template_id_308ca536_scoped_true__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  "308ca536",
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/shared/ConsultationTabs.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/shared/ConsultationTabs.vue?vue&type=script&lang=js":
+/*!*************************************************************************************!*\
+  !*** ./resources/js/components/shared/ConsultationTabs.vue?vue&type=script&lang=js ***!
+  \*************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./ConsultationTabs.vue?vue&type=script&lang=js */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css":
+/*!*********************************************************************************************************************!*\
+  !*** ./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css ***!
+  \*********************************************************************************************************************/
+/*! no static exports found */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_style_index_0_id_308ca536_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/style-loader!../../../../node_modules/css-loader??ref--6-1!../../../../node_modules/vue-loader/lib/loaders/stylePostLoader.js!../../../../node_modules/postcss-loader/src??ref--6-2!../../../../node_modules/vue-loader/lib??vue-loader-options!./ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css */ "./node_modules/style-loader/index.js!./node_modules/css-loader/index.js?!./node_modules/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/postcss-loader/src/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=style&index=0&id=308ca536&scoped=true&lang=css");
+/* harmony import */ var _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_style_index_0_id_308ca536_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_style_index_0_id_308ca536_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_style_index_0_id_308ca536_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _node_modules_style_loader_index_js_node_modules_css_loader_index_js_ref_6_1_node_modules_vue_loader_lib_loaders_stylePostLoader_js_node_modules_postcss_loader_src_index_js_ref_6_2_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_style_index_0_id_308ca536_scoped_true_lang_css__WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
+
+
+/***/ }),
+
+/***/ "./resources/js/components/shared/ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true":
+/*!*******************************************************************************************************!*\
+  !*** ./resources/js/components/shared/ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true ***!
+  \*******************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_template_id_308ca536_scoped_true__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/shared/ConsultationTabs.vue?vue&type=template&id=308ca536&scoped=true");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_template_id_308ca536_scoped_true__WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_ConsultationTabs_vue_vue_type_template_id_308ca536_scoped_true__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
 
 
 

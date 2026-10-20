@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <consultation-tabs :meeting-id="form.meeting_id" active-tab="guideline" />
+
     <div class="card shadow-sm form-card">
       <div class="card-body">
         <div class="text-center mb-4">
@@ -267,8 +269,10 @@
 
 <script>
 import axios from 'axios';
+import ConsultationTabs from '../shared/ConsultationTabs.vue';
 
 export default {
+  components: { ConsultationTabs },
   data() {
     return {
       meetings: [],

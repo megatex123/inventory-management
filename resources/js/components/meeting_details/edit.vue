@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <consultation-tabs v-if="!loading" :meeting-id="form.meeting_id" active-tab="guideline" />
+
     <div v-if="loading" class="text-center">
       <div class="spinner-border text-primary" role="status">
         <span class="sr-only">Loading...</span>
@@ -280,8 +282,10 @@
 
 <script>
 import axios from 'axios';
+import ConsultationTabs from '../shared/ConsultationTabs.vue';
 
 export default {
+  components: { ConsultationTabs },
   props: {
     id: {
       type: [String, Number],

@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <consultation-tabs :meeting-id="form.meeting_id" active-tab="uat" :active-uat-id="Number(uatMeetingId)" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-primary text-white">
         <div class="d-flex justify-content-between align-items-center">
@@ -179,8 +181,10 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import ConsultationTabs from '../shared/ConsultationTabs.vue';
 
 export default {
+  components: { ConsultationTabs },
   data() {
     return {
       meetings: [],
