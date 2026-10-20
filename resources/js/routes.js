@@ -30,9 +30,7 @@ let SubCategory = require('./components/sub_category/index').default;
 let SubCategoryedit = require('./components/sub_category/edit').default;
 
 //Craft
-let createCraft = require('./components/craft/create').default;
 let Craft = require('./components/craft/index').default;
-let Craftedit = require('./components/craft/edit').default;
 
 //Serve
 let createServe = require('./components/serve/create').default;
@@ -252,8 +250,6 @@ export const routes=[
      {path: '/brand',component:Brand,name: 'Brand',meta: { layout: 'app' }},
 
      // Craft:
-     {path: '/craft/create',component:createCraft,name: 'createCraft',meta: { layout: 'app' }},
-     {path: '/craft/edit/:id',component:Craftedit,name: 'Craftedit',meta: { layout: 'app' }},
      {path: '/craft',component:Craft,name: 'Craft',meta: { layout: 'app' }},
 
      // Serve:

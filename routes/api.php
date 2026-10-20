@@ -43,6 +43,8 @@ Route::get('/sub-categories/all', 'SubCategoriesController@all');
 Route::get('/sub-categories/filter-options', 'SubCategoriesController@filterOptions');
 Route::apiResource('/sub-categories', 'SubCategoriesController');
 Route::get('/craft/filter-options', 'CraftController@filterOptions');
+Route::get('/craft/current-fee', 'CraftController@currentFee');
+Route::put('/craft/fee', 'CraftController@updateFee');
 Route::apiResource('/craft', 'CraftController');
 Route::get('/care/all', 'CaresController@all');
 Route::get('/care/filter-options', 'CaresController@filterOptions');

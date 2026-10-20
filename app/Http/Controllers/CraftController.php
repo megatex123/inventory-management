@@ -69,6 +69,32 @@ class CraftController extends Controller
     }
 
     /**
+     * QuiviCraft has no meaningful "type" distinction -- every tier (Basic/
+     * Medium/Premium/Ultra) charges the identical flat fee, and the tier
+     * rows only exist because Order.craft_id still references one of them
+     * per the total-based band assignment in PosController/OrderController.
+     * This keeps all 4 rows in sync as a single fee setting instead of
+     * exposing them as independently editable "types".
+     */
+    public function currentFee()
+    {
+        $fee = Craft::value('fee') ?? 0;
+
+        return response()->json(['success' => true, 'fee' => $fee]);
+    }
+
+    public function updateFee(Request $request)
+    {
+        $request->validate([
+            'fee' => 'required|numeric|min:0',
+        ]);
+
+        Craft::query()->update(['fee' => $request->fee]);
+
+        return response()->json(['success' => true, 'fee' => (float) $request->fee]);
+    }
+
+    /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
