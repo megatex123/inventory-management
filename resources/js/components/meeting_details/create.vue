@@ -3,7 +3,7 @@
     <div class="card shadow-sm form-card">
       <div class="card-body">
         <div class="text-center mb-4">
-          <h2>Create Meeting</h2>
+          <h2>Create Guideline</h2>
         </div>
         <form @submit.prevent="submitMeetingDetails">
           <!-- Row 1 -->
@@ -252,7 +252,7 @@
           <!-- Submit Buttons -->
           <div class="form-group mt-4">
             <button class="btn btn-success" :disabled="loading">
-              {{ loading ? 'Saving...' : 'Save Meeting' }}
+              {{ loading ? 'Saving...' : 'Save Guideline' }}
             </button>
             <router-link to="/meeting-details" class="btn btn-secondary ml-2">Back</router-link>
             <button type="button" class="btn btn-outline-secondary ml-2" @click="resetForm">
