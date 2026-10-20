@@ -20371,6 +20371,43 @@ __webpack_require__.r(__webpack_exports__);
       }
       this.navigatingModule = null;
     },
+    approveThisOrder: function approveThisOrder(status) {
+      var _this2 = this;
+      var statusText = status === 1 ? 'approve' : status === 0 ? 'reject' : 'reset to draft';
+      Swal.fire({
+        title: 'Are you sure?',
+        text: "Do you want to ".concat(statusText, " Order #").concat(this.order.order_id, "?"),
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: "Yes, ".concat(statusText, " it!")
+      }).then(function (result) {
+        if (!result.isConfirmed) return;
+        var loading = Swal.fire({
+          title: 'Updating...',
+          text: 'Please wait',
+          allowOutsideClick: false,
+          showConfirmButton: false,
+          willOpen: function willOpen() {
+            return Swal.showLoading();
+          }
+        });
+        axios.put("/api/order/".concat(_this2.order.id, "/approve"), {
+          approve: status
+        }).then(function () {
+          loading.close();
+          _this2.order.approve = status;
+          _this2.order.approved_at = status === 1 ? new Date().toISOString() : null;
+          Swal.fire('Done!', "Order has been ".concat(statusText === 'reset to draft' ? 'reset to draft' : statusText + 'd', "."), 'success').then(function () {
+            return _this2.fetchOrderDetails();
+          });
+        })["catch"](function () {
+          loading.close();
+          Swal.fire('Error', 'Failed to update order approval status.', 'error');
+        });
+      });
+    },
     goToCreateCareWarranty: function goToCreateCareWarranty(data) {
       this.$router.push({
         path: '/care-warranty/create',
@@ -62962,31 +62999,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-dolly"
-    })]), _vm._v(" "), order.approve === null || order.approve === "" || order.approve === undefined ? _c("button", {
-      staticClass: "btn btn-sm btn-success ml-1",
-      attrs: {
-        title: "Approve Order"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.approveOrder(order, 1);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fas fa-check"
-    })]) : _vm._e(), _vm._v(" "), order.approve === null || order.approve === "" || order.approve === undefined ? _c("button", {
-      staticClass: "btn btn-sm btn-danger ml-1",
-      attrs: {
-        title: "Reject Order"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.approveOrder(order, 0);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fas fa-times"
-    })]) : _vm._e(), _vm._v(" "), order.approve == 1 || order.approve == 0 ? _c("button", {
+    })]), _vm._v(" "), order.approve == 1 || order.approve == 0 ? _c("button", {
       staticClass: "btn btn-sm btn-warning ml-1",
       attrs: {
         title: "Reset to Draft"
@@ -64010,31 +64023,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-eye"
-    })]), _vm._v(" "), data.approve === null || data.approve === "" || data.approve === undefined ? _c("button", {
-      staticClass: "btn btn-sm btn-success ml-1",
-      attrs: {
-        title: "Approve Order"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.approveOrder(data, 1);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fas fa-check"
-    })]) : _vm._e(), _vm._v(" "), data.approve === null || data.approve === "" || data.approve === undefined ? _c("button", {
-      staticClass: "btn btn-sm btn-danger ml-1",
-      attrs: {
-        title: "Reject Order"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.approveOrder(data, 0);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fas fa-times"
-    })]) : _vm._e(), _vm._v(" "), data.approve == 1 || data.approve == 0 ? _c("button", {
+    })]), _vm._v(" "), data.approve == 1 || data.approve == 0 ? _c("button", {
       staticClass: "btn btn-sm btn-warning ml-1",
       attrs: {
         title: "Reset to Draft"
@@ -64471,7 +64460,42 @@ var render = function render() {
     staticClass: "text-right font-weight-bold text-primary"
   }, [_vm._v("\n                                     RM " + _vm._s(_vm.formatNumber(_vm.grandTotalAmount)) + "\n                                    ")])])], 2)])])])])]) : _vm._e(), _vm._v(" "), _vm.order ? _c("div", {
     staticClass: "row pt-4"
-  }, [_vm._m(3)]) : _vm._e()])])])])])])]);
+  }, [_vm._m(3)]) : _vm._e(), _vm._v(" "), _vm.order && (_vm.order.approve === null || _vm.order.approve === "" || _vm.order.approve === undefined) ? _c("div", {
+    staticClass: "row pt-3"
+  }, [_c("div", {
+    staticClass: "col-lg-12 text-center"
+  }, [_c("button", {
+    staticClass: "btn btn-success mr-2",
+    on: {
+      click: function click($event) {
+        return _vm.approveThisOrder(1);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fas fa-check mr-1"
+  }), _vm._v("Approve Order\n                    ")]), _vm._v(" "), _c("button", {
+    staticClass: "btn btn-danger",
+    on: {
+      click: function click($event) {
+        return _vm.approveThisOrder(0);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fas fa-times mr-1"
+  }), _vm._v("Reject Order\n                    ")])])]) : _vm.order && (_vm.order.approve == 1 || _vm.order.approve == 0) ? _c("div", {
+    staticClass: "row pt-3"
+  }, [_c("div", {
+    staticClass: "col-lg-12 text-center"
+  }, [_c("button", {
+    staticClass: "btn btn-warning",
+    on: {
+      click: function click($event) {
+        return _vm.approveThisOrder(null);
+      }
+    }
+  }, [_c("i", {
+    staticClass: "fas fa-undo mr-1"
+  }), _vm._v("Reset to Draft\n                    ")])])]) : _vm._e()])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

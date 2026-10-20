@@ -317,6 +317,25 @@
                         </div>
                     </div>
                   </div>
+
+                  <!-- Approval actions -->
+                  <div class="row pt-3" v-if="order && (order.approve === null || order.approve === '' || order.approve === undefined)">
+                    <div class="col-lg-12 text-center">
+                        <button class="btn btn-success mr-2" @click="approveThisOrder(1)">
+                            <i class="fas fa-check mr-1"></i>Approve Order
+                        </button>
+                        <button class="btn btn-danger" @click="approveThisOrder(0)">
+                            <i class="fas fa-times mr-1"></i>Reject Order
+                        </button>
+                    </div>
+                  </div>
+                  <div class="row pt-3" v-else-if="order && (order.approve == 1 || order.approve == 0)">
+                    <div class="col-lg-12 text-center">
+                        <button class="btn btn-warning" @click="approveThisOrder(null)">
+                            <i class="fas fa-undo mr-1"></i>Reset to Draft
+                        </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -478,6 +497,42 @@ export default {
         this.$router.push(`${config.createBase}?order_id=${this.order.id}`);
       }
       this.navigatingModule = null;
+    },
+    approveThisOrder(status) {
+      const statusText = status === 1 ? 'approve' : status === 0 ? 'reject' : 'reset to draft';
+
+      Swal.fire({
+        title: 'Are you sure?',
+        text: `Do you want to ${statusText} Order #${this.order.order_id}?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: `Yes, ${statusText} it!`,
+      }).then(result => {
+        if (!result.isConfirmed) return;
+
+        const loading = Swal.fire({
+          title: 'Updating...',
+          text: 'Please wait',
+          allowOutsideClick: false,
+          showConfirmButton: false,
+          willOpen: () => Swal.showLoading(),
+        });
+
+        axios.put(`/api/order/${this.order.id}/approve`, { approve: status })
+          .then(() => {
+            loading.close();
+            this.order.approve = status;
+            this.order.approved_at = status === 1 ? new Date().toISOString() : null;
+            Swal.fire('Done!', `Order has been ${statusText === 'reset to draft' ? 'reset to draft' : statusText + 'd'}.`, 'success')
+              .then(() => this.fetchOrderDetails());
+          })
+          .catch(() => {
+            loading.close();
+            Swal.fire('Error', 'Failed to update order approval status.', 'error');
+          });
+      });
     },
     goToCreateCareWarranty(data) {
       this.$router.push({

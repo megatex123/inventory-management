@@ -291,24 +291,6 @@
                                                         >
                                                             <i class="fas fa-dolly"></i>
                                                         </router-link>
-                                                        <!-- Approve Button -->
-                                                        <button
-                                                            v-if="order.approve === null || order.approve === '' || order.approve === undefined"
-                                                            class="btn btn-sm btn-success ml-1"
-                                                            @click="approveOrder(order, 1)"
-                                                            title="Approve Order"
-                                                        >
-                                                            <i class="fas fa-check"></i>
-                                                        </button>
-                                                        <!-- Reject Button -->
-                                                        <button
-                                                            v-if="order.approve === null || order.approve === '' || order.approve === undefined"
-                                                            class="btn btn-sm btn-danger ml-1"
-                                                            @click="approveOrder(order, 0)"
-                                                            title="Reject Order"
-                                                        >
-                                                            <i class="fas fa-times"></i>
-                                                        </button>
                                                         <!-- Reset to Draft Button -->
                                                         <button
                                                             v-if="order.approve == 1 || order.approve == 0"

@@ -183,24 +183,6 @@
                                                         >
                                                             <i class="fas fa-eye"></i>
                                                         </router-link>
-                                                        <!-- Approve Button -->
-                                                        <button
-                                                            v-if="data.approve === null || data.approve === '' || data.approve === undefined"
-                                                            class="btn btn-sm btn-success ml-1"
-                                                            @click="approveOrder(data, 1)"
-                                                            title="Approve Order"
-                                                        >
-                                                            <i class="fas fa-check"></i>
-                                                        </button>
-                                                        <!-- Reject Button -->
-                                                        <button
-                                                            v-if="data.approve === null || data.approve === '' || data.approve === undefined"
-                                                            class="btn btn-sm btn-danger ml-1"
-                                                            @click="approveOrder(data, 0)"
-                                                            title="Reject Order"
-                                                        >
-                                                            <i class="fas fa-times"></i>
-                                                        </button>
                                                         <!-- Reset to Draft Button -->
                                                         <button
                                                             v-if="data.approve == 1 || data.approve == 0"
