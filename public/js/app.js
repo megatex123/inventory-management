@@ -13651,9 +13651,13 @@ var EMPTY_FILTERS = {
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.get("/api/meetings/".concat(meetingId, "/quivicraft-order")).then(function (res) {
         if (res.data.order) {
           _this7.$router.push("/order/view/".concat(res.data.order.id));
-        } else {
-          _this7.$router.push('/pos');
+          return null;
         }
+        // No order yet -- clear whatever another order left staged in
+        // the shared pos cart before landing on a blank POS page.
+        return axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]('/api/cart/clear').then(function () {
+          return _this7.$router.push('/pos');
+        });
       })["finally"](function () {
         return _this7.navigatingId = null;
       });

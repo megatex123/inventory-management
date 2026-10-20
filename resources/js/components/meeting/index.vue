@@ -537,9 +537,11 @@ export default {
         .then(res => {
           if (res.data.order) {
             this.$router.push(`/order/view/${res.data.order.id}`);
-          } else {
-            this.$router.push('/pos');
+            return null;
           }
+          // No order yet -- clear whatever another order left staged in
+          // the shared pos cart before landing on a blank POS page.
+          return axios.delete('/api/cart/clear').then(() => this.$router.push('/pos'));
         })
         .finally(() => this.navigatingId = null);
     },

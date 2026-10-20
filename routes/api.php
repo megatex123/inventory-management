@@ -77,6 +77,7 @@ Route::post('/stock/update/{id}', 'ProductsController@stockupdate');
 
 Route::get('/addCart/{id}', 'CartController@addcart');
 Route::get('/carts/get', 'CartController@getCart');
+Route::delete('/cart/clear', 'CartController@clearCart');
 Route::get('cart/remove/{id}', 'CartController@cartRemove');
 Route::get('/cart/cartInc/{id}', 'CartController@cartInc');
 Route::get('/cart/cartDec/{id}', 'CartController@cartDec');

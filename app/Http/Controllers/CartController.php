@@ -119,6 +119,18 @@ public function addcart(Request $request, $id)
 //     return response()->json($cart);
 // }
 
+/**
+ * Empties the shared pos staging table -- used by the Consultation list's
+ * "Draft Case / QuiviCraft" quick-link so staff land on a clean cart
+ * instead of whatever another order left staged.
+ */
+public function clearCart()
+{
+    DB::table('pos')->delete();
+
+    return response()->json(['success' => true, 'message' => 'Cart cleared']);
+}
+
 public function getCart()
 {
     $cart = DB::table('pos')
