@@ -427,9 +427,16 @@ class CareWarrantyController extends Controller
         if ($CareWarranty->relationLoaded('careData') && $CareWarranty->careData) {
             $customer = $CareWarranty->careData->customer;
             $item['care_data'] = [
-                'id'              => $CareWarranty->careData->id,
-                'care_invoice_id' => $CareWarranty->careData->care_invoice_id ?? null,
-                'order_id'        => $CareWarranty->careData->order_id,
+                'id'                     => $CareWarranty->careData->id,
+                'care_id'                => $CareWarranty->careData->care_id,
+                'care_invoice_id'        => $CareWarranty->careData->care_invoice_id ?? null,
+                'order_id'               => $CareWarranty->careData->order_id,
+                'membership_start_date'  => $CareWarranty->careData->membership_start_date
+                    ? \Carbon\Carbon::parse($CareWarranty->careData->membership_start_date)->toDateString()
+                    : null,
+                'membership_expiry_date' => $CareWarranty->careData->membership_expiry_date
+                    ? \Carbon\Carbon::parse($CareWarranty->careData->membership_expiry_date)->toDateString()
+                    : null,
             ];
             $item['customer_id']   = $customer ? $customer->customer_id : null;
             $item['customer_name'] = $customer ? $customer->name : null;

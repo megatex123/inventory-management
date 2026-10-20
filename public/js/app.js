@@ -6596,6 +6596,7 @@ var EMPTY_FILTERS = {
       statistics: null,
       loading: false,
       deleting: false,
+      startingId: null,
       showFilters: false,
       filterColumns: [{
         key: 'search',
@@ -7076,6 +7077,27 @@ var EMPTY_FILTERS = {
     goToEdit: function goToEdit(item) {
       this.$router.push("/care-warranty/edit/".concat(item.id));
     },
+    startWarranty: function startWarranty(item) {
+      var _this8 = this;
+      this.startingId = item.id;
+      var today = new Date().toISOString().slice(0, 10);
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.put("/api/care-warranty/".concat(item.id), {
+        date_start: today
+      }).then(function () {
+        sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire({
+          title: 'Started!',
+          text: 'Warranty has been started.',
+          icon: 'success',
+          timer: 1500,
+          showConfirmButton: false
+        });
+        _this8.fetchList();
+      })["catch"](function () {
+        sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire('Error', 'Failed to start warranty.', 'error');
+      })["finally"](function () {
+        return _this8.startingId = null;
+      });
+    },
     viewDetails: function viewDetails(item) {
       this.selectedItem = item;
       jquery__WEBPACK_IMPORTED_MODULE_1___default()(this.$refs.viewModal).modal('show');
@@ -7085,38 +7107,38 @@ var EMPTY_FILTERS = {
       jquery__WEBPACK_IMPORTED_MODULE_1___default()(this.$refs.deleteModal).modal('show');
     },
     deleteWarranty: function deleteWarranty() {
-      var _this8 = this;
+      var _this9 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
         var _t5;
         return _regenerator().w(function (_context5) {
           while (1) switch (_context5.p = _context5.n) {
             case 0:
-              _this8.deleting = true;
+              _this9.deleting = true;
               _context5.p = 1;
               _context5.n = 2;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]("/api/care-warranty/".concat(_this8.deleteItem.id));
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]("/api/care-warranty/".concat(_this9.deleteItem.id));
             case 2:
-              jquery__WEBPACK_IMPORTED_MODULE_1___default()(_this8.$refs.deleteModal).modal('hide');
-              if (_this8.$toast) {
-                _this8.$toast.success('Warranty deleted successfully');
+              jquery__WEBPACK_IMPORTED_MODULE_1___default()(_this9.$refs.deleteModal).modal('hide');
+              if (_this9.$toast) {
+                _this9.$toast.success('Warranty deleted successfully');
               }
-              if (_this8.items.length === 1 && _this8.meta.current_page > 1) {
-                _this8.meta.current_page -= 1;
+              if (_this9.items.length === 1 && _this9.meta.current_page > 1) {
+                _this9.meta.current_page -= 1;
               }
-              _this8.fetchList();
-              _this8.fetchStatistics();
+              _this9.fetchList();
+              _this9.fetchStatistics();
               _context5.n = 4;
               break;
             case 3:
               _context5.p = 3;
               _t5 = _context5.v;
               console.error('Delete error:', _t5);
-              if (_this8.$toast) {
-                _this8.$toast.error('Failed to delete warranty');
+              if (_this9.$toast) {
+                _this9.$toast.error('Failed to delete warranty');
               }
             case 4:
               _context5.p = 4;
-              _this8.deleting = false;
+              _this9.deleting = false;
               return _context5.f(4);
             case 5:
               return _context5.a(2);
@@ -42240,12 +42262,16 @@ var render = function render() {
     attrs: {
       width: "10%"
     }
+  }, [_vm._v("Care ID")]), _vm._v(" "), _c("th", {
+    attrs: {
+      width: "10%"
+    }
   }, [_vm._v("Customer ID")]), _vm._v(" "), _c("sortable-th", {
     attrs: {
       label: "Item Name",
       "sort-key": "product_id",
       "current-sort": _vm.sortState,
-      width: "30%"
+      width: "25%"
     },
     on: {
       sort: _vm.onSort
@@ -42254,7 +42280,11 @@ var render = function render() {
     attrs: {
       width: "15%"
     }
-  }, [_vm._v("Date")]), _vm._v(" "), _c("th", {
+  }, [_vm._v("Warranty Date")]), _vm._v(" "), _c("th", {
+    attrs: {
+      width: "13%"
+    }
+  }, [_vm._v("Care Period")]), _vm._v(" "), _c("th", {
     attrs: {
       width: "5%"
     }
@@ -42281,12 +42311,14 @@ var render = function render() {
     }, [_vm._v("\n                " + _vm._s(item.care_invoice_id) + "\n              ")]) : _c("span", {
       staticClass: "badge badge-light"
     }, [_vm._v(_vm._s(item.care_invoice_id))])], 1), _vm._v(" "), _c("td", [_c("span", {
+      staticClass: "badge badge-light"
+    }, [_vm._v(_vm._s(item.care_data && item.care_data.care_id || "-"))])]), _vm._v(" "), _c("td", [_c("span", {
       staticClass: "badge badge-secondary"
     }, [_vm._v(_vm._s(item.customer_id || "-"))])]), _vm._v(" "), _c("td", [_vm._v("\n              " + _vm._s(_vm.getProductName(item)) + "\n              "), item.category ? _c("span", {
       staticClass: "badge badge-info ml-1"
     }, [_vm._v("\n                  " + _vm._s(_vm.getCategoryName(item.category)) + "\n              ")]) : _vm._e(), _vm._v(" "), _c("br"), _vm._v(" "), _c("small", [_vm._v("Spare: " + _vm._s(item.spare_item_name || "-"))]), _vm._v(" "), item.spare_category ? _c("span", {
       staticClass: "badge badge-info ml-1"
-    }, [_vm._v("\n                  " + _vm._s(_vm.getCategoryName(item.spare_category)) + "\n              ")]) : _vm._e()]), _vm._v(" "), _c("td", [_c("small", [_vm._v("Start: " + _vm._s(_vm.formatDate(item.date_start)))]), _c("br"), _vm._v(" "), _c("small", [_vm._v("End: " + _vm._s(_vm.formatDate(item.loan_date_end)))])]), _vm._v(" "), _c("td", [_c("span", {
+    }, [_vm._v("\n                  " + _vm._s(_vm.getCategoryName(item.spare_category)) + "\n              ")]) : _vm._e()]), _vm._v(" "), _c("td", [_c("small", [_vm._v("Start: " + _vm._s(_vm.formatDate(item.date_start)))]), _c("br"), _vm._v(" "), _c("small", [_vm._v("End: " + _vm._s(_vm.formatDate(item.loan_date_end)))])]), _vm._v(" "), _c("td", [_c("small", [_vm._v("Start: " + _vm._s(_vm.formatDate(item.care_data && item.care_data.membership_start_date)))]), _c("br"), _vm._v(" "), _c("small", [_vm._v("End: " + _vm._s(_vm.formatDate(item.care_data && item.care_data.membership_expiry_date)))])]), _vm._v(" "), _c("td", [_c("span", {
       "class": ["badge", item.reset_status ? "badge-warning" : "badge-secondary"]
     }, [_vm._v("\n              " + _vm._s(item.reset_status ? "Reset" : "Normal") + "\n            ")])]), _vm._v(" "), _c("td", [_c("div", {
       staticClass: "btn-group"
@@ -42302,7 +42334,20 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-eye"
-    })]), _vm._v(" "), _c("button", {
+    })]), _vm._v(" "), !item.date_start ? _c("button", {
+      staticClass: "btn btn-sm btn-success",
+      attrs: {
+        disabled: _vm.startingId === item.id,
+        title: "Start Warranty"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.startWarranty(item);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-play"
+    })]) : _vm._e(), _vm._v(" "), _c("button", {
       staticClass: "btn btn-sm btn-primary",
       attrs: {
         title: "Edit"
@@ -42354,7 +42399,7 @@ var render = function render() {
     attrs: {
       width: "150"
     }
-  }, [_vm._v("Warranty ID:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.selectedItem.care_warranty_id))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Invoice ID:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.selectedItem.care_invoice_id))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Item Name:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.getProductName(_vm.selectedItem)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Category:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.getCategoryName(_vm.selectedItem.category)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Spare Item:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.selectedItem.spare_item_name || "-"))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Spare Category:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.getCategoryName(_vm.selectedItem.spare_category)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Date Start:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.formatDate(_vm.selectedItem.date_start)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Loan Date End:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.formatDate(_vm.selectedItem.loan_date_end)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Warranty Status:")]), _vm._v(" "), _c("td", [_c("span", {
+  }, [_vm._v("Warranty ID:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.selectedItem.care_warranty_id))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Invoice ID:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.selectedItem.care_invoice_id))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Care ID:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.selectedItem.care_data && _vm.selectedItem.care_data.care_id || "-"))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Care Period:")]), _vm._v(" "), _c("td", [_vm._v("\n                " + _vm._s(_vm.formatDate(_vm.selectedItem.care_data && _vm.selectedItem.care_data.membership_start_date)) + "\n                –\n                " + _vm._s(_vm.formatDate(_vm.selectedItem.care_data && _vm.selectedItem.care_data.membership_expiry_date)) + "\n              ")])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Item Name:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.getProductName(_vm.selectedItem)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Category:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.getCategoryName(_vm.selectedItem.category)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Spare Item:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.selectedItem.spare_item_name || "-"))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Spare Category:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.getCategoryName(_vm.selectedItem.spare_category)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Date Start:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.formatDate(_vm.selectedItem.date_start)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Loan Date End:")]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.formatDate(_vm.selectedItem.loan_date_end)))])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Warranty Status:")]), _vm._v(" "), _c("td", [_c("span", {
     "class": ["badge", _vm.getWarrantyStatus(_vm.selectedItem) === "active" ? "badge-success" : "badge-danger"]
   }, [_vm._v("\n                  " + _vm._s(_vm.getWarrantyStatus(_vm.selectedItem)) + "\n                ")])])]), _vm._v(" "), _c("tr", [_c("th", [_vm._v("Reset Status:")]), _vm._v(" "), _c("td", [_c("span", {
     "class": ["badge", _vm.selectedItem.reset_status ? "badge-warning" : "badge-secondary"]

@@ -120,9 +120,11 @@
           <tr>
             <sortable-th label="Warranty ID" sort-key="care_warranty_id" :current-sort="sortState" @sort="onSort" width="10%" />
             <sortable-th label="Invoice ID" sort-key="care_invoice_id" :current-sort="sortState" @sort="onSort" width="10%" />
+            <th width="10%">Care ID</th>
             <th width="10%">Customer ID</th>
-            <sortable-th label="Item Name" sort-key="product_id" :current-sort="sortState" @sort="onSort" width="30%" />
-            <th width="15%">Date</th>
+            <sortable-th label="Item Name" sort-key="product_id" :current-sort="sortState" @sort="onSort" width="25%" />
+            <th width="15%">Warranty Date</th>
+            <th width="13%">Care Period</th>
             <th width="5%">Reset Status</th>
             <th width="10%">Actions</th>
           </tr>
@@ -145,6 +147,7 @@
                 </router-link>
                 <span v-else class="badge badge-light">{{ item.care_invoice_id }}</span>
             </td>
+            <td><span class="badge badge-light">{{ (item.care_data && item.care_data.care_id) || '-' }}</span></td>
             <td><span class="badge badge-secondary">{{ item.customer_id || '-' }}</span></td>
             <td>
                 {{ getProductName(item) }}
@@ -162,6 +165,10 @@
                 <small>End: {{ formatDate(item.loan_date_end) }}</small>
             </td>
             <td>
+                <small>Start: {{ formatDate(item.care_data && item.care_data.membership_start_date) }}</small><br>
+                <small>End: {{ formatDate(item.care_data && item.care_data.membership_expiry_date) }}</small>
+            </td>
+            <td>
               <span :class="['badge', item.reset_status ? 'badge-warning' : 'badge-secondary']">
                 {{ item.reset_status ? 'Reset' : 'Normal' }}
               </span>
@@ -174,6 +181,15 @@
                   title="View Details"
                 >
                   <i class="fas fa-eye"></i>
+                </button>
+                <button
+                  v-if="!item.date_start"
+                  class="btn btn-sm btn-success"
+                  :disabled="startingId === item.id"
+                  @click="startWarranty(item)"
+                  title="Start Warranty"
+                >
+                  <i class="fas fa-play"></i>
                 </button>
                 <button
                   class="btn btn-sm btn-primary"
@@ -235,6 +251,18 @@
               <tr>
                 <th>Invoice ID:</th>
                 <td>{{ selectedItem.care_invoice_id }}</td>
+              </tr>
+              <tr>
+                <th>Care ID:</th>
+                <td>{{ (selectedItem.care_data && selectedItem.care_data.care_id) || '-' }}</td>
+              </tr>
+              <tr>
+                <th>Care Period:</th>
+                <td>
+                  {{ formatDate(selectedItem.care_data && selectedItem.care_data.membership_start_date) }}
+                  &ndash;
+                  {{ formatDate(selectedItem.care_data && selectedItem.care_data.membership_expiry_date) }}
+                </td>
               </tr>
               <tr>
                 <th>Item Name:</th>
@@ -370,6 +398,7 @@ export default {
       statistics: null,
       loading: false,
       deleting: false,
+      startingId: null,
       showFilters: false,
       filterColumns: [
         { key: 'search', label: 'Warranty ID / Invoice ID / Item / QVCA ID / Spare Item', type: 'text' },
@@ -925,6 +954,21 @@ export default {
 
     goToEdit(item) {
       this.$router.push(`/care-warranty/edit/${item.id}`)
+    },
+
+    startWarranty(item) {
+      this.startingId = item.id
+      const today = new Date().toISOString().slice(0, 10)
+
+      axios.put(`/api/care-warranty/${item.id}`, { date_start: today })
+        .then(() => {
+          Swal.fire({ title: 'Started!', text: 'Warranty has been started.', icon: 'success', timer: 1500, showConfirmButton: false })
+          this.fetchList()
+        })
+        .catch(() => {
+          Swal.fire('Error', 'Failed to start warranty.', 'error')
+        })
+        .finally(() => this.startingId = null)
     },
 
     viewDetails(item) {
