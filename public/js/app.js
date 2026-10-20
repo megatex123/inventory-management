@@ -62971,7 +62971,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-tachometer-alt"
-    })]), _vm._v(" "), _c("router-link", {
+    })]), _vm._v(" "), order.build_way === "onsite" ? _c("router-link", {
       staticClass: "btn btn-sm btn-dark ml-1",
       attrs: {
         to: {
@@ -62985,7 +62985,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-truck-loading"
-    })]), _vm._v(" "), _c("router-link", {
+    })]) : order.build_way === "studio" ? _c("router-link", {
       staticClass: "btn btn-sm btn-dark ml-1",
       attrs: {
         to: {
@@ -62999,7 +62999,7 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-dolly"
-    })]), _vm._v(" "), order.approve == 1 || order.approve == 0 ? _c("button", {
+    })]) : _vm._e(), _vm._v(" "), order.approve == 1 || order.approve == 0 ? _c("button", {
       staticClass: "btn btn-sm btn-warning ml-1",
       attrs: {
         title: "Reset to Draft"

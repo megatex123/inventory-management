@@ -278,6 +278,7 @@
                                                             <i class="fas fa-tachometer-alt"></i>
                                                         </router-link>
                                                         <router-link
+                                                            v-if="order.build_way === 'onsite'"
                                                             :to="{name:'onsitehandover', params:{id:order.id, round:1}}"
                                                             class="btn btn-sm btn-dark ml-1"
                                                             title="OnSite Handover"
@@ -285,6 +286,7 @@
                                                             <i class="fas fa-truck-loading"></i>
                                                         </router-link>
                                                         <router-link
+                                                            v-else-if="order.build_way === 'studio'"
                                                             :to="{name:'onsitehandoverstudio', params:{id:order.id, round:1}}"
                                                             class="btn btn-sm btn-dark ml-1"
                                                             title="OnSite Handover (Studio)"
