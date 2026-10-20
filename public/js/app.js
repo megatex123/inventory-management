@@ -3066,8 +3066,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   mounted: function mounted() {
+    var _this2 = this;
     this.fetchCustomers();
-    this.fetchOrders();
+    this.fetchOrders().then(function () {
+      if (_this2.$route.query.order_id) {
+        _this2.form.order_id = Number(_this2.$route.query.order_id);
+        _this2.selectedOrder = _this2.orders.find(function (order) {
+          return order.id == _this2.form.order_id;
+        }) || null;
+        if (_this2.selectedOrder) {
+          _this2.form.customer_id = _this2.selectedOrder.customer_id;
+        }
+      }
+    });
     this.fetchCares();
     this.fetchStatistics();
     this.predictCareId();
@@ -3127,19 +3138,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return (price + parts).toFixed(2);
     },
     fetchCustomers: function fetchCustomers() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var res, _t;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.p = _context.n) {
             case 0:
-              _this2.loadingCustomers = true;
+              _this3.loadingCustomers = true;
               _context.p = 1;
               _context.n = 2;
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer/all');
             case 2:
               res = _context.v;
-              _this2.customers = res.data.data || res.data;
+              _this3.customers = res.data.data || res.data;
               _context.n = 4;
               break;
             case 3:
@@ -3149,7 +3160,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', 'Failed to load customers', 'error');
             case 4:
               _context.p = 4;
-              _this2.loadingCustomers = false;
+              _this3.loadingCustomers = false;
               return _context.f(4);
             case 5:
               return _context.a(2);
@@ -3158,7 +3169,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchOrders: function fetchOrders() {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var res, _t2;
         return _regenerator().w(function (_context2) {
@@ -3169,7 +3180,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders');
             case 1:
               res = _context2.v;
-              _this3.orders = res.data.data || res.data;
+              _this4.orders = res.data.data || res.data;
               _context2.n = 3;
               break;
             case 2:
@@ -3184,7 +3195,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchCares: function fetchCares() {
-      var _this4 = this;
+      var _this5 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
         var res, _t3;
         return _regenerator().w(function (_context3) {
@@ -3195,7 +3206,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/care/all');
             case 1:
               res = _context3.v;
-              _this4.cares = res.data.data || res.data;
+              _this5.cares = res.data.data || res.data;
               _context3.n = 3;
               break;
             case 2:
@@ -3210,7 +3221,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchStatistics: function fetchStatistics() {
-      var _this5 = this;
+      var _this6 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
         var res, _t4;
         return _regenerator().w(function (_context4) {
@@ -3221,7 +3232,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/care-data/statistics');
             case 1:
               res = _context4.v;
-              _this5.stats = res.data.data || {};
+              _this6.stats = res.data.data || {};
               _context4.n = 3;
               break;
             case 2:
@@ -3235,7 +3246,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     predictCareId: function predictCareId() {
-      var _this6 = this;
+      var _this7 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
         var _res$data$data, res, totalCareData, nextId, careNumber, _t5;
         return _regenerator().w(function (_context5) {
@@ -3249,7 +3260,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               totalCareData = ((_res$data$data = res.data.data) === null || _res$data$data === void 0 ? void 0 : _res$data$data.total_care_data) || 0;
               nextId = totalCareData + 1;
               careNumber = String(nextId).padStart(4, '0');
-              _this6.predictedCareId = "QVCA-".concat(careNumber);
+              _this7.predictedCareId = "QVCA-".concat(careNumber);
               _context5.n = 3;
               break;
             case 2:
@@ -3263,9 +3274,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     onCustomerChange: function onCustomerChange() {
-      var _this7 = this;
+      var _this8 = this;
       this.selectedCustomer = this.customers.find(function (c) {
-        return c.id == _this7.form.customer_id;
+        return c.id == _this8.form.customer_id;
       }) || null;
       this.form.order_id = '';
       this.selectedOrder = null;
@@ -3273,9 +3284,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       this.selectedCare = null;
     },
     onOrderChange: function onOrderChange() {
-      var _this8 = this;
+      var _this9 = this;
       this.selectedOrder = this.orders.find(function (o) {
-        return o.id == _this8.form.order_id;
+        return o.id == _this9.form.order_id;
       }) || null;
 
       // Auto-select care tier based on total price
@@ -3325,9 +3336,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
     },
     onCareChange: function onCareChange() {
-      var _this9 = this;
+      var _this0 = this;
       this.selectedCare = this.cares.find(function (c) {
-        return c.id == _this9.form.lkp_care_id;
+        return c.id == _this0.form.lkp_care_id;
       }) || null;
     },
     autoFillPrice: function autoFillPrice() {
@@ -3447,7 +3458,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
     },
     clearForm: function clearForm() {
-      var _this0 = this;
+      var _this1 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
         title: 'Clear Form?',
         text: 'This will reset all form fields to their default values',
@@ -3458,19 +3469,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         confirmButtonText: 'Yes, clear it!'
       }).then(function (result) {
         if (result.isConfirmed) {
-          _this0.form = {
+          _this1.form = {
             customer_id: '',
             order_id: '',
             lkp_care_id: '',
             total_part: '',
             price: ''
           };
-          _this0.predictedCareId = null;
-          _this0.selectedCustomer = null;
-          _this0.selectedOrder = null;
-          _this0.selectedCare = null;
-          _this0.errors = [];
-          _this0.predictCareId();
+          _this1.predictedCareId = null;
+          _this1.selectedCustomer = null;
+          _this1.selectedOrder = null;
+          _this1.selectedCare = null;
+          _this1.errors = [];
+          _this1.predictCareId();
           sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Cleared!', 'Form has been reset.', 'success');
         }
       });
@@ -3502,26 +3513,26 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return this.errors.length === 0;
     },
     createCareData: function createCareData() {
-      var _this1 = this;
+      var _this10 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
         var formData;
         return _regenerator().w(function (_context6) {
           while (1) switch (_context6.n) {
             case 0:
-              if (_this1.validateForm()) {
+              if (_this10.validateForm()) {
                 _context6.n = 1;
                 break;
               }
               return _context6.a(2);
             case 1:
-              _this1.loading = true;
-              _this1.errors = [];
+              _this10.loading = true;
+              _this10.errors = [];
               formData = {
-                customer_id: parseInt(_this1.form.customer_id),
-                order_id: parseInt(_this1.form.order_id),
-                lkp_care_id: parseInt(_this1.form.lkp_care_id),
-                total_part: _this1.form.total_part ? parseFloat(_this1.form.total_part) : 0,
-                price: parseFloat(_this1.form.price)
+                customer_id: parseInt(_this10.form.customer_id),
+                order_id: parseInt(_this10.form.order_id),
+                lkp_care_id: parseInt(_this10.form.lkp_care_id),
+                total_part: _this10.form.total_part ? parseFloat(_this10.form.total_part) : 0,
+                price: parseFloat(_this10.form.price)
               };
               console.log('Submitting data:', formData);
               axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/care-data', formData, {
@@ -3538,11 +3549,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 var createdData = response.data.data || response.data;
                 sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
                   title: 'Success!',
-                  html: "\n          <div class=\"text-left\">\n            <p>Care Data Created Successfully!</p>\n            <hr>\n            <p><strong>QVCA ID:</strong> ".concat(createdData.care_id || 'N/A', "</p>\n            <p><strong>Customer:</strong> ").concat(((_createdData$customer = createdData.customer) === null || _createdData$customer === void 0 ? void 0 : _createdData$customer.name) || 'N/A', "</p>\n            <p><strong>Care Tier:</strong> ").concat(((_createdData$care = createdData.care) === null || _createdData$care === void 0 ? void 0 : _createdData$care.name) || 'N/A', "</p>\n            <p><strong>Order:</strong> ").concat(_this1.getOrderCode(createdData.order) || 'N/A', "</p>\n            <p><strong>Price:</strong> ").concat(_this1.formatCurrency(createdData.price), "</p>\n            <p><strong>Parts Value:</strong> ").concat(_this1.formatCurrency(createdData.total_part), "</p>\n            <p><strong>Total Package:</strong> ").concat(_this1.formatCurrency(parseFloat(createdData.price) + parseFloat(createdData.total_part)), "</p>\n            <p><strong>Membership:</strong> ").concat(createdData.membership_active ? 'Active' : 'Expired', " (").concat(createdData.membership_remaining || 'N/A', ")</p>\n          </div>\n          "),
+                  html: "\n          <div class=\"text-left\">\n            <p>Care Data Created Successfully!</p>\n            <hr>\n            <p><strong>QVCA ID:</strong> ".concat(createdData.care_id || 'N/A', "</p>\n            <p><strong>Customer:</strong> ").concat(((_createdData$customer = createdData.customer) === null || _createdData$customer === void 0 ? void 0 : _createdData$customer.name) || 'N/A', "</p>\n            <p><strong>Care Tier:</strong> ").concat(((_createdData$care = createdData.care) === null || _createdData$care === void 0 ? void 0 : _createdData$care.name) || 'N/A', "</p>\n            <p><strong>Order:</strong> ").concat(_this10.getOrderCode(createdData.order) || 'N/A', "</p>\n            <p><strong>Price:</strong> ").concat(_this10.formatCurrency(createdData.price), "</p>\n            <p><strong>Parts Value:</strong> ").concat(_this10.formatCurrency(createdData.total_part), "</p>\n            <p><strong>Total Package:</strong> ").concat(_this10.formatCurrency(parseFloat(createdData.price) + parseFloat(createdData.total_part)), "</p>\n            <p><strong>Membership:</strong> ").concat(createdData.membership_active ? 'Active' : 'Expired', " (").concat(createdData.membership_remaining || 'N/A', ")</p>\n          </div>\n          "),
                   icon: 'success',
                   confirmButtonText: 'OK'
                 }).then(function () {
-                  _this1.$router.push('/care-data');
+                  _this10.$router.push('/care-data');
                 });
               })["catch"](function (error) {
                 console.error('Error creating care data:', error);
@@ -3552,33 +3563,33 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                     var validationErrors = error.response.data.errors;
                     if (validationErrors) {
                       for (var field in validationErrors) {
-                        _this1.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+                        _this10.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
                       }
                     } else {
-                      _this1.errors.push(error.response.data.message || 'Validation failed');
+                      _this10.errors.push(error.response.data.message || 'Validation failed');
                     }
                   } else if (error.response.status === 401) {
-                    _this1.errors.push('Unauthorized. Please login again.');
+                    _this10.errors.push('Unauthorized. Please login again.');
                   } else if (error.response.status === 404) {
-                    _this1.errors.push('API endpoint not found. Check backend routes.');
+                    _this10.errors.push('API endpoint not found. Check backend routes.');
                   } else if (error.response.status === 500) {
-                    _this1.errors.push('Server error. Please try again later.');
+                    _this10.errors.push('Server error. Please try again later.');
                   } else {
-                    _this1.errors.push(error.response.data.message || "Error ".concat(error.response.status));
+                    _this10.errors.push(error.response.data.message || "Error ".concat(error.response.status));
                   }
                 } else if (error.request) {
-                  _this1.errors.push('No response from server. Check network connection.');
+                  _this10.errors.push('No response from server. Check network connection.');
                 } else {
-                  _this1.errors.push(error.message || 'Failed to create care data.');
+                  _this10.errors.push(error.message || 'Failed to create care data.');
                 }
                 sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
                   title: 'Error!',
-                  html: "<div class=\"text-left\">\n            <p>Failed to create care data.</p>\n            ".concat(_this1.errors.length > 0 ? "<ul class=\"mb-0 pl-3\"><li>".concat(_this1.errors.join('</li><li>'), "</li></ul>") : '', "\n          </div>"),
+                  html: "<div class=\"text-left\">\n            <p>Failed to create care data.</p>\n            ".concat(_this10.errors.length > 0 ? "<ul class=\"mb-0 pl-3\"><li>".concat(_this10.errors.join('</li><li>'), "</li></ul>") : '', "\n          </div>"),
                   icon: 'error',
                   confirmButtonText: 'OK'
                 });
               })["finally"](function () {
-                _this1.loading = false;
+                _this10.loading = false;
               });
             case 2:
               return _context6.a(2);
@@ -3587,26 +3598,26 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     createAndAddAnother: function createAndAddAnother() {
-      var _this10 = this;
+      var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
         var formData, response, currentCustomerId, validationErrors, field, _error$response, _t6;
         return _regenerator().w(function (_context7) {
           while (1) switch (_context7.p = _context7.n) {
             case 0:
-              if (_this10.validateForm()) {
+              if (_this11.validateForm()) {
                 _context7.n = 1;
                 break;
               }
               return _context7.a(2);
             case 1:
-              _this10.loading = true;
-              _this10.errors = [];
+              _this11.loading = true;
+              _this11.errors = [];
               formData = {
-                customer_id: parseInt(_this10.form.customer_id),
-                order_id: parseInt(_this10.form.order_id),
-                lkp_care_id: parseInt(_this10.form.lkp_care_id),
-                total_part: _this10.form.total_part ? parseFloat(_this10.form.total_part) : 0,
-                price: parseFloat(_this10.form.price)
+                customer_id: parseInt(_this11.form.customer_id),
+                order_id: parseInt(_this11.form.order_id),
+                lkp_care_id: parseInt(_this11.form.lkp_care_id),
+                total_part: _this11.form.total_part ? parseFloat(_this11.form.total_part) : 0,
+                price: parseFloat(_this11.form.price)
               };
               _context7.p = 2;
               _context7.n = 3;
@@ -3622,18 +3633,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
 
               // Reset form but keep customer for quick entry
-              currentCustomerId = _this10.form.customer_id;
-              _this10.form = {
+              currentCustomerId = _this11.form.customer_id;
+              _this11.form = {
                 customer_id: currentCustomerId,
                 order_id: '',
                 lkp_care_id: '',
                 total_part: '',
                 price: ''
               };
-              _this10.selectedOrder = null;
-              _this10.selectedCare = null;
-              _this10.predictCareId();
-              _this10.fetchStatistics();
+              _this11.selectedOrder = null;
+              _this11.selectedCare = null;
+              _this11.predictCareId();
+              _this11.fetchStatistics();
               _context7.n = 5;
               break;
             case 4:
@@ -3643,19 +3654,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               if (_t6.response && _t6.response.status === 422) {
                 validationErrors = _t6.response.data.errors;
                 for (field in validationErrors) {
-                  _this10.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+                  _this11.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
                 }
               } else {
-                _this10.errors.push(((_error$response = _t6.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create care data. Please try again.');
+                _this11.errors.push(((_error$response = _t6.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create care data. Please try again.');
               }
               sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
                 title: 'Error!',
-                html: _this10.errors.join('<br>') || 'Failed to create care data',
+                html: _this11.errors.join('<br>') || 'Failed to create care data',
                 icon: 'error'
               });
             case 5:
               _context7.p = 5;
-              _this10.loading = false;
+              _this11.loading = false;
               return _context7.f(5);
             case 6:
               return _context7.a(2);
@@ -14746,6 +14757,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       merchItems: [],
       form: {
         customer_id: '',
+        order_id: null,
         status: 'pending',
         items: [{
           merch_item_id: '',
@@ -14766,12 +14778,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   mounted: function mounted() {
+    var _this2 = this;
     this.fetchCustomers();
     this.fetchMerchItems();
+    if (this.$route.query.order_id) {
+      this.form.order_id = Number(this.$route.query.order_id);
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders/details/' + this.form.order_id).then(function (res) {
+        if (res.data.order) _this2.form.customer_id = res.data.order.customer_id;
+      });
+    }
   },
   methods: {
     fetchCustomers: function fetchCustomers() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var res, _t;
         return _regenerator().w(function (_context) {
@@ -14786,7 +14805,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
             case 1:
               res = _context.v;
-              _this2.customers = res.data.data || res.data;
+              _this3.customers = res.data.data || res.data;
               _context.n = 3;
               break;
             case 2:
@@ -14800,7 +14819,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchMerchItems: function fetchMerchItems() {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var res, _t2;
         return _regenerator().w(function (_context2) {
@@ -14815,7 +14834,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
             case 1:
               res = _context2.v;
-              _this3.merchItems = res.data.data || [];
+              _this4.merchItems = res.data.data || [];
               _context2.n = 3;
               break;
             case 2:
@@ -14854,7 +14873,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (this.form.items.length > 1) this.form.items.splice(idx, 1);
     },
     submit: function submit() {
-      var _this4 = this;
+      var _this5 = this;
       this.loading = true;
       this.errors = [];
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/merch-orders', this.form).then(function () {
@@ -14865,21 +14884,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           timer: 1500,
           showConfirmButton: false
         }).then(function () {
-          return _this4.$router.push('/merch-orders');
+          return _this5.$router.push('/merch-orders');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this4.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this5.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this4.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create merch order');
+          _this5.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create merch order');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this4.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this5.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this4.loading = false;
+        _this5.loading = false;
       });
     }
   }
@@ -20193,7 +20212,28 @@ __webpack_require__.r(__webpack_exports__);
       showProducts: true,
       showPayment: true,
       errors: {},
-      loading: false // Optional: add loading state
+      loading: false,
+      // Optional: add loading state
+      navigatingModule: null,
+      moduleTabs: [{
+        key: 'quivicraft',
+        label: 'QuiviCraft'
+      }, {
+        key: 'quiviserve',
+        label: 'QuiviServe'
+      }, {
+        key: 'quivicare',
+        label: 'QuiviCare'
+      }, {
+        key: 'quivithread',
+        label: 'QuiviThread'
+      }, {
+        key: 'quiviplus',
+        label: 'QuiviPlus'
+      }, {
+        key: 'quivimerch',
+        label: 'QuiviMerch'
+      }]
     };
   },
   computed: {
@@ -20285,6 +20325,51 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (error) {
         console.error('Error fetching order products:', error);
       });
+    },
+    // Each module tab opens that module's existing record for this order
+    // if one exists (relation already eager-loaded on `order`), else its
+    // create form pre-filled with this order (order_id query param).
+    goToModule: function goToModule(mod) {
+      if (mod.key === 'quivicraft' || !this.order) {
+        return; // already on the QuiviCraft (order) page
+      }
+      var MODULE_CONFIG = {
+        quiviserve: {
+          relation: 'serve_data',
+          editBase: '/serve-data/edit/',
+          createBase: '/serve-data/create'
+        },
+        quivicare: {
+          relation: 'care_data',
+          editBase: '/care-data/edit/',
+          createBase: '/care-data/create'
+        },
+        quivithread: {
+          relation: 'thread_orders',
+          editBase: '/thread-orders/edit/',
+          createBase: '/thread-orders/create'
+        },
+        quiviplus: {
+          relation: 'plus_orders',
+          editBase: '/plus-orders/edit/',
+          createBase: '/plus-orders/create'
+        },
+        quivimerch: {
+          relation: 'merch_orders',
+          editBase: '/merch-orders/edit/',
+          createBase: '/merch-orders/create'
+        }
+      };
+      var config = MODULE_CONFIG[mod.key];
+      if (!config) return;
+      this.navigatingModule = mod.key;
+      var existing = (this.order[config.relation] || [])[0];
+      if (existing) {
+        this.$router.push("".concat(config.editBase).concat(existing.id));
+      } else {
+        this.$router.push("".concat(config.createBase, "?order_id=").concat(this.order.id));
+      }
+      this.navigatingModule = null;
     },
     goToCreateCareWarranty: function goToCreateCareWarranty(data) {
       this.$router.push({
@@ -22892,6 +22977,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       plusServices: [],
       form: {
         customer_id: '',
+        order_id: null,
         status: 'pending',
         scheduled_at: '',
         notes: '',
@@ -22913,12 +22999,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   mounted: function mounted() {
+    var _this2 = this;
     this.fetchCustomers();
     this.fetchPlusServices();
+    if (this.$route.query.order_id) {
+      this.form.order_id = Number(this.$route.query.order_id);
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders/details/' + this.form.order_id).then(function (res) {
+        if (res.data.order) _this2.form.customer_id = res.data.order.customer_id;
+      });
+    }
   },
   methods: {
     fetchCustomers: function fetchCustomers() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var res, _t;
         return _regenerator().w(function (_context) {
@@ -22933,7 +23026,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
             case 1:
               res = _context.v;
-              _this2.customers = res.data.data || res.data;
+              _this3.customers = res.data.data || res.data;
               _context.n = 3;
               break;
             case 2:
@@ -22947,7 +23040,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchPlusServices: function fetchPlusServices() {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var res, _t2;
         return _regenerator().w(function (_context2) {
@@ -22962,7 +23055,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               });
             case 1:
               res = _context2.v;
-              _this3.plusServices = res.data.data || [];
+              _this4.plusServices = res.data.data || [];
               _context2.n = 3;
               break;
             case 2:
@@ -22995,7 +23088,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (this.form.items.length > 1) this.form.items.splice(idx, 1);
     },
     submit: function submit() {
-      var _this4 = this;
+      var _this5 = this;
       this.loading = true;
       this.errors = [];
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/plus-orders', this.form).then(function () {
@@ -23006,21 +23099,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           timer: 1500,
           showConfirmButton: false
         }).then(function () {
-          return _this4.$router.push('/plus-orders');
+          return _this5.$router.push('/plus-orders');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this4.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this5.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this4.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create plus order');
+          _this5.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create plus order');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this4.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this5.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this4.loading = false;
+        _this5.loading = false;
       });
     }
   }
@@ -27453,8 +27546,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   mounted: function mounted() {
+    var _this2 = this;
     this.fetchCustomers();
-    this.fetchOrders();
+    this.fetchOrders().then(function () {
+      if (_this2.$route.query.order_id) {
+        _this2.form.order_id = Number(_this2.$route.query.order_id);
+        _this2.selectedOrder = _this2.orders.find(function (order) {
+          return order.id == _this2.form.order_id;
+        }) || null;
+        if (_this2.selectedOrder) {
+          _this2.form.customer_id = _this2.selectedOrder.customer_id;
+        }
+      }
+    });
     this.fetchServes();
     this.fetchStatistics();
     this.predictServeId();
@@ -27520,19 +27624,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return 'Not Started';
     },
     fetchCustomers: function fetchCustomers() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var res, _t;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.p = _context.n) {
             case 0:
-              _this2.loadingCustomers = true;
+              _this3.loadingCustomers = true;
               _context.p = 1;
               _context.n = 2;
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer/all');
             case 2:
               res = _context.v;
-              _this2.customers = res.data.data || res.data;
+              _this3.customers = res.data.data || res.data;
               _context.n = 4;
               break;
             case 3:
@@ -27542,7 +27646,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', 'Failed to load customers', 'error');
             case 4:
               _context.p = 4;
-              _this2.loadingCustomers = false;
+              _this3.loadingCustomers = false;
               return _context.f(4);
             case 5:
               return _context.a(2);
@@ -27551,7 +27655,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchOrders: function fetchOrders() {
-      var _this3 = this;
+      var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var res, _t2;
         return _regenerator().w(function (_context2) {
@@ -27562,7 +27666,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders');
             case 1:
               res = _context2.v;
-              _this3.orders = res.data.data || res.data;
+              _this4.orders = res.data.data || res.data;
               _context2.n = 3;
               break;
             case 2:
@@ -27577,7 +27681,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchServes: function fetchServes() {
-      var _this4 = this;
+      var _this5 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
         var res, _t3;
         return _regenerator().w(function (_context3) {
@@ -27588,7 +27692,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/serves');
             case 1:
               res = _context3.v;
-              _this4.serves = res.data.data || res.data;
+              _this5.serves = res.data.data || res.data;
               _context3.n = 3;
               break;
             case 2:
@@ -27603,7 +27707,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     fetchStatistics: function fetchStatistics() {
-      var _this5 = this;
+      var _this6 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
         var res, _t4;
         return _regenerator().w(function (_context4) {
@@ -27614,7 +27718,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/serve-data/statistics');
             case 1:
               res = _context4.v;
-              _this5.stats = res.data.data || {};
+              _this6.stats = res.data.data || {};
               _context4.n = 3;
               break;
             case 2:
@@ -27628,7 +27732,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }))();
     },
     predictServeId: function predictServeId() {
-      var _this6 = this;
+      var _this7 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
         var _res$data$data, res, totalServes, nextId, serveNumber, _t5;
         return _regenerator().w(function (_context5) {
@@ -27642,7 +27746,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               totalServes = ((_res$data$data = res.data.data) === null || _res$data$data === void 0 ? void 0 : _res$data$data.total_serves) || 0;
               nextId = totalServes + 1;
               serveNumber = String(nextId).padStart(4, '0');
-              _this6.predictedServeId = "QVSE-".concat(serveNumber);
+              _this7.predictedServeId = "QVSE-".concat(serveNumber);
               _context5.n = 3;
               break;
             case 2:
@@ -27672,17 +27776,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       this.predictedQvseCid = "".concat(serveType, "-").concat(month).concat(year, "-").concat(sequence);
     },
     onCustomerChange: function onCustomerChange() {
-      var _this7 = this;
+      var _this8 = this;
       this.selectedCustomer = this.customers.find(function (c) {
-        return c.id == _this7.form.customer_id;
+        return c.id == _this8.form.customer_id;
       }) || null;
       this.form.order_id = '';
       this.selectedOrder = null;
     },
     onOrderChange: function onOrderChange() {
-      var _this8 = this;
+      var _this9 = this;
       this.selectedOrder = this.orders.find(function (o) {
-        return o.id == _this8.form.order_id;
+        return o.id == _this9.form.order_id;
       }) || null;
 
       // Auto-select serve type based on total price
@@ -27712,9 +27816,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       }
     },
     onServeChange: function onServeChange() {
-      var _this9 = this;
+      var _this0 = this;
       this.selectedServe = this.serves.find(function (s) {
-        return s.id == _this9.form.lkp_serve_id;
+        return s.id == _this0.form.lkp_serve_id;
       }) || null;
       this.updateQvseCidPrediction();
 
@@ -27769,7 +27873,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
     },
     clearForm: function clearForm() {
-      var _this0 = this;
+      var _this1 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
         title: 'Clear Form?',
         text: 'This will reset all form fields to their default values',
@@ -27780,21 +27884,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         confirmButtonText: 'Yes, clear it!'
       }).then(function (result) {
         if (result.isConfirmed) {
-          _this0.form = {
+          _this1.form = {
             customer_id: '',
             order_id: '',
             lkp_serve_id: '',
             start_serve_enabled: true,
-            start_serve_date: _this0.getCurrentDateTime(),
+            start_serve_date: _this1.getCurrentDateTime(),
             start_serve_timestamp: Math.floor(Date.now() / 1000),
             upgrade_pce_enabled: false,
             upgrade_pce_notes: ''
           };
-          _this0.predictedQvseCid = null;
-          _this0.selectedCustomer = null;
-          _this0.selectedOrder = null;
-          _this0.selectedServe = null;
-          _this0.errors = [];
+          _this1.predictedQvseCid = null;
+          _this1.selectedCustomer = null;
+          _this1.selectedOrder = null;
+          _this1.selectedServe = null;
+          _this1.errors = [];
           sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Cleared!', 'Form has been reset.', 'success');
         }
       });
@@ -27829,7 +27933,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return this.errors.length === 0;
     },
     submitServeData: function submitServeData() {
-      var _this1 = this;
+      var _this10 = this;
       if (!this.validateForm()) {
         return;
       }
@@ -27879,7 +27983,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           icon: 'success',
           confirmButtonText: 'OK'
         }).then(function () {
-          _this1.$router.push('/serve-data');
+          _this10.$router.push('/serve-data');
         });
       })["catch"](function (error) {
         console.error('Error creating serve data:', error);
@@ -27889,37 +27993,37 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             var validationErrors = error.response.data.errors;
             if (validationErrors) {
               for (var field in validationErrors) {
-                _this1.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+                _this10.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
               }
             } else {
-              _this1.errors.push(error.response.data.message || 'Validation failed');
+              _this10.errors.push(error.response.data.message || 'Validation failed');
             }
           } else if (error.response.status === 401) {
-            _this1.errors.push('Unauthorized. Please login again.');
+            _this10.errors.push('Unauthorized. Please login again.');
           } else if (error.response.status === 404) {
-            _this1.errors.push('API endpoint not found. Check backend routes.');
+            _this10.errors.push('API endpoint not found. Check backend routes.');
           } else if (error.response.status === 500) {
-            _this1.errors.push('Server error. Please try again later.');
+            _this10.errors.push('Server error. Please try again later.');
           } else {
-            _this1.errors.push(error.response.data.message || "Error ".concat(error.response.status));
+            _this10.errors.push(error.response.data.message || "Error ".concat(error.response.status));
           }
         } else if (error.request) {
-          _this1.errors.push('No response from server. Check network connection.');
+          _this10.errors.push('No response from server. Check network connection.');
         } else {
-          _this1.errors.push(error.message || 'Failed to create serve data.');
+          _this10.errors.push(error.message || 'Failed to create serve data.');
         }
         sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
           title: 'Error!',
-          html: "<div class=\"text-left\">\n            <p>Failed to create serve data.</p>\n            ".concat(_this1.errors.length > 0 ? "<ul class=\"mb-0 pl-3\"><li>".concat(_this1.errors.join('</li><li>'), "</li></ul>") : '', "\n          </div>"),
+          html: "<div class=\"text-left\">\n            <p>Failed to create serve data.</p>\n            ".concat(_this10.errors.length > 0 ? "<ul class=\"mb-0 pl-3\"><li>".concat(_this10.errors.join('</li><li>'), "</li></ul>") : '', "\n          </div>"),
           icon: 'error',
           confirmButtonText: 'OK'
         });
       })["finally"](function () {
-        _this1.loading = false;
+        _this10.loading = false;
       });
     },
     submitAndCreateAnother: function submitAndCreateAnother() {
-      var _this10 = this;
+      var _this11 = this;
       if (!this.validateForm()) {
         return;
       }
@@ -27956,36 +28060,36 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         });
 
         // Reset form but keep customer for quick entry
-        var currentCustomerId = _this10.form.customer_id;
-        _this10.form = {
+        var currentCustomerId = _this11.form.customer_id;
+        _this11.form = {
           customer_id: currentCustomerId,
           order_id: '',
           lkp_serve_id: '',
           start_serve_enabled: true,
-          start_serve_date: _this10.getCurrentDateTime(),
+          start_serve_date: _this11.getCurrentDateTime(),
           start_serve_timestamp: Math.floor(Date.now() / 1000),
           upgrade_pce_enabled: false,
           upgrade_pce_notes: ''
         };
-        _this10.predictedQvseCid = null;
-        _this10.selectedOrder = null;
-        _this10.selectedServe = null;
-        _this10.predictServeId();
-        _this10.fetchStatistics();
+        _this11.predictedQvseCid = null;
+        _this11.selectedOrder = null;
+        _this11.selectedServe = null;
+        _this11.predictServeId();
+        _this11.fetchStatistics();
       })["catch"](function (error) {
         console.error('Error creating serve data:', error);
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this10.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this11.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this10.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create serve data. Please try again.');
+          _this11.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create serve data. Please try again.');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this10.errors.join('<br>') || 'Failed to create serve data', 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this11.errors.join('<br>') || 'Failed to create serve data', 'error');
       })["finally"](function () {
-        _this10.loading = false;
+        _this11.loading = false;
       });
     }
   }
@@ -34395,6 +34499,7 @@ function newLine() {
       psuBrands: ['Asus', 'Corsair', 'SeaSonic'],
       form: {
         customer_id: '',
+        order_id: null,
         status: 'pending',
         items: [newLine()]
       },
@@ -34410,11 +34515,18 @@ function newLine() {
     }
   },
   mounted: function mounted() {
+    var _this = this;
     this.fetchCustomers();
+    if (this.$route.query.order_id) {
+      this.form.order_id = Number(this.$route.query.order_id);
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders/details/' + this.form.order_id).then(function (res) {
+        if (res.data.order) _this.form.customer_id = res.data.order.customer_id;
+      });
+    }
   },
   methods: {
     fetchCustomers: function fetchCustomers() {
-      var _this = this;
+      var _this2 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var res, _t;
         return _regenerator().w(function (_context) {
@@ -34429,7 +34541,7 @@ function newLine() {
               });
             case 1:
               res = _context.v;
-              _this.customers = res.data.data || res.data;
+              _this2.customers = res.data.data || res.data;
               _context.n = 3;
               break;
             case 2:
@@ -34443,13 +34555,13 @@ function newLine() {
       }))();
     },
     previewLine: function previewLine(idx) {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var line, res, _t2;
         return _regenerator().w(function (_context2) {
           while (1) switch (_context2.p = _context2.n) {
             case 0:
-              line = _this2.form.items[idx];
+              line = _this3.form.items[idx];
               if (!(!line.psu_brand || !line.cable_type)) {
                 _context2.n = 1;
                 break;
@@ -34480,7 +34592,7 @@ function newLine() {
             case 5:
               _context2.p = 5;
               line.resolving = false;
-              _this2.updateLineTotal(idx);
+              _this3.updateLineTotal(idx);
               return _context2.f(5);
             case 6:
               return _context2.a(2);
@@ -34499,7 +34611,7 @@ function newLine() {
       if (this.form.items.length > 1) this.form.items.splice(idx, 1);
     },
     submit: function submit() {
-      var _this3 = this;
+      var _this4 = this;
       this.loading = true;
       this.errors = [];
       var payload = {
@@ -34525,21 +34637,21 @@ function newLine() {
           timer: 1500,
           showConfirmButton: false
         }).then(function () {
-          return _this3.$router.push('/thread-orders');
+          return _this4.$router.push('/thread-orders');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this3.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this4.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this3.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create thread order');
+          _this4.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create thread order');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this3.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this4.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this3.loading = false;
+        _this4.loading = false;
       });
     }
   }
@@ -64052,7 +64164,28 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-fw fa-arrow-left"
-  })])], 1)]), _vm._v(" "), _vm.order ? _c("div", {
+  })])], 1)]), _vm._v(" "), _vm.order ? _c("ul", {
+    staticClass: "nav nav-pills module-tabs mb-4"
+  }, _vm._l(_vm.moduleTabs, function (mod) {
+    return _c("li", {
+      key: mod.key,
+      staticClass: "nav-item"
+    }, [_c("button", {
+      staticClass: "nav-link",
+      "class": {
+        active: mod.key === "quivicraft"
+      },
+      attrs: {
+        type: "button",
+        disabled: _vm.navigatingModule === mod.key
+      },
+      on: {
+        click: function click($event) {
+          return _vm.goToModule(mod);
+        }
+      }
+    }, [_vm._v("\n                    " + _vm._s(mod.label) + "\n                  ")])]);
+  }), 0) : _vm._e(), _vm._v(" "), _vm.order ? _c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
     staticClass: "col-lg-12"
@@ -97806,7 +97939,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n@media print {\n#accordionSidebar,\n    #sidebarToggleTop,\n    .topbar,\n    .scroll-to-top {\n        display: none !important;\n}\n.btn,\n    .no-print {\n        display: none !important;\n}\nhtml, body {\n        width: 100% !important;\n        margin: 0 !important;\n        padding: 0 !important;\n}\n#wrapper,\n    #content-wrapper,\n    #content,\n    #container-wrapper {\n        display: block !important;\n        margin: 0 !important;\n        padding: 0 !important;\n        width: 100% !important;\n        max-width: 100% !important;\n}\n.container-fluid {\n        width: 100% !important;\n        max-width: 100% !important;\n        margin-left: auto !important;\n        margin-right: auto !important;\n        padding-left: 0.3in !important;\n        padding-right: 0.3in !important;\n        box-sizing: border-box !important;\n}\n.my-5 {\n        margin-top: 0 !important;\n        margin-bottom: 0 !important;\n}\n.card {\n        border: 1px solid #ddd !important;\n        box-shadow: none !important;\n        page-break-inside: avoid;\n}\n.table-responsive {\n        overflow: visible !important;\n}\n.table-bordered,\n    .table-bordered th,\n    .table-bordered td {\n        border: 1px solid #000 !important;\n}\ntable {\n        width: 100% !important;\n        table-layout: fixed !important;\n        font-size: 10px !important;\n}\nth, td {\n        word-wrap: break-word !important;\n        overflow-wrap: break-word !important;\n        padding: 3px 4px !important;\n}\n\n    /* Fixed pixel widths (e.g. style=\"width: 100px\") make sense on\n       screen but force a too-wide table in print, pushing columns\n       onto extra pages -- let the print table-layout above resize\n       columns proportionally instead. */\nth[style*=\"width\"], td[style*=\"width\"] {\n        width: auto !important;\n}\n.text-primary {\n        color: #000 !important;\n}\n.badge {\n        border: 1px solid #000 !important;\n        background-color: #fff !important;\n        color: #000 !important;\n}\ntr {\n        page-break-inside: avoid;\n}\n}\n", ""]);
+exports.push([module.i, "\n.module-tabs {\n    flex-wrap: wrap;\n    gap: 0.4rem;\n}\n.module-tabs .nav-link {\n    border: 1px solid #d1d3e2;\n    border-radius: 999px;\n    padding: 0.35rem 1rem;\n    font-size: 0.85rem;\n    font-weight: 600;\n    color: #4e73df;\n    background: #fff;\n}\n.module-tabs .nav-link.active {\n    background: #4e73df;\n    color: #fff;\n    border-color: #4e73df;\n}\n.module-tabs .nav-link:disabled {\n    opacity: 0.6;\n}\n@media print {\n.module-tabs {\n        display: none !important;\n}\n}\n@media print {\n#accordionSidebar,\n    #sidebarToggleTop,\n    .topbar,\n    .scroll-to-top {\n        display: none !important;\n}\n.btn,\n    .no-print {\n        display: none !important;\n}\nhtml, body {\n        width: 100% !important;\n        margin: 0 !important;\n        padding: 0 !important;\n}\n#wrapper,\n    #content-wrapper,\n    #content,\n    #container-wrapper {\n        display: block !important;\n        margin: 0 !important;\n        padding: 0 !important;\n        width: 100% !important;\n        max-width: 100% !important;\n}\n.container-fluid {\n        width: 100% !important;\n        max-width: 100% !important;\n        margin-left: auto !important;\n        margin-right: auto !important;\n        padding-left: 0.3in !important;\n        padding-right: 0.3in !important;\n        box-sizing: border-box !important;\n}\n.my-5 {\n        margin-top: 0 !important;\n        margin-bottom: 0 !important;\n}\n.card {\n        border: 1px solid #ddd !important;\n        box-shadow: none !important;\n        page-break-inside: avoid;\n}\n.table-responsive {\n        overflow: visible !important;\n}\n.table-bordered,\n    .table-bordered th,\n    .table-bordered td {\n        border: 1px solid #000 !important;\n}\ntable {\n        width: 100% !important;\n        table-layout: fixed !important;\n        font-size: 10px !important;\n}\nth, td {\n        word-wrap: break-word !important;\n        overflow-wrap: break-word !important;\n        padding: 3px 4px !important;\n}\n\n    /* Fixed pixel widths (e.g. style=\"width: 100px\") make sense on\n       screen but force a too-wide table in print, pushing columns\n       onto extra pages -- let the print table-layout above resize\n       columns proportionally instead. */\nth[style*=\"width\"], td[style*=\"width\"] {\n        width: auto !important;\n}\n.text-primary {\n        color: #000 !important;\n}\n.badge {\n        border: 1px solid #000 !important;\n        background-color: #fff !important;\n        color: #000 !important;\n}\ntr {\n        page-break-inside: avoid;\n}\n}\n", ""]);
 
 // exports
 

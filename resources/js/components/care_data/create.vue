@@ -451,7 +451,15 @@ export default {
   },
   mounted() {
     this.fetchCustomers();
-    this.fetchOrders();
+    this.fetchOrders().then(() => {
+      if (this.$route.query.order_id) {
+        this.form.order_id = Number(this.$route.query.order_id);
+        this.selectedOrder = this.orders.find(order => order.id == this.form.order_id) || null;
+        if (this.selectedOrder) {
+          this.form.customer_id = this.selectedOrder.customer_id;
+        }
+      }
+    });
     this.fetchCares();
     this.fetchStatistics();
     this.predictCareId();

@@ -27,6 +27,21 @@
                       </div>
                   </div>
 
+                  <!-- Module connections -->
+                  <ul class="nav nav-pills module-tabs mb-4" v-if="order">
+                    <li class="nav-item" v-for="mod in moduleTabs" :key="mod.key">
+                      <button
+                        type="button"
+                        class="nav-link"
+                        :class="{ active: mod.key === 'quivicraft' }"
+                        :disabled="navigatingModule === mod.key"
+                        @click="goToModule(mod)"
+                      >
+                        {{ mod.label }}
+                      </button>
+                    </li>
+                  </ul>
+
                   <!-- Company Header Section -->
                   <div class="row pt-4" v-if="order">
                       <div class="col-lg-12">
@@ -330,7 +345,16 @@ export default {
       showProducts: true,
       showPayment: true,
       errors: {},
-      loading: false  // Optional: add loading state
+      loading: false,  // Optional: add loading state
+      navigatingModule: null,
+      moduleTabs: [
+        { key: 'quivicraft', label: 'QuiviCraft' },
+        { key: 'quiviserve', label: 'QuiviServe' },
+        { key: 'quivicare', label: 'QuiviCare' },
+        { key: 'quivithread', label: 'QuiviThread' },
+        { key: 'quiviplus', label: 'QuiviPlus' },
+        { key: 'quivimerch', label: 'QuiviMerch' },
+      ],
     };
   },
   computed: {
@@ -429,6 +453,32 @@ export default {
           console.error('Error fetching order products:', error);
         });
     },
+    // Each module tab opens that module's existing record for this order
+    // if one exists (relation already eager-loaded on `order`), else its
+    // create form pre-filled with this order (order_id query param).
+    goToModule(mod) {
+      if (mod.key === 'quivicraft' || !this.order) {
+        return; // already on the QuiviCraft (order) page
+      }
+      const MODULE_CONFIG = {
+        quiviserve: { relation: 'serve_data', editBase: '/serve-data/edit/', createBase: '/serve-data/create' },
+        quivicare: { relation: 'care_data', editBase: '/care-data/edit/', createBase: '/care-data/create' },
+        quivithread: { relation: 'thread_orders', editBase: '/thread-orders/edit/', createBase: '/thread-orders/create' },
+        quiviplus: { relation: 'plus_orders', editBase: '/plus-orders/edit/', createBase: '/plus-orders/create' },
+        quivimerch: { relation: 'merch_orders', editBase: '/merch-orders/edit/', createBase: '/merch-orders/create' },
+      };
+      const config = MODULE_CONFIG[mod.key];
+      if (!config) return;
+
+      this.navigatingModule = mod.key;
+      const existing = (this.order[config.relation] || [])[0];
+      if (existing) {
+        this.$router.push(`${config.editBase}${existing.id}`);
+      } else {
+        this.$router.push(`${config.createBase}?order_id=${this.order.id}`);
+      }
+      this.navigatingModule = null;
+    },
     goToCreateCareWarranty(data) {
       this.$router.push({
         path: '/care-warranty/create',
@@ -467,6 +517,33 @@ export default {
 </script>
 
 <style>
+    .module-tabs {
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    .module-tabs .nav-link {
+        border: 1px solid #d1d3e2;
+        border-radius: 999px;
+        padding: 0.35rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #4e73df;
+        background: #fff;
+    }
+    .module-tabs .nav-link.active {
+        background: #4e73df;
+        color: #fff;
+        border-color: #4e73df;
+    }
+    .module-tabs .nav-link:disabled {
+        opacity: 0.6;
+    }
+
+    @media print {
+        .module-tabs {
+            display: none !important;
+        }
+    }
     @media print {
         #accordionSidebar,
         #sidebarToggleTop,

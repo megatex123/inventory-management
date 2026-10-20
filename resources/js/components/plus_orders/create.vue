@@ -96,6 +96,7 @@ export default {
       plusServices: [],
       form: {
         customer_id: '',
+        order_id: null,
         status: 'pending',
         scheduled_at: '',
         notes: '',
@@ -113,6 +114,12 @@ export default {
   mounted() {
     this.fetchCustomers();
     this.fetchPlusServices();
+    if (this.$route.query.order_id) {
+      this.form.order_id = Number(this.$route.query.order_id);
+      axios.get('/api/orders/details/' + this.form.order_id).then(res => {
+        if (res.data.order) this.form.customer_id = res.data.order.customer_id;
+      });
+    }
   },
   methods: {
     async fetchCustomers() {

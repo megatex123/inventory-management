@@ -327,7 +327,7 @@ class OrderController extends Controller
 
     public function details($id)
     {
-        $order = Order::with(['customer', 'craft', 'serve', 'care', 'serve_data.serve', 'care_data.care'])->findOrFail($id);
+        $order = Order::with(['customer', 'craft', 'serve', 'care', 'serve_data.serve', 'care_data.care', 'merch_orders', 'plus_orders', 'thread_orders'])->findOrFail($id);
 
         // $orderdetails = OrderDetails::where('order_id', $id)
         //             ->with([
