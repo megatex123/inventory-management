@@ -270,22 +270,6 @@
                     <i class="fas fa-trash"></i>
                   </button>
                   <button
-                    class="btn btn-sm btn-outline-primary mr-1"
-                    :disabled="navigatingId === meeting.id"
-                    @click="goToMeetingDetails(meeting.id)"
-                    title="Meeting (requirement details)"
-                  >
-                    <i class="fas fa-list-alt"></i>
-                  </button>
-                  <button
-                    class="btn btn-sm btn-outline-info mr-1"
-                    :disabled="navigatingId === meeting.id"
-                    @click="goToUatMeeting(meeting.id)"
-                    title="UAT (changes)"
-                  >
-                    <i class="fas fa-exchange-alt"></i>
-                  </button>
-                  <button
                     class="btn btn-sm btn-outline-success"
                     :disabled="navigatingId === meeting.id"
                     @click="goToDraftCase(meeting.id)"
@@ -496,36 +480,6 @@ export default {
       } else {
         this.expandedNotes.push(meetingId);
       }
-    },
-    // Each of these checks whether this consultation already has a related
-    // record -- if so, open it directly; if not, jump straight to its
-    // create form pre-filled with this consultation, instead of always
-    // landing on a (possibly empty) filtered list.
-    goToMeetingDetails(meetingId) {
-      this.navigatingId = meetingId;
-      axios.get('/api/meeting-details', { params: { meetingId, per_page: 1 } })
-        .then(res => {
-          const existing = (res.data.data || [])[0];
-          if (existing) {
-            this.$router.push(`/meeting-details/edit/${existing.id}`);
-          } else {
-            this.$router.push(`/meeting-details/create?meeting_id=${meetingId}`);
-          }
-        })
-        .finally(() => this.navigatingId = null);
-    },
-    goToUatMeeting(meetingId) {
-      this.navigatingId = meetingId;
-      axios.get('/api/uat-meeting', { params: { meetingId, per_page: 1 } })
-        .then(res => {
-          const existing = (res.data.data || [])[0];
-          if (existing) {
-            this.$router.push(`/uat-meeting/edit/${existing.id}`);
-          } else {
-            this.$router.push(`/uat-meeting/create?meeting_id=${meetingId}`);
-          }
-        })
-        .finally(() => this.navigatingId = null);
     },
     // "Draft Case / QuiviCraft": a QuiviCraft order already exists for
     // this consultation (found by walking Meeting -> UAT -> Draft Case ->

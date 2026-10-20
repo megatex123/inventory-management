@@ -13331,71 +13331,29 @@ var EMPTY_FILTERS = {
         this.expandedNotes.push(meetingId);
       }
     },
-    // Each of these checks whether this consultation already has a related
-    // record -- if so, open it directly; if not, jump straight to its
-    // create form pre-filled with this consultation, instead of always
-    // landing on a (possibly empty) filtered list.
-    goToMeetingDetails: function goToMeetingDetails(meetingId) {
-      var _this5 = this;
-      this.navigatingId = meetingId;
-      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/meeting-details', {
-        params: {
-          meetingId: meetingId,
-          per_page: 1
-        }
-      }).then(function (res) {
-        var existing = (res.data.data || [])[0];
-        if (existing) {
-          _this5.$router.push("/meeting-details/edit/".concat(existing.id));
-        } else {
-          _this5.$router.push("/meeting-details/create?meeting_id=".concat(meetingId));
-        }
-      })["finally"](function () {
-        return _this5.navigatingId = null;
-      });
-    },
-    goToUatMeeting: function goToUatMeeting(meetingId) {
-      var _this6 = this;
-      this.navigatingId = meetingId;
-      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/uat-meeting', {
-        params: {
-          meetingId: meetingId,
-          per_page: 1
-        }
-      }).then(function (res) {
-        var existing = (res.data.data || [])[0];
-        if (existing) {
-          _this6.$router.push("/uat-meeting/edit/".concat(existing.id));
-        } else {
-          _this6.$router.push("/uat-meeting/create?meeting_id=".concat(meetingId));
-        }
-      })["finally"](function () {
-        return _this6.navigatingId = null;
-      });
-    },
     // "Draft Case / QuiviCraft": a QuiviCraft order already exists for
     // this consultation (found by walking Meeting -> UAT -> Draft Case ->
     // Build Proposal -> Order server-side) -> open it; otherwise -> POS to
     // create a new one.
     goToDraftCase: function goToDraftCase(meetingId) {
-      var _this7 = this;
+      var _this5 = this;
       this.navigatingId = meetingId;
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.get("/api/meetings/".concat(meetingId, "/quivicraft-order")).then(function (res) {
         if (res.data.order) {
-          _this7.$router.push("/order/view/".concat(res.data.order.id));
+          _this5.$router.push("/order/view/".concat(res.data.order.id));
           return null;
         }
         // No order yet -- clear whatever another order left staged in
         // the shared pos cart before landing on a blank POS page.
         return axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]('/api/cart/clear').then(function () {
-          return _this7.$router.push('/pos');
+          return _this5.$router.push('/pos');
         });
       })["finally"](function () {
-        return _this7.navigatingId = null;
+        return _this5.navigatingId = null;
       });
     },
     deleteMeeting: function deleteMeeting(id) {
-      var _this8 = this;
+      var _this6 = this;
       sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
         title: 'Are you sure?',
         icon: 'warning',
@@ -13406,11 +13364,11 @@ var EMPTY_FILTERS = {
       }).then(function (result) {
         if (result.isConfirmed) {
           axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]("/api/meetings/".concat(id)).then(function () {
-            if (_this8.meetings.length === 1 && _this8.meta.current_page > 1) {
-              _this8.meta.current_page -= 1;
+            if (_this6.meetings.length === 1 && _this6.meta.current_page > 1) {
+              _this6.meta.current_page -= 1;
             }
-            _this8.fetchList();
-            _this8.fetchStatistics();
+            _this6.fetchList();
+            _this6.fetchStatistics();
             sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Deleted!', 'Meeting has been deleted.', 'success');
           })["catch"](function () {
             sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', 'Failed to delete meeting.', 'error');
@@ -54064,32 +54022,6 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-trash"
-    })]), _vm._v(" "), _c("button", {
-      staticClass: "btn btn-sm btn-outline-primary mr-1",
-      attrs: {
-        disabled: _vm.navigatingId === meeting.id,
-        title: "Meeting (requirement details)"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.goToMeetingDetails(meeting.id);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fas fa-list-alt"
-    })]), _vm._v(" "), _c("button", {
-      staticClass: "btn btn-sm btn-outline-info mr-1",
-      attrs: {
-        disabled: _vm.navigatingId === meeting.id,
-        title: "UAT (changes)"
-      },
-      on: {
-        click: function click($event) {
-          return _vm.goToUatMeeting(meeting.id);
-        }
-      }
-    }, [_c("i", {
-      staticClass: "fas fa-exchange-alt"
     })]), _vm._v(" "), _c("button", {
       staticClass: "btn btn-sm btn-outline-success",
       attrs: {
