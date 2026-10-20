@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <order-module-tabs :order-id="form.order_id" active-module="quivithread" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-warning text-dark">
         <div class="d-flex justify-content-between align-items-center">
@@ -114,13 +116,15 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import OrderModuleTabs from '../shared/OrderModuleTabs.vue';
 
 export default {
+  components: { OrderModuleTabs },
   data() {
     return {
       customers: [],
       psuBrands: ['Asus', 'Corsair', 'SeaSonic'],
-      form: { customer_id: '', status: 'pending', items: [] },
+      form: { customer_id: '', order_id: null, status: 'pending', items: [] },
       loading: false,
       loadingData: true,
       errors: []
@@ -153,6 +157,7 @@ export default {
         const record = data.thread_order;
         this.form = {
           customer_id: record.customer_id,
+          order_id: record.order_id,
           status: record.status,
           items: (record.items || []).map(i => ({
             psu_brand: i.psu_brand,

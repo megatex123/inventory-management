@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <order-module-tabs :order-id="form.order_id" active-module="quivithread" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-primary text-white">
         <div class="d-flex justify-content-between align-items-center">
@@ -114,6 +116,7 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import OrderModuleTabs from '../shared/OrderModuleTabs.vue';
 
 function newLine() {
   return {
@@ -124,6 +127,7 @@ function newLine() {
 }
 
 export default {
+  components: { OrderModuleTabs },
   data() {
     return {
       customers: [],

@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <order-module-tabs :order-id="form.order_id" active-module="quiviplus" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-warning text-dark">
         <div class="d-flex justify-content-between align-items-center">
@@ -89,13 +91,15 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import OrderModuleTabs from '../shared/OrderModuleTabs.vue';
 
 export default {
+  components: { OrderModuleTabs },
   data() {
     return {
       customers: [],
       plusServices: [],
-      form: { customer_id: '', status: 'pending', scheduled_at: '', notes: '', items: [{ plus_service_id: '', qty: 1 }] },
+      form: { customer_id: '', order_id: null, status: 'pending', scheduled_at: '', notes: '', items: [{ plus_service_id: '', qty: 1 }] },
       loading: false,
       loadingData: true,
       errors: []
@@ -128,6 +132,7 @@ export default {
         const record = data.plus_order;
         this.form = {
           customer_id: record.customer_id,
+          order_id: record.order_id,
           status: record.status,
           scheduled_at: record.scheduled_at ? record.scheduled_at.substring(0, 16) : '',
           notes: record.notes,

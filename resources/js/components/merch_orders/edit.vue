@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <order-module-tabs :order-id="form.order_id" active-module="quivimerch" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-warning text-dark">
         <div class="d-flex justify-content-between align-items-center">
@@ -84,13 +86,15 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import OrderModuleTabs from '../shared/OrderModuleTabs.vue';
 
 export default {
+  components: { OrderModuleTabs },
   data() {
     return {
       customers: [],
       merchItems: [],
-      form: { customer_id: '', status: 'pending', items: [{ merch_item_id: '', qty: 1, discount_applied: false }] },
+      form: { customer_id: '', order_id: null, status: 'pending', items: [{ merch_item_id: '', qty: 1, discount_applied: false }] },
       loading: false,
       loadingData: true,
       errors: []
@@ -123,6 +127,7 @@ export default {
         const record = data.merch_order;
         this.form = {
           customer_id: record.customer_id,
+          order_id: record.order_id,
           status: record.status,
           items: (record.items || []).map(i => ({
             merch_item_id: i.merch_item_id,
