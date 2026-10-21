@@ -36,6 +36,15 @@
             </div>
           </div>
 
+          <div v-if="psuParts.length" class="alert alert-light border d-flex align-items-center mb-3">
+            <i class="fas fa-plug text-primary mr-2"></i>
+            <span>
+              <strong>PSU on this order:</strong>
+              <span v-for="(p, i) in psuParts" :key="p.id">{{ i > 0 ? ', ' : ' ' }}{{ p.product_name }} ({{ p.product_code }})<span v-if="p.pro_qty > 1"> x{{ p.pro_qty }}</span></span>
+              -- match the PSU Brand below to this.
+            </span>
+          </div>
+
           <hr>
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="mb-0">Cables</h6>
@@ -141,6 +150,7 @@ export default {
       customers: [],
       psuBrands: ['Asus', 'Corsair', 'SeaSonic'],
       form: { customer_id: '', order_id: null, status: 'pending', items: [] },
+      orderParts: [],
       loading: false,
       loadingData: true,
       errors: []
@@ -149,6 +159,9 @@ export default {
   computed: {
     orderTotal() {
       return this.form.items.reduce((sum, l) => sum + parseFloat(l.lineTotalDisplay || 0), 0).toFixed(2);
+    },
+    psuParts() {
+      return this.orderParts.filter(p => p.category_name === 'PSU');
     }
   },
   mounted() {
@@ -156,6 +169,14 @@ export default {
     this.fetchEditData();
   },
   methods: {
+    async fetchOrderParts(orderId) {
+      try {
+        const res = await axios.get('/api/orders/orderdetails/' + orderId);
+        this.orderParts = res.data || [];
+      } catch (error) {
+        console.error('Error fetching order parts:', error);
+      }
+    },
     async fetchCustomers() {
       try {
         const res = await axios.get('/api/customer', { params: { per_page: 1000 } });
@@ -191,6 +212,7 @@ export default {
         if (this.form.items.length === 0) {
           this.form.items = [{ psu_brand: '', cable_type: '', colour_variant: '', qty: 1, wire_length_cm: '', sleeve_length_cm: '', unit_price: '', components: [], resolving: false, lineTotalDisplay: '0.00' }];
         }
+        if (this.form.order_id) this.fetchOrderParts(this.form.order_id);
       } catch (error) {
         console.error('Error fetching thread order:', error);
         Swal.fire('Error!', 'Failed to load thread order', 'error').then(() => this.$router.push('/thread-orders'));

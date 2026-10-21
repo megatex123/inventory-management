@@ -35,6 +35,15 @@
             </div>
           </div>
 
+          <div v-if="psuParts.length" class="alert alert-light border d-flex align-items-center mb-3">
+            <i class="fas fa-plug text-primary mr-2"></i>
+            <span>
+              <strong>PSU on this order:</strong>
+              <span v-for="(p, i) in psuParts" :key="p.id">{{ i > 0 ? ', ' : ' ' }}{{ p.product_name }} ({{ p.product_code }})<span v-if="p.pro_qty > 1"> x{{ p.pro_qty }}</span></span>
+              -- match the PSU Brand below to this.
+            </span>
+          </div>
+
           <hr>
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="mb-0">Cables</h6>
@@ -155,12 +164,18 @@ export default {
         items: [newLine()]
       },
       loading: false,
-      errors: []
+      errors: [],
+      orderParts: []
     };
   },
   computed: {
     orderTotal() {
       return this.form.items.reduce((sum, l) => sum + parseFloat(l.lineTotalDisplay || 0), 0).toFixed(2);
+    },
+    // Thread cables are PSU-specific -- surface this order's PSU so staff
+    // can match the PSU Brand dropdown to what's actually in the build.
+    psuParts() {
+      return this.orderParts.filter(p => p.category_name === 'PSU');
     }
   },
   mounted() {
@@ -170,9 +185,18 @@ export default {
       axios.get('/api/orders/details/' + this.form.order_id).then(res => {
         if (res.data.order) this.form.customer_id = res.data.order.customer_id;
       });
+      this.fetchOrderParts(this.form.order_id);
     }
   },
   methods: {
+    async fetchOrderParts(orderId) {
+      try {
+        const res = await axios.get('/api/orders/orderdetails/' + orderId);
+        this.orderParts = res.data || [];
+      } catch (error) {
+        console.error('Error fetching order parts:', error);
+      }
+    },
     async fetchCustomers() {
       try {
         const res = await axios.get('/api/customer', { params: { per_page: 1000 } });

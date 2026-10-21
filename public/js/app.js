@@ -32603,7 +32603,7 @@ var MODULE_CONFIG = {
       navigating: false,
       modules: [{
         key: 'quivicraft',
-        label: 'QuiviCraft'
+        label: 'QuiviTech'
       }, {
         key: 'quiviserve',
         label: 'QuiviServe'
@@ -34450,7 +34450,8 @@ function newLine() {
         items: [newLine()]
       },
       loading: false,
-      errors: []
+      errors: [],
+      orderParts: []
     };
   },
   computed: {
@@ -34458,6 +34459,13 @@ function newLine() {
       return this.form.items.reduce(function (sum, l) {
         return sum + parseFloat(l.lineTotalDisplay || 0);
       }, 0).toFixed(2);
+    },
+    // Thread cables are PSU-specific -- surface this order's PSU so staff
+    // can match the PSU Brand dropdown to what's actually in the build.
+    psuParts: function psuParts() {
+      return this.orderParts.filter(function (p) {
+        return p.category_name === 'PSU';
+      });
     }
   },
   mounted: function mounted() {
@@ -34468,10 +34476,11 @@ function newLine() {
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders/details/' + this.form.order_id).then(function (res) {
         if (res.data.order) _this.form.customer_id = res.data.order.customer_id;
       });
+      this.fetchOrderParts(this.form.order_id);
     }
   },
   methods: {
-    fetchCustomers: function fetchCustomers() {
+    fetchOrderParts: function fetchOrderParts(orderId) {
       var _this2 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var res, _t;
@@ -34480,43 +34489,68 @@ function newLine() {
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
-                params: {
-                  per_page: 1000
-                }
-              });
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders/orderdetails/' + orderId);
             case 1:
               res = _context.v;
-              _this2.customers = res.data.data || res.data;
+              _this2.orderParts = res.data || [];
               _context.n = 3;
               break;
             case 2:
               _context.p = 2;
               _t = _context.v;
-              console.error('Error fetching customers:', _t);
+              console.error('Error fetching order parts:', _t);
             case 3:
               return _context.a(2);
           }
         }, _callee, null, [[0, 2]]);
       }))();
     },
-    previewLine: function previewLine(idx) {
+    fetchCustomers: function fetchCustomers() {
       var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
-        var line, res, _t2;
+        var res, _t2;
         return _regenerator().w(function (_context2) {
           while (1) switch (_context2.p = _context2.n) {
             case 0:
-              line = _this3.form.items[idx];
+              _context2.p = 0;
+              _context2.n = 1;
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
+                params: {
+                  per_page: 1000
+                }
+              });
+            case 1:
+              res = _context2.v;
+              _this3.customers = res.data.data || res.data;
+              _context2.n = 3;
+              break;
+            case 2:
+              _context2.p = 2;
+              _t2 = _context2.v;
+              console.error('Error fetching customers:', _t2);
+            case 3:
+              return _context2.a(2);
+          }
+        }, _callee2, null, [[0, 2]]);
+      }))();
+    },
+    previewLine: function previewLine(idx) {
+      var _this4 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+        var line, res, _t3;
+        return _regenerator().w(function (_context3) {
+          while (1) switch (_context3.p = _context3.n) {
+            case 0:
+              line = _this4.form.items[idx];
               if (!(!line.psu_brand || !line.cable_type)) {
-                _context2.n = 1;
+                _context3.n = 1;
                 break;
               }
-              return _context2.a(2);
+              return _context3.a(2);
             case 1:
               line.resolving = true;
-              _context2.p = 2;
-              _context2.n = 3;
+              _context3.p = 2;
+              _context3.n = 3;
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/thread-bom/resolve', {
                 params: {
                   psu_brand: line.psu_brand,
@@ -34525,25 +34559,25 @@ function newLine() {
                 }
               });
             case 3:
-              res = _context2.v;
+              res = _context3.v;
               line.components = res.data.data.components || [];
               line.unit_price = res.data.data.total_cost;
-              _context2.n = 5;
+              _context3.n = 5;
               break;
             case 4:
-              _context2.p = 4;
-              _t2 = _context2.v;
+              _context3.p = 4;
+              _t3 = _context3.v;
               line.components = [];
               line.unit_price = '';
             case 5:
-              _context2.p = 5;
+              _context3.p = 5;
               line.resolving = false;
-              _this3.updateLineTotal(idx);
-              return _context2.f(5);
+              _this4.updateLineTotal(idx);
+              return _context3.f(5);
             case 6:
-              return _context2.a(2);
+              return _context3.a(2);
           }
-        }, _callee2, null, [[2, 4, 5, 6]]);
+        }, _callee3, null, [[2, 4, 5, 6]]);
       }))();
     },
     updateLineTotal: function updateLineTotal(idx) {
@@ -34557,7 +34591,7 @@ function newLine() {
       if (this.form.items.length > 1) this.form.items.splice(idx, 1);
     },
     submit: function submit() {
-      var _this4 = this;
+      var _this5 = this;
       this.loading = true;
       this.errors = [];
       var payload = {
@@ -34583,21 +34617,21 @@ function newLine() {
           timer: 1500,
           showConfirmButton: false
         }).then(function () {
-          return _this4.$router.push('/thread-orders');
+          return _this5.$router.push('/thread-orders');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this4.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this5.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this4.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create thread order');
+          _this5.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create thread order');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this4.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this5.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this4.loading = false;
+        _this5.loading = false;
       });
     }
   }
@@ -34640,6 +34674,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         status: 'pending',
         items: []
       },
+      orderParts: [],
       loading: false,
       loadingData: true,
       errors: []
@@ -34650,6 +34685,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return this.form.items.reduce(function (sum, l) {
         return sum + parseFloat(l.lineTotalDisplay || 0);
       }, 0).toFixed(2);
+    },
+    psuParts: function psuParts() {
+      return this.orderParts.filter(function (p) {
+        return p.category_name === 'PSU';
+      });
     }
   },
   mounted: function mounted() {
@@ -34657,7 +34697,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     this.fetchEditData();
   },
   methods: {
-    fetchCustomers: function fetchCustomers() {
+    fetchOrderParts: function fetchOrderParts(orderId) {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
         var res, _t;
@@ -34666,43 +34706,68 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
-                params: {
-                  per_page: 1000
-                }
-              });
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders/orderdetails/' + orderId);
             case 1:
               res = _context.v;
-              _this.customers = res.data.data || res.data;
+              _this.orderParts = res.data || [];
               _context.n = 3;
               break;
             case 2:
               _context.p = 2;
               _t = _context.v;
-              console.error('Error fetching customers:', _t);
+              console.error('Error fetching order parts:', _t);
             case 3:
               return _context.a(2);
           }
         }, _callee, null, [[0, 2]]);
       }))();
     },
-    fetchEditData: function fetchEditData() {
+    fetchCustomers: function fetchCustomers() {
       var _this2 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
-        var res, data, record, _t2;
+        var res, _t2;
         return _regenerator().w(function (_context2) {
           while (1) switch (_context2.p = _context2.n) {
             case 0:
-              _this2.loadingData = true;
-              _context2.p = 1;
-              _context2.n = 2;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get("/api/thread-orders/".concat(_this2.$route.params.id, "/edit"));
-            case 2:
+              _context2.p = 0;
+              _context2.n = 1;
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
+                params: {
+                  per_page: 1000
+                }
+              });
+            case 1:
               res = _context2.v;
+              _this2.customers = res.data.data || res.data;
+              _context2.n = 3;
+              break;
+            case 2:
+              _context2.p = 2;
+              _t2 = _context2.v;
+              console.error('Error fetching customers:', _t2);
+            case 3:
+              return _context2.a(2);
+          }
+        }, _callee2, null, [[0, 2]]);
+      }))();
+    },
+    fetchEditData: function fetchEditData() {
+      var _this3 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+        var res, data, record, _t3;
+        return _regenerator().w(function (_context3) {
+          while (1) switch (_context3.p = _context3.n) {
+            case 0:
+              _this3.loadingData = true;
+              _context3.p = 1;
+              _context3.n = 2;
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get("/api/thread-orders/".concat(_this3.$route.params.id, "/edit"));
+            case 2:
+              res = _context3.v;
               data = res.data.data;
-              if (data.psu_brands && data.psu_brands.length) _this2.psuBrands = data.psu_brands;
+              if (data.psu_brands && data.psu_brands.length) _this3.psuBrands = data.psu_brands;
               record = data.thread_order;
-              _this2.form = {
+              _this3.form = {
                 customer_id: record.customer_id,
                 order_id: record.order_id,
                 status: record.status,
@@ -34721,8 +34786,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   };
                 })
               };
-              if (_this2.form.items.length === 0) {
-                _this2.form.items = [{
+              if (_this3.form.items.length === 0) {
+                _this3.form.items = [{
                   psu_brand: '',
                   cable_type: '',
                   colour_variant: '',
@@ -34735,42 +34800,43 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   lineTotalDisplay: '0.00'
                 }];
               }
-              _context2.n = 4;
+              if (_this3.form.order_id) _this3.fetchOrderParts(_this3.form.order_id);
+              _context3.n = 4;
               break;
             case 3:
-              _context2.p = 3;
-              _t2 = _context2.v;
-              console.error('Error fetching thread order:', _t2);
+              _context3.p = 3;
+              _t3 = _context3.v;
+              console.error('Error fetching thread order:', _t3);
               sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', 'Failed to load thread order', 'error').then(function () {
-                return _this2.$router.push('/thread-orders');
+                return _this3.$router.push('/thread-orders');
               });
             case 4:
-              _context2.p = 4;
-              _this2.loadingData = false;
-              return _context2.f(4);
+              _context3.p = 4;
+              _this3.loadingData = false;
+              return _context3.f(4);
             case 5:
-              return _context2.a(2);
+              return _context3.a(2);
           }
-        }, _callee2, null, [[1, 3, 4, 5]]);
+        }, _callee3, null, [[1, 3, 4, 5]]);
       }))();
     },
     previewLine: function previewLine(idx) {
-      var _this3 = this;
-      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
-        var line, res, _t3;
-        return _regenerator().w(function (_context3) {
-          while (1) switch (_context3.p = _context3.n) {
+      var _this4 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
+        var line, res, _t4;
+        return _regenerator().w(function (_context4) {
+          while (1) switch (_context4.p = _context4.n) {
             case 0:
-              line = _this3.form.items[idx];
+              line = _this4.form.items[idx];
               if (!(!line.psu_brand || !line.cable_type)) {
-                _context3.n = 1;
+                _context4.n = 1;
                 break;
               }
-              return _context3.a(2);
+              return _context4.a(2);
             case 1:
               line.resolving = true;
-              _context3.p = 2;
-              _context3.n = 3;
+              _context4.p = 2;
+              _context4.n = 3;
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/thread-bom/resolve', {
                 params: {
                   psu_brand: line.psu_brand,
@@ -34779,24 +34845,24 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 }
               });
             case 3:
-              res = _context3.v;
+              res = _context4.v;
               line.components = res.data.data.components || [];
               line.unit_price = res.data.data.total_cost;
-              _context3.n = 5;
+              _context4.n = 5;
               break;
             case 4:
-              _context3.p = 4;
-              _t3 = _context3.v;
+              _context4.p = 4;
+              _t4 = _context4.v;
               line.components = [];
             case 5:
-              _context3.p = 5;
+              _context4.p = 5;
               line.resolving = false;
-              _this3.updateLineTotal(idx);
-              return _context3.f(5);
+              _this4.updateLineTotal(idx);
+              return _context4.f(5);
             case 6:
-              return _context3.a(2);
+              return _context4.a(2);
           }
-        }, _callee3, null, [[2, 4, 5, 6]]);
+        }, _callee4, null, [[2, 4, 5, 6]]);
       }))();
     },
     updateLineTotal: function updateLineTotal(idx) {
@@ -34821,7 +34887,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (this.form.items.length > 1) this.form.items.splice(idx, 1);
     },
     submit: function submit() {
-      var _this4 = this;
+      var _this5 = this;
       this.loading = true;
       this.errors = [];
       var payload = {
@@ -34847,21 +34913,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           timer: 1500,
           showConfirmButton: false
         }).then(function () {
-          return _this4.$router.push('/thread-orders');
+          return _this5.$router.push('/thread-orders');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this4.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this5.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this4.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to update thread order');
+          _this5.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to update thread order');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this4.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this5.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this4.loading = false;
+        _this5.loading = false;
       });
     }
   }
@@ -63771,7 +63837,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-tools mr-2"
-  }), _vm._v("QuiviCraft")]);
+  }), _vm._v("QuiviTech")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -88877,7 +88943,15 @@ var render = function render() {
     attrs: {
       value: "complete"
     }
-  }, [_vm._v("Complete")])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Complete")])])])])]), _vm._v(" "), _vm.psuParts.length ? _c("div", {
+    staticClass: "alert alert-light border d-flex align-items-center mb-3"
+  }, [_c("i", {
+    staticClass: "fas fa-plug text-primary mr-2"
+  }), _vm._v(" "), _c("span", [_c("strong", [_vm._v("PSU on this order:")]), _vm._v(" "), _vm._l(_vm.psuParts, function (p, i) {
+    return _c("span", {
+      key: p.id
+    }, [_vm._v(_vm._s(i > 0 ? ", " : " ") + _vm._s(p.product_name) + " (" + _vm._s(p.product_code) + ")"), p.pro_qty > 1 ? _c("span", [_vm._v(" x" + _vm._s(p.pro_qty))]) : _vm._e()]);
+  }), _vm._v("\n            -- match the PSU Brand below to this.\n          ")], 2)]) : _vm._e(), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between align-items-center mb-2"
   }, [_c("h6", {
     staticClass: "mb-0"
@@ -89340,7 +89414,15 @@ var render = function render() {
     attrs: {
       value: "complete"
     }
-  }, [_vm._v("Complete")])])])])]), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  }, [_vm._v("Complete")])])])])]), _vm._v(" "), _vm.psuParts.length ? _c("div", {
+    staticClass: "alert alert-light border d-flex align-items-center mb-3"
+  }, [_c("i", {
+    staticClass: "fas fa-plug text-primary mr-2"
+  }), _vm._v(" "), _c("span", [_c("strong", [_vm._v("PSU on this order:")]), _vm._v(" "), _vm._l(_vm.psuParts, function (p, i) {
+    return _c("span", {
+      key: p.id
+    }, [_vm._v(_vm._s(i > 0 ? ", " : " ") + _vm._s(p.product_name) + " (" + _vm._s(p.product_code) + ")"), p.pro_qty > 1 ? _c("span", [_vm._v(" x" + _vm._s(p.pro_qty))]) : _vm._e()]);
+  }), _vm._v("\n            -- match the PSU Brand below to this.\n          ")], 2)]) : _vm._e(), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between align-items-center mb-2"
   }, [_c("h6", {
     staticClass: "mb-0"
