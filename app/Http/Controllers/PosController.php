@@ -183,6 +183,7 @@ public function orderdone(Request $request)
     return response()->json([
         'success' => true,
         'message' => 'Order placed successfully',
+        'id' => $order_id,
         'order_id' => $orderId
     ]);
 }

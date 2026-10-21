@@ -24368,6 +24368,9 @@ function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length)
         _this15.upgrade_pce_enabled = null;
         _this15.upgrade_pce_notes = '';
         _this15.getCarts();
+        if (res.data.id) {
+          _this15.$router.push("/order/view/".concat(res.data.id));
+        }
       })["catch"](function (err) {
         console.error('Error placing order:', err);
         notification.customNoti('Error placing order');
@@ -88947,11 +88950,11 @@ var render = function render() {
     staticClass: "alert alert-light border d-flex align-items-center mb-3"
   }, [_c("i", {
     staticClass: "fas fa-plug text-primary mr-2"
-  }), _vm._v(" "), _c("span", [_c("strong", [_vm._v("PSU on this order:")]), _vm._v(" "), _vm._l(_vm.psuParts, function (p, i) {
+  }), _vm._v(" "), _c("span", [_c("strong", [_vm._v("PSU on this order:")]), _c("br"), _vm._v(" "), _vm._l(_vm.psuParts, function (p, i) {
     return _c("span", {
       key: p.id
     }, [_vm._v(_vm._s(i > 0 ? ", " : " ") + _vm._s(p.product_name) + " (" + _vm._s(p.product_code) + ")"), p.pro_qty > 1 ? _c("span", [_vm._v(" x" + _vm._s(p.pro_qty))]) : _vm._e()]);
-  }), _vm._v("\n            -- match the PSU Brand below to this.\n          ")], 2)]) : _vm._e(), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  })], 2)]) : _vm._e(), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between align-items-center mb-2"
   }, [_c("h6", {
     staticClass: "mb-0"
@@ -89418,11 +89421,11 @@ var render = function render() {
     staticClass: "alert alert-light border d-flex align-items-center mb-3"
   }, [_c("i", {
     staticClass: "fas fa-plug text-primary mr-2"
-  }), _vm._v(" "), _c("span", [_c("strong", [_vm._v("PSU on this order:")]), _vm._v(" "), _vm._l(_vm.psuParts, function (p, i) {
+  }), _vm._v(" "), _c("span", [_c("strong", [_vm._v("PSU on this order:")]), _c("br"), _vm._v(" "), _vm._l(_vm.psuParts, function (p, i) {
     return _c("span", {
       key: p.id
     }, [_vm._v(_vm._s(i > 0 ? ", " : " ") + _vm._s(p.product_name) + " (" + _vm._s(p.product_code) + ")"), p.pro_qty > 1 ? _c("span", [_vm._v(" x" + _vm._s(p.pro_qty))]) : _vm._e()]);
-  }), _vm._v("\n            -- match the PSU Brand below to this.\n          ")], 2)]) : _vm._e(), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
+  })], 2)]) : _vm._e(), _vm._v(" "), _c("hr"), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between align-items-center mb-2"
   }, [_c("h6", {
     staticClass: "mb-0"

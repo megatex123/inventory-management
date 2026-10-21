@@ -1011,6 +1011,9 @@ export default {
           this.upgrade_pce_enabled = null;
           this.upgrade_pce_notes = '';
           this.getCarts();
+          if (res.data.id) {
+            this.$router.push(`/order/view/${res.data.id}`);
+          }
         })
         .catch(err => {
           console.error('Error placing order:', err);
