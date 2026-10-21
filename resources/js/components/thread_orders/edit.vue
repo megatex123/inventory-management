@@ -3,7 +3,7 @@
     <order-module-tabs :order-id="form.order_id" active-module="quivithread" />
 
     <div class="card shadow-sm form-card">
-      <div class="card-header bg-warning text-dark">
+      <div class="card-header bg-warning text-white">
         <div class="d-flex justify-content-between align-items-center">
           <h4 class="mb-0"><i class="fas fa-edit mr-2"></i>Edit Thread Order</h4>
           <router-link to="/thread-orders" class="btn btn-light btn-sm"><i class="fas fa-arrow-left mr-1"></i> Back to List</router-link>

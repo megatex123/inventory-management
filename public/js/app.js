@@ -39129,7 +39129,7 @@ var staticRenderFns = [function () {
   return _c("h4", {
     staticClass: "mb-0"
   }, [_c("i", {
-    staticClass: "fas fa-heartbeat mr-2"
+    staticClass: "fas fa-edit mr-2"
   }), _vm._v("Edit Care Data\n        ")]);
 }, function () {
   var _vm = this,
@@ -57709,7 +57709,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-dark"
+    staticClass: "card-header bg-warning text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
@@ -69880,7 +69880,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-dark"
+    staticClass: "card-header bg-warning text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
@@ -89144,7 +89144,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-dark"
+    staticClass: "card-header bg-warning text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
