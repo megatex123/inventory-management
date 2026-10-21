@@ -89159,7 +89159,7 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("Cable Type")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "90px"
+      width: "130px"
     }
   }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
     staticStyle: {
@@ -89620,7 +89620,7 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("Cable Type")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "90px"
+      width: "130px"
     }
   }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
     staticStyle: {

@@ -47,7 +47,7 @@
                 <tr>
                   <th style="min-width: 150px;">PSU Brand</th>
                   <th style="min-width: 170px;">Cable Type</th>
-                  <th style="width: 90px;">Qty</th>
+                  <th style="width: 130px;">Qty</th>
                   <th style="width: 120px;">Wire (cm)</th>
                   <th style="width: 120px;">Sleeve (cm)</th>
                   <th style="width: 120px;">Unit Price (RM)</th>
