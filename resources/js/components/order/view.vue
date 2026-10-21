@@ -2,7 +2,7 @@
     <div class="row justify-content-center">
       <div class="col-xl-12 col-lg-12 col-md-12">
         <!-- Module connections -->
-        <div class="container">
+        <div class="container-fluid">
           <order-module-tabs v-if="order" :order-id="order.id" active-module="quivicraft" />
         </div>
 

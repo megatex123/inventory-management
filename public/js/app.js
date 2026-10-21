@@ -38140,7 +38140,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -38666,7 +38666,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -38675,7 +38675,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-white"
+    staticClass: "card-header bg-primary text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
@@ -57399,7 +57399,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -57725,7 +57725,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -57734,7 +57734,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-white"
+    staticClass: "card-header bg-primary text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
@@ -63403,7 +63403,7 @@ var render = function render() {
   }, [_c("div", {
     staticClass: "col-xl-12 col-lg-12 col-md-12"
   }, [_c("div", {
-    staticClass: "container"
+    staticClass: "container-fluid"
   }, [_vm.order ? _c("order-module-tabs", {
     attrs: {
       "order-id": _vm.order.id,
@@ -69607,7 +69607,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -69923,7 +69923,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -69932,7 +69932,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-white"
+    staticClass: "card-header bg-primary text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
@@ -77070,7 +77070,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -77739,7 +77739,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -77748,7 +77748,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-white"
+    staticClass: "card-header bg-primary text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
@@ -88757,7 +88757,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -89213,7 +89213,7 @@ var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
-    staticClass: "container my-5"
+    staticClass: "container-fluid my-5"
   }, [_c("order-module-tabs", {
     attrs: {
       "order-id": _vm.form.order_id,
@@ -89222,7 +89222,7 @@ var render = function render() {
   }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
-    staticClass: "card-header bg-warning text-white"
+    staticClass: "card-header bg-primary text-white"
   }, [_c("div", {
     staticClass: "d-flex justify-content-between align-items-center"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {

@@ -1,5 +1,5 @@
 <template>
-  <div class="container my-5">
+  <div class="container-fluid my-5">
     <order-module-tabs :order-id="form.order_id" active-module="quiviplus" />
 
     <div class="card shadow-sm form-card">
