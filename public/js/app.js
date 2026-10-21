@@ -54103,7 +54103,7 @@ var render = function render() {
         }
       }
     }, [_c("i", {
-      staticClass: "fas fa-file-signature"
+      staticClass: "fas fa-arrow-right"
     })])], 1)])]);
   }), _vm._v(" "), _vm.meetings.length === 0 ? _c("tr", [_vm._m(6)]) : _vm._e()], 2)])]), _vm._v(" "), _c("div", {
     staticClass: "card-footer"

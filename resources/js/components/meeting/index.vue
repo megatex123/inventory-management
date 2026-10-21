@@ -275,7 +275,7 @@
                     @click="goToDraftCase(meeting.id)"
                     title="Draft Case / QuiviCraft"
                   >
-                    <i class="fas fa-file-signature"></i>
+                    <i class="fas fa-arrow-right"></i>
                   </button>
                 </div>
               </td>
