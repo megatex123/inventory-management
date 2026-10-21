@@ -63412,6 +63412,24 @@ var render = function render() {
   }) : _vm._e()], 1), _vm._v(" "), _c("div", {
     staticClass: "card my-5"
   }, [_c("div", {
+    staticClass: "card-header bg-primary text-white no-print"
+  }, [_c("div", {
+    staticClass: "d-flex justify-content-between align-items-center"
+  }, [_vm._m(0), _vm._v(" "), _c("div", [_c("button", {
+    staticClass: "btn btn-success btn-sm",
+    on: {
+      click: _vm.printPdf
+    }
+  }, [_c("i", {
+    staticClass: "fa fa-fw fa-file-pdf"
+  })]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-light btn-sm ml-2",
+    attrs: {
+      to: "/orders/all"
+    }
+  }, [_c("i", {
+    staticClass: "fas fa-arrow-left mr-1"
+  }), _vm._v(" Back to List\n            ")])], 1)])]), _vm._v(" "), _c("div", {
     staticClass: "card-body p-0"
   }, [_c("div", {
     staticClass: "row"
@@ -63423,25 +63441,7 @@ var render = function render() {
     staticClass: "text-center"
   }, [_vm.order && _vm.order.approve == 1 ? _c("span") : _vm.order && _vm.order.approve == 0 ? _c("span", [_c("h1", {
     staticClass: "h4 text-gray-900 mb-4"
-  }, [_vm._v("Order Draft Details")])]) : _vm._e()]), _vm._v(" "), _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "ml-auto"
-  }, [_c("button", {
-    staticClass: "btn btn-success ml-2",
-    on: {
-      click: _vm.printPdf
-    }
-  }, [_c("i", {
-    staticClass: "fa fa-fw fa-file-pdf"
-  })]), _vm._v(" "), _c("router-link", {
-    staticClass: "btn btn-light btn-sm ml-3",
-    attrs: {
-      to: "/orders/all"
-    }
-  }, [_c("i", {
-    staticClass: "fas fa-arrow-left mr-1"
-  }), _vm._v(" Back to List\n                      ")])], 1)]), _vm._v(" "), _vm.order ? _c("div", {
+  }, [_vm._v("Order Draft Details")])]) : _vm._e()]), _vm._v(" "), _vm.order ? _c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
     staticClass: "col-lg-12"
@@ -63451,7 +63451,7 @@ var render = function render() {
     staticClass: "card-body"
   }, [_c("div", {
     staticClass: "row"
-  }, [_vm._m(0), _vm._v(" "), _vm._m(1), _vm._v(" "), _c("div", {
+  }, [_vm._m(1), _vm._v(" "), _vm._m(2), _vm._v(" "), _c("div", {
     staticClass: "col-md-6 text-right"
   }, [_vm.order.approve == 1 ? _c("span", [_c("h3", {
     staticClass: "font-weight-bold mb-3"
@@ -63538,7 +63538,7 @@ var render = function render() {
     staticClass: "table-responsive"
   }, [_c("table", {
     staticClass: "table table-bordered table-sm mb-0"
-  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_vm._l(_vm.details, function (data, index) {
+  }, [_vm._m(3), _vm._v(" "), _c("tbody", [_vm._l(_vm.details, function (data, index) {
     return _c("tr", {
       key: index
     }, [_c("td", {
@@ -63727,7 +63727,7 @@ var render = function render() {
     staticClass: "text-right font-weight-bold text-primary"
   }, [_vm._v("\n                                     RM " + _vm._s(_vm.formatNumber(_vm.grandTotalAmount)) + "\n                                    ")])])], 2)])])])])]) : _vm._e(), _vm._v(" "), _vm.order ? _c("div", {
     staticClass: "row pt-4"
-  }, [_vm._m(3)]) : _vm._e(), _vm._v(" "), _vm.order && (_vm.order.approve === null || _vm.order.approve === "" || _vm.order.approve === undefined) ? _c("div", {
+  }, [_vm._m(4)]) : _vm._e(), _vm._v(" "), _vm.order && (_vm.order.approve === null || _vm.order.approve === "" || _vm.order.approve === undefined) ? _c("div", {
     staticClass: "row pt-3"
   }, [_c("div", {
     staticClass: "col-lg-12 text-center"
@@ -63765,6 +63765,14 @@ var render = function render() {
   }), _vm._v("Reset to Draft\n                    ")])])]) : _vm._e()])])])])])])]);
 };
 var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("h4", {
+    staticClass: "mb-0"
+  }, [_c("i", {
+    staticClass: "fas fa-tools mr-2"
+  }), _vm._v("QuiviCraft")]);
+}, function () {
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {

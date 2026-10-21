@@ -7,6 +7,19 @@
         </div>
 
         <div class="card my-5">
+          <div class="card-header bg-primary text-white no-print">
+            <div class="d-flex justify-content-between align-items-center">
+              <h4 class="mb-0"><i class="fas fa-tools mr-2"></i>QuiviCraft</h4>
+              <div>
+                <button class="btn btn-success btn-sm" @click="printPdf">
+                    <i class="fa fa-fw fa-file-pdf"></i>
+                </button>
+                <router-link to="/orders/all" class="btn btn-light btn-sm ml-2">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to List
+                </router-link>
+              </div>
+            </div>
+          </div>
           <div class="card-body p-0">
             <div class="row">
               <div class="col-lg-12">
@@ -18,18 +31,6 @@
                     <span v-else-if="order && order.approve == 0">
                         <h1 class="h4 text-gray-900 mb-4">Order Draft Details</h1>
                     </span>
-                  </div>
-
-                  <div class="row">
-                      <div class="ml-auto">
-                          <button class="btn btn-success ml-2" @click="printPdf">
-                              <i class="fa fa-fw fa-file-pdf"></i>
-                          </button>
-
-                          <router-link to="/orders/all" class="btn btn-light btn-sm ml-3">
-                              <i class="fas fa-arrow-left mr-1"></i> Back to List
-                          </router-link>
-                      </div>
                   </div>
 
                   <!-- Company Header Section -->
