@@ -2,7 +2,9 @@
     <div class="row justify-content-center">
       <div class="col-xl-12 col-lg-12 col-md-12">
         <!-- Module connections -->
-        <order-module-tabs v-if="order" :order-id="order.id" active-module="quivicraft" />
+        <div class="container">
+          <order-module-tabs v-if="order" :order-id="order.id" active-module="quivicraft" />
+        </div>
 
         <div class="card my-5">
           <div class="card-body p-0">
