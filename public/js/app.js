@@ -14544,7 +14544,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }
@@ -14718,7 +14718,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }
@@ -22753,7 +22753,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }
@@ -22922,7 +22922,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }
@@ -25006,7 +25006,7 @@ var LINK_FORM_KEYS = {
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }
@@ -25222,7 +25222,7 @@ var LINK_FORM_KEYS = {
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }
@@ -34480,7 +34480,7 @@ function newLine() {
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }
@@ -34666,7 +34666,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context.p = 0;
               _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customers', {
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/customer', {
                 params: {
                   per_page: 1000
                 }

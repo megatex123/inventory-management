@@ -117,7 +117,7 @@ export default {
   methods: {
     async fetchCustomers() {
       try {
-        const res = await axios.get('/api/customers', { params: { per_page: 1000 } });
+        const res = await axios.get('/api/customer', { params: { per_page: 1000 } });
         this.customers = res.data.data || res.data;
       } catch (error) {
         console.error('Error fetching customers:', error);
