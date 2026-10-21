@@ -8,7 +8,7 @@
           <h4 class="mb-0">
             <i class="fas fa-edit mr-2"></i>QuiviCare
           </h4>
-          <router-link to="/care-data" class="btn btn-light btn-sm">
+          <router-link to="/orders/all" class="btn btn-light btn-sm">
             <i class="fas fa-arrow-left mr-1"></i> Back to List
           </router-link>
         </div>
@@ -736,7 +736,7 @@ export default {
 
     goBackToList() {
       this.showSuccessModal = false;
-      this.$router.push('/care-data');
+      this.$router.push('/orders/all');
     }
   }
 };

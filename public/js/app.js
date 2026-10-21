@@ -4191,7 +4191,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     },
     goBackToList: function goBackToList() {
       this.showSuccessModal = false;
-      this.$router.push('/care-data');
+      this.$router.push('/orders/all');
     }
   }
 });
@@ -38155,7 +38155,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/care-data"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -38681,7 +38681,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/care-data"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -57414,7 +57414,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/merch-orders"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -57740,7 +57740,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/merch-orders"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -69622,7 +69622,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/plus-orders"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -69938,7 +69938,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/plus-orders"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -77085,7 +77085,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/serve-data"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -77754,7 +77754,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/serve-data"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -88772,7 +88772,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/thread-orders"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
@@ -89228,7 +89228,7 @@ var render = function render() {
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm",
     attrs: {
-      to: "/thread-orders"
+      to: "/orders/all"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
