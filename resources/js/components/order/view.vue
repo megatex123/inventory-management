@@ -9,12 +9,12 @@
         <div class="card shadow-sm form-card">
           <div class="card-header bg-primary text-white no-print">
             <div class="d-flex justify-content-between align-items-center">
-              <h4 class="mb-0"><i class="fas fa-tools mr-2"></i>QuiviCraft</h4>
+              <h4 class="mb-0"><i class="fas fa-tools mr-2"></i>QuiviTech</h4>
               <div>
                 <button class="btn btn-success btn-sm" @click="printPdf">
                     <i class="fa fa-fw fa-file-pdf"></i>
                 </button>
-                <router-link to="/orders/all" class="btn btn-light btn-sm ml-2">
+                <router-link to="/meeting" class="btn btn-light btn-sm ml-2">
                     <i class="fas fa-arrow-left mr-1"></i> Back to List
                 </router-link>
               </div>

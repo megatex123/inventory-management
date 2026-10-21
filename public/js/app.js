@@ -63494,7 +63494,7 @@ var render = function render() {
   })]), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-light btn-sm ml-2",
     attrs: {
-      to: "/orders/all"
+      to: "/meeting"
     }
   }, [_c("i", {
     staticClass: "fas fa-arrow-left mr-1"
