@@ -57683,7 +57683,7 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("Merch Item")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "90px"
+      width: "130px"
     }
   }, [_vm._v("Qty")]), _vm._v(" "), _c("th", [_vm._v("Member Discount")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",
@@ -58016,7 +58016,7 @@ var staticRenderFns = [function () {
     }
   }, [_vm._v("Merch Item")]), _vm._v(" "), _c("th", {
     staticStyle: {
-      width: "90px"
+      width: "130px"
     }
   }, [_vm._v("Qty")]), _vm._v(" "), _c("th", [_vm._v("Member Discount")]), _vm._v(" "), _c("th", {
     staticClass: "text-right",

@@ -43,7 +43,7 @@
               <thead>
                 <tr>
                   <th style="min-width: 220px;">Merch Item</th>
-                  <th style="width: 90px;">Qty</th>
+                  <th style="width: 130px;">Qty</th>
                   <th>Member Discount</th>
                   <th class="text-right" style="width: 110px;">Price</th>
                   <th style="width: 50px;"></th>
