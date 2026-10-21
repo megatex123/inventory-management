@@ -57518,7 +57518,7 @@ var render = function render() {
       key: idx,
       staticClass: "row align-items-end mb-2 line-item"
     }, [_c("div", {
-      staticClass: "col-md-5"
+      staticClass: "col-md-4"
     }, [_c("label", {
       staticClass: "form-label small"
     }, [_vm._v("Merch Item")]), _vm._v(" "), _c("select", {
@@ -57555,7 +57555,7 @@ var render = function render() {
         }
       }, [_vm._v(_vm._s(mi.name) + " (RM" + _vm._s(mi.retail_price) + ")")]);
     })], 2)]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
+      staticClass: "col-md-1"
     }, [_c("label", {
       staticClass: "form-label small"
     }, [_vm._v("Qty")]), _vm._v(" "), _c("input", {
@@ -57620,9 +57620,9 @@ var render = function render() {
     }), _vm._v(" "), _c("label", {
       staticClass: "form-check-label small"
     }, [_vm._v("Apply member discount")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-1 text-right"
+      staticClass: "col-md-3 text-right"
     }, [_c("span", {
-      staticClass: "font-weight-bold"
+      staticClass: "font-weight-bold text-nowrap"
     }, [_vm._v("RM" + _vm._s(_vm.lineTotal(line)))])]), _vm._v(" "), _c("div", {
       staticClass: "col-md-1 text-right"
     }, [_c("button", {
@@ -57826,7 +57826,7 @@ var render = function render() {
       key: idx,
       staticClass: "row align-items-end mb-2 line-item"
     }, [_c("div", {
-      staticClass: "col-md-5"
+      staticClass: "col-md-4"
     }, [_c("label", {
       staticClass: "form-label small"
     }, [_vm._v("Merch Item")]), _vm._v(" "), _c("select", {
@@ -57863,7 +57863,7 @@ var render = function render() {
         }
       }, [_vm._v(_vm._s(mi.name) + " (RM" + _vm._s(mi.retail_price) + ")")]);
     })], 2)]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
+      staticClass: "col-md-1"
     }, [_c("label", {
       staticClass: "form-label small"
     }, [_vm._v("Qty")]), _vm._v(" "), _c("input", {
@@ -57928,9 +57928,9 @@ var render = function render() {
     }), _vm._v(" "), _c("label", {
       staticClass: "form-check-label small"
     }, [_vm._v("Apply member discount")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-1 text-right"
+      staticClass: "col-md-3 text-right"
     }, [_c("span", {
-      staticClass: "font-weight-bold"
+      staticClass: "font-weight-bold text-nowrap"
     }, [_vm._v("RM" + _vm._s(_vm.lineTotal(line)))])]), _vm._v(" "), _c("div", {
       staticClass: "col-md-1 text-right"
     }, [_c("button", {

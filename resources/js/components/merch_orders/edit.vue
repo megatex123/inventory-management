@@ -39,14 +39,14 @@
             <button type="button" class="btn btn-sm btn-outline-primary" @click="addLine"><i class="fas fa-plus mr-1"></i> Add Item</button>
           </div>
           <div v-for="(line, idx) in form.items" :key="idx" class="row align-items-end mb-2 line-item">
-            <div class="col-md-5">
+            <div class="col-md-4">
               <label class="form-label small">Merch Item</label>
               <select v-model="line.merch_item_id" class="form-control" required>
                 <option value="">Select Item</option>
                 <option v-for="mi in merchItems" :key="mi.id" :value="mi.id">{{ mi.name }} (RM{{ mi.retail_price }})</option>
               </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-1">
               <label class="form-label small">Qty</label>
               <input type="number" min="1" v-model="line.qty" class="form-control" required>
             </div>
@@ -56,8 +56,8 @@
                 <label class="form-check-label small">Apply member discount</label>
               </div>
             </div>
-            <div class="col-md-1 text-right">
-              <span class="font-weight-bold">RM{{ lineTotal(line) }}</span>
+            <div class="col-md-3 text-right">
+              <span class="font-weight-bold text-nowrap">RM{{ lineTotal(line) }}</span>
             </div>
             <div class="col-md-1 text-right">
               <button type="button" class="btn btn-sm btn-outline-danger" @click="removeLine(idx)" :disabled="form.items.length === 1"><i class="fas fa-times"></i></button>
