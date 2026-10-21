@@ -6,7 +6,7 @@
           <order-module-tabs v-if="order" :order-id="order.id" active-module="quivicraft" />
         </div>
 
-        <div class="card my-5">
+        <div class="card shadow-sm form-card">
           <div class="card-header bg-primary text-white no-print">
             <div class="d-flex justify-content-between align-items-center">
               <h4 class="mb-0"><i class="fas fa-tools mr-2"></i>QuiviCraft</h4>
@@ -531,6 +531,8 @@ export default {
 </script>
 
 <style>
+    .form-card { border-radius: 10px; border: none; }
+
     @media print {
         .order-module-tabs {
             display: none !important;
