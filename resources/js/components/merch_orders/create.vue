@@ -37,33 +37,50 @@
             <h6 class="mb-0">Order Items</h6>
             <button type="button" class="btn btn-sm btn-outline-primary" @click="addLine"><i class="fas fa-plus mr-1"></i> Add Item</button>
           </div>
-          <div v-for="(line, idx) in form.items" :key="idx" class="row align-items-end mb-2 line-item">
-            <div class="col-md-4">
-              <label class="form-label small">Merch Item</label>
-              <select v-model="line.merch_item_id" class="form-control" required>
-                <option value="">Select Item</option>
-                <option v-for="mi in merchItems" :key="mi.id" :value="mi.id">{{ mi.name }} (RM{{ mi.retail_price }})</option>
-              </select>
-            </div>
-            <div class="col-md-1">
-              <label class="form-label small">Qty</label>
-              <input type="number" min="1" v-model="line.qty" class="form-control" required>
-            </div>
-            <div class="col-md-3">
-              <div class="form-check mt-4">
-                <input type="checkbox" v-model="line.discount_applied" class="form-check-input" :disabled="!hasDiscount(line.merch_item_id)">
-                <label class="form-check-label small">Apply member discount</label>
-              </div>
-            </div>
-            <div class="col-md-3 text-right">
-              <span class="font-weight-bold text-nowrap">RM{{ lineTotal(line) }}</span>
-            </div>
-            <div class="col-md-1 text-right">
-              <button type="button" class="btn btn-sm btn-outline-danger" @click="removeLine(idx)" :disabled="form.items.length === 1"><i class="fas fa-times"></i></button>
-            </div>
-          </div>
-          <div class="text-right mt-3 mb-2">
-            <strong>Order Total: RM{{ orderTotal }}</strong>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle line-items-table">
+              <thead>
+                <tr>
+                  <th style="min-width: 220px;">Merch Item</th>
+                  <th style="width: 90px;">Qty</th>
+                  <th>Member Discount</th>
+                  <th class="text-right" style="width: 110px;">Price</th>
+                  <th style="width: 50px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(line, idx) in form.items" :key="idx">
+                  <td>
+                    <select v-model="line.merch_item_id" class="form-control" required>
+                      <option value="">Select Item</option>
+                      <option v-for="mi in merchItems" :key="mi.id" :value="mi.id">{{ mi.name }} (RM{{ mi.retail_price }})</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input type="number" min="1" v-model="line.qty" class="form-control" required>
+                  </td>
+                  <td>
+                    <div class="form-check">
+                      <input type="checkbox" v-model="line.discount_applied" class="form-check-input" :disabled="!hasDiscount(line.merch_item_id)">
+                      <label class="form-check-label small">Apply member discount</label>
+                    </div>
+                  </td>
+                  <td class="text-right">
+                    <span class="font-weight-bold text-nowrap">RM{{ lineTotal(line) }}</span>
+                  </td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-sm btn-outline-danger" @click="removeLine(idx)" :disabled="form.items.length === 1"><i class="fas fa-times"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" class="text-right"><strong>Order Total</strong></td>
+                  <td class="text-right"><strong class="text-nowrap">RM{{ orderTotal }}</strong></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
 
           <div v-if="errors.length > 0" class="alert alert-danger mt-3">
@@ -183,5 +200,5 @@ export default {
 <style scoped>
 .form-card { border-radius: 10px; border: none; }
 .form-label { font-weight: 600; color: #495057; }
-.line-item { border-bottom: 1px solid #eee; padding-bottom: 0.5rem; }
+.line-items-table th { font-weight: 600; color: #495057; font-size: 0.85rem; }
 </style>

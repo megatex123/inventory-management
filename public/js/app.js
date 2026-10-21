@@ -57513,15 +57513,14 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fas fa-plus mr-1"
-  }), _vm._v(" Add Item")])]), _vm._v(" "), _vm._l(_vm.form.items, function (line, idx) {
-    return _c("div", {
-      key: idx,
-      staticClass: "row align-items-end mb-2 line-item"
-    }, [_c("div", {
-      staticClass: "col-md-4"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Merch Item")]), _vm._v(" "), _c("select", {
+  }), _vm._v(" Add Item")])]), _vm._v(" "), _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-sm align-middle line-items-table"
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", _vm._l(_vm.form.items, function (line, idx) {
+    return _c("tr", {
+      key: idx
+    }, [_c("td", [_c("select", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -57554,11 +57553,7 @@ var render = function render() {
           value: mi.id
         }
       }, [_vm._v(_vm._s(mi.name) + " (RM" + _vm._s(mi.retail_price) + ")")]);
-    })], 2)]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-1"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Qty")]), _vm._v(" "), _c("input", {
+    })], 2)]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -57580,10 +57575,8 @@ var render = function render() {
           _vm.$set(line, "qty", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3"
-    }, [_c("div", {
-      staticClass: "form-check mt-4"
+    })]), _vm._v(" "), _c("td", [_c("div", {
+      staticClass: "form-check"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -57619,12 +57612,12 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "form-check-label small"
-    }, [_vm._v("Apply member discount")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3 text-right"
+    }, [_vm._v("Apply member discount")])])]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
     }, [_c("span", {
       staticClass: "font-weight-bold text-nowrap"
-    }, [_vm._v("RM" + _vm._s(_vm.lineTotal(line)))])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-1 text-right"
+    }, [_vm._v("RM" + _vm._s(_vm.lineTotal(line)))])]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
     }, [_c("button", {
       staticClass: "btn btn-sm btn-outline-danger",
       attrs: {
@@ -57639,9 +57632,11 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fas fa-times"
     })])])]);
-  }), _vm._v(" "), _c("div", {
-    staticClass: "text-right mt-3 mb-2"
-  }, [_c("strong", [_vm._v("Order Total: RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
+  }), 0), _vm._v(" "), _c("tfoot", [_c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("strong", {
+    staticClass: "text-nowrap"
+  }, [_vm._v("RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _c("td")])])])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
     staticClass: "alert alert-danger mt-3"
   }, [_c("ul", {
     staticClass: "mb-0 pl-3"
@@ -57661,7 +57656,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Create Merch Order\n          ")])])], 2)])])], 1);
+  }), _vm._v(" Create Merch Order\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -57679,6 +57674,36 @@ var staticRenderFns = [function () {
   }, [_vm._v("Customer "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "min-width": "220px"
+    }
+  }, [_vm._v("Merch Item")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "90px"
+    }
+  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", [_vm._v("Member Discount")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right",
+    staticStyle: {
+      width: "110px"
+    }
+  }, [_vm._v("Price")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "50px"
+    }
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("strong", [_vm._v("Order Total")])]);
 }];
 render._withStripped = true;
 
@@ -57821,15 +57846,14 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fas fa-plus mr-1"
-  }), _vm._v(" Add Item")])]), _vm._v(" "), _vm._l(_vm.form.items, function (line, idx) {
-    return _c("div", {
-      key: idx,
-      staticClass: "row align-items-end mb-2 line-item"
-    }, [_c("div", {
-      staticClass: "col-md-4"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Merch Item")]), _vm._v(" "), _c("select", {
+  }), _vm._v(" Add Item")])]), _vm._v(" "), _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-sm align-middle line-items-table"
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", _vm._l(_vm.form.items, function (line, idx) {
+    return _c("tr", {
+      key: idx
+    }, [_c("td", [_c("select", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -57862,11 +57886,7 @@ var render = function render() {
           value: mi.id
         }
       }, [_vm._v(_vm._s(mi.name) + " (RM" + _vm._s(mi.retail_price) + ")")]);
-    })], 2)]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-1"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Qty")]), _vm._v(" "), _c("input", {
+    })], 2)]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -57888,10 +57908,8 @@ var render = function render() {
           _vm.$set(line, "qty", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3"
-    }, [_c("div", {
-      staticClass: "form-check mt-4"
+    })]), _vm._v(" "), _c("td", [_c("div", {
+      staticClass: "form-check"
     }, [_c("input", {
       directives: [{
         name: "model",
@@ -57927,12 +57945,12 @@ var render = function render() {
       }
     }), _vm._v(" "), _c("label", {
       staticClass: "form-check-label small"
-    }, [_vm._v("Apply member discount")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3 text-right"
+    }, [_vm._v("Apply member discount")])])]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
     }, [_c("span", {
       staticClass: "font-weight-bold text-nowrap"
-    }, [_vm._v("RM" + _vm._s(_vm.lineTotal(line)))])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-1 text-right"
+    }, [_vm._v("RM" + _vm._s(_vm.lineTotal(line)))])]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
     }, [_c("button", {
       staticClass: "btn btn-sm btn-outline-danger",
       attrs: {
@@ -57947,9 +57965,11 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fas fa-times"
     })])])]);
-  }), _vm._v(" "), _c("div", {
-    staticClass: "text-right mt-3 mb-2"
-  }, [_c("strong", [_vm._v("Order Total: RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
+  }), 0), _vm._v(" "), _c("tfoot", [_c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("strong", {
+    staticClass: "text-nowrap"
+  }, [_vm._v("RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _c("td")])])])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
     staticClass: "alert alert-danger mt-3"
   }, [_c("ul", {
     staticClass: "mb-0 pl-3"
@@ -57969,7 +57989,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Update Merch Order\n          ")])])], 2)])])], 1);
+  }), _vm._v(" Update Merch Order\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -57987,6 +58007,36 @@ var staticRenderFns = [function () {
   }, [_vm._v("Customer "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "min-width": "220px"
+    }
+  }, [_vm._v("Merch Item")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "90px"
+    }
+  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", [_vm._v("Member Discount")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right",
+    staticStyle: {
+      width: "110px"
+    }
+  }, [_vm._v("Price")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "50px"
+    }
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "3"
+    }
+  }, [_c("strong", [_vm._v("Order Total")])]);
 }];
 render._withStripped = true;
 
@@ -96802,7 +96852,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.form-card[data-v-29c7bc2a] { border-radius: 10px; border: none;\n}\n.form-label[data-v-29c7bc2a] { font-weight: 600; color: #495057;\n}\n.line-item[data-v-29c7bc2a] { border-bottom: 1px solid #eee; padding-bottom: 0.5rem;\n}\n", ""]);
+exports.push([module.i, "\n.form-card[data-v-29c7bc2a] { border-radius: 10px; border: none;\n}\n.form-label[data-v-29c7bc2a] { font-weight: 600; color: #495057;\n}\n.line-items-table th[data-v-29c7bc2a] { font-weight: 600; color: #495057; font-size: 0.85rem;\n}\n", ""]);
 
 // exports
 
@@ -96821,7 +96871,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.form-card[data-v-a5cc3c8e] { border-radius: 10px; border: none;\n}\n.form-label[data-v-a5cc3c8e] { font-weight: 600; color: #495057;\n}\n.line-item[data-v-a5cc3c8e] { border-bottom: 1px solid #eee; padding-bottom: 0.5rem;\n}\n", ""]);
+exports.push([module.i, "\n.form-card[data-v-a5cc3c8e] { border-radius: 10px; border: none;\n}\n.form-label[data-v-a5cc3c8e] { font-weight: 600; color: #495057;\n}\n.line-items-table th[data-v-a5cc3c8e] { font-weight: 600; color: #495057; font-size: 0.85rem;\n}\n", ""]);
 
 // exports
 
