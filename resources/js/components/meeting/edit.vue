@@ -38,7 +38,7 @@
             <button class="btn btn-success mt-3" :disabled="loading">
                 {{ loading ? 'Updating...' : 'Update' }}
             </button>
-            <router-link to="/meeting" class="btn btn-secondary mt-3 ml-2">Back</router-link>
+            <router-link :to="`/meeting/view/${$route.params.id}`" class="btn btn-secondary mt-3 ml-2">Back</router-link>
             </form>
           </div>
         </div>

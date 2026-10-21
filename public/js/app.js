@@ -53740,7 +53740,7 @@ var render = function render() {
   }, [_vm._v("\n              " + _vm._s(_vm.loading ? "Updating..." : "Update") + "\n          ")]), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-secondary mt-3 ml-2",
     attrs: {
-      to: "/meeting"
+      to: "/meeting/view/".concat(_vm.$route.params.id)
     }
   }, [_vm._v("Back")])], 1)])])]);
 };
