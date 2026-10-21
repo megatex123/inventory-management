@@ -63352,7 +63352,12 @@ var render = function render() {
     staticClass: "row justify-content-center"
   }, [_c("div", {
     staticClass: "col-xl-12 col-lg-12 col-md-12"
-  }, [_c("div", {
+  }, [_vm.order ? _c("order-module-tabs", {
+    attrs: {
+      "order-id": _vm.order.id,
+      "active-module": "quivicraft"
+    }
+  }) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "card my-5"
   }, [_c("div", {
     staticClass: "card-body p-0"
@@ -63384,12 +63389,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fa fa-fw fa-arrow-left"
-  })])], 1)]), _vm._v(" "), _vm.order ? _c("order-module-tabs", {
-    attrs: {
-      "order-id": _vm.order.id,
-      "active-module": "quivicraft"
-    }
-  }) : _vm._e(), _vm._v(" "), _vm.order ? _c("div", {
+  })])], 1)]), _vm._v(" "), _vm.order ? _c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
     staticClass: "col-lg-12"
@@ -63710,7 +63710,7 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fas fa-undo mr-1"
-  }), _vm._v("Reset to Draft\n                    ")])])]) : _vm._e()], 1)])])])])])]);
+  }), _vm._v("Reset to Draft\n                    ")])])]) : _vm._e()])])])])])], 1)]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
