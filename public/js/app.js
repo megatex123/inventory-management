@@ -38523,7 +38523,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-plus-circle mr-2"
-  }), _vm._v("Create New Care Data\n        ")]);
+  }), _vm._v("QuiviCare\n        ")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -39130,7 +39130,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-edit mr-2"
-  }), _vm._v("Edit Care Data\n        ")]);
+  }), _vm._v("QuiviCare\n        ")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -57665,7 +57665,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-plus-circle mr-2"
-  }), _vm._v("Add Merch Order")]);
+  }), _vm._v("QuiviMerch")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -57998,7 +57998,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-edit mr-2"
-  }), _vm._v("Edit Merch Order")]);
+  }), _vm._v("QuiviMerch")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -69893,7 +69893,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-plus-circle mr-2"
-  }), _vm._v("Add Plus Order")]);
+  }), _vm._v("QuiviPlus")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -70216,7 +70216,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-edit mr-2"
-  }), _vm._v("Edit Plus Order")]);
+  }), _vm._v("QuiviPlus")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -77552,7 +77552,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-plus-circle mr-2"
-  }), _vm._v("Create New Serve Data\n        ")]);
+  }), _vm._v("QuiviServe\n        ")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -78157,7 +78157,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-edit mr-2"
-  }), _vm._v("Edit Serve Data\n        ")]);
+  }), _vm._v("QuiviServe\n        ")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -89137,7 +89137,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-plus-circle mr-2"
-  }), _vm._v("Add Thread Order")]);
+  }), _vm._v("QuiviThread")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;
@@ -89598,7 +89598,7 @@ var staticRenderFns = [function () {
     staticClass: "mb-0"
   }, [_c("i", {
     staticClass: "fas fa-edit mr-2"
-  }), _vm._v("Edit Thread Order")]);
+  }), _vm._v("QuiviThread")]);
 }, function () {
   var _vm = this,
     _c = _vm._self._c;

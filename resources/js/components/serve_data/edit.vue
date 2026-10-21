@@ -6,7 +6,7 @@
       <div class="card-header bg-primary text-white">
         <div class="d-flex justify-content-between align-items-center">
           <h4 class="mb-0">
-            <i class="fas fa-edit mr-2"></i>Edit Serve Data
+            <i class="fas fa-edit mr-2"></i>QuiviServe
           </h4>
           <router-link to="/serve-data" class="btn btn-light btn-sm">
             <i class="fas fa-arrow-left mr-1"></i> Back to List
