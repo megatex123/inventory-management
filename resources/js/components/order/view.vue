@@ -26,8 +26,8 @@
                               <i class="fa fa-fw fa-file-pdf"></i>
                           </button>
 
-                          <router-link to="/orders/all" class="btn btn-primary ml-3">
-                              <i class="fa fa-fw fa-arrow-left"></i>
+                          <router-link to="/orders/all" class="btn btn-light btn-sm ml-3">
+                              <i class="fas fa-arrow-left mr-1"></i> Back to List
                           </router-link>
                       </div>
                   </div>

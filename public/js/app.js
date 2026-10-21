@@ -63435,13 +63435,13 @@ var render = function render() {
   }, [_c("i", {
     staticClass: "fa fa-fw fa-file-pdf"
   })]), _vm._v(" "), _c("router-link", {
-    staticClass: "btn btn-primary ml-3",
+    staticClass: "btn btn-light btn-sm ml-3",
     attrs: {
       to: "/orders/all"
     }
   }, [_c("i", {
-    staticClass: "fa fa-fw fa-arrow-left"
-  })])], 1)]), _vm._v(" "), _vm.order ? _c("div", {
+    staticClass: "fas fa-arrow-left mr-1"
+  }), _vm._v(" Back to List\n                      ")])], 1)]), _vm._v(" "), _vm.order ? _c("div", {
     staticClass: "row pt-4"
   }, [_c("div", {
     staticClass: "col-lg-12"
