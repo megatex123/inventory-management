@@ -41,60 +41,76 @@
             <h6 class="mb-0">Cables</h6>
             <button type="button" class="btn btn-sm btn-outline-primary" @click="addLine"><i class="fas fa-plus mr-1"></i> Add Cable</button>
           </div>
-          <div v-for="(line, idx) in form.items" :key="idx" class="card mb-3 line-card">
-            <div class="card-body">
-              <div class="row">
-                <div class="col-md-3">
-                  <label class="form-label small">PSU Brand</label>
-                  <select v-model="line.psu_brand" class="form-control" required @change="previewLine(idx)">
-                    <option value="">Select Brand</option>
-                    <option v-for="b in psuBrands" :key="b" :value="b">{{ b }}</option>
-                  </select>
-                </div>
-                <div class="col-md-3">
-                  <label class="form-label small">Cable Type</label>
-                  <select v-model="line.cable_type" class="form-control" required @change="previewLine(idx)">
-                    <option value="">Select Type</option>
-                    <option value="24pin">24-Pin Motherboard</option>
-                    <option value="8eps">8-Pin EPS</option>
-                    <option value="8pcie">8-Pin PCIe</option>
-                    <option value="12v2x6pcie">12V-2x6 PCIe</option>
-                  </select>
-                </div>
-                <div class="col-md-2">
-                  <label class="form-label small">Qty</label>
-                  <input type="number" min="1" v-model="line.qty" class="form-control" required @input="updateLineTotal(idx)">
-                </div>
-                <div class="col-md-2">
-                  <label class="form-label small">Wire Length (cm)</label>
-                  <input type="number" step="0.01" min="0" v-model="line.wire_length_cm" class="form-control">
-                </div>
-                <div class="col-md-2">
-                  <label class="form-label small">Sleeve Length (cm)</label>
-                  <input type="number" step="0.01" min="0" v-model="line.sleeve_length_cm" class="form-control">
-                </div>
-              </div>
-              <div class="row mt-2">
-                <div class="col-md-9">
-                  <div v-if="line.resolving" class="text-muted small"><i class="fas fa-spinner fa-spin mr-1"></i> Resolving BOM...</div>
-                  <div v-else-if="line.components.length > 0" class="small">
-                    <span class="text-muted">Components:</span>
-                    <span v-for="(c, ci) in line.components" :key="ci" class="badge badge-light border mr-1">{{ c.item_name }} x{{ c.qty_per_cable }}</span>
-                  </div>
-                </div>
-                <div class="col-md-3 text-right">
-                  <label class="form-label small d-block">Unit Price (RM)</label>
-                  <input type="number" step="0.01" min="0" v-model="line.unit_price" class="form-control d-inline-block" style="width: 120px;" @input="updateLineTotal(idx)">
-                </div>
-              </div>
-              <div class="text-right mt-2">
-                <span class="font-weight-bold">Line Total: RM{{ line.lineTotalDisplay }}</span>
-                <button type="button" class="btn btn-sm btn-outline-danger ml-3" @click="removeLine(idx)" :disabled="form.items.length === 1"><i class="fas fa-times"></i></button>
-              </div>
-            </div>
-          </div>
-          <div class="text-right mt-3 mb-2">
-            <strong>Order Total: RM{{ orderTotal }}</strong>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle line-items-table">
+              <thead>
+                <tr>
+                  <th style="min-width: 150px;">PSU Brand</th>
+                  <th style="min-width: 170px;">Cable Type</th>
+                  <th style="width: 90px;">Qty</th>
+                  <th style="width: 120px;">Wire (cm)</th>
+                  <th style="width: 120px;">Sleeve (cm)</th>
+                  <th style="width: 120px;">Unit Price (RM)</th>
+                  <th class="text-right" style="width: 110px;">Line Total</th>
+                  <th style="width: 50px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <template v-for="(line, idx) in form.items">
+                  <tr :key="`line-${idx}`">
+                    <td>
+                      <select v-model="line.psu_brand" class="form-control" required @change="previewLine(idx)">
+                        <option value="">Select Brand</option>
+                        <option v-for="b in psuBrands" :key="b" :value="b">{{ b }}</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select v-model="line.cable_type" class="form-control" required @change="previewLine(idx)">
+                        <option value="">Select Type</option>
+                        <option value="24pin">24-Pin Motherboard</option>
+                        <option value="8eps">8-Pin EPS</option>
+                        <option value="8pcie">8-Pin PCIe</option>
+                        <option value="12v2x6pcie">12V-2x6 PCIe</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input type="number" min="1" v-model="line.qty" class="form-control" required @input="updateLineTotal(idx)">
+                    </td>
+                    <td>
+                      <input type="number" step="0.01" min="0" v-model="line.wire_length_cm" class="form-control">
+                    </td>
+                    <td>
+                      <input type="number" step="0.01" min="0" v-model="line.sleeve_length_cm" class="form-control">
+                    </td>
+                    <td>
+                      <input type="number" step="0.01" min="0" v-model="line.unit_price" class="form-control" @input="updateLineTotal(idx)">
+                    </td>
+                    <td class="text-right">
+                      <span class="font-weight-bold text-nowrap">RM{{ line.lineTotalDisplay }}</span>
+                    </td>
+                    <td class="text-right">
+                      <button type="button" class="btn btn-sm btn-outline-danger" @click="removeLine(idx)" :disabled="form.items.length === 1"><i class="fas fa-times"></i></button>
+                    </td>
+                  </tr>
+                  <tr :key="`bom-${idx}`" class="bom-row">
+                    <td colspan="8" class="pt-0">
+                      <div v-if="line.resolving" class="text-muted small"><i class="fas fa-spinner fa-spin mr-1"></i> Resolving BOM...</div>
+                      <div v-else-if="line.components.length > 0" class="small">
+                        <span class="text-muted">Components:</span>
+                        <span v-for="(c, ci) in line.components" :key="ci" class="badge badge-light border mr-1">{{ c.item_name }} x{{ c.qty_per_cable }}</span>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="6" class="text-right"><strong>Order Total</strong></td>
+                  <td class="text-right"><strong class="text-nowrap">RM{{ orderTotal }}</strong></td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
           </div>
 
           <div v-if="errors.length > 0" class="alert alert-danger mt-3">
@@ -252,5 +268,6 @@ export default {
 <style scoped>
 .form-card { border-radius: 10px; border: none; }
 .form-label { font-weight: 600; color: #495057; }
-.line-card { background: #f8f9fa; border: 1px solid #eee; }
+.line-items-table th { font-weight: 600; color: #495057; font-size: 0.85rem; }
+.bom-row td { border-top: none; }
 </style>

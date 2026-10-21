@@ -88883,19 +88883,14 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fas fa-plus mr-1"
-  }), _vm._v(" Add Cable")])]), _vm._v(" "), _vm._l(_vm.form.items, function (line, idx) {
-    return _c("div", {
-      key: idx,
-      staticClass: "card mb-3 line-card"
-    }, [_c("div", {
-      staticClass: "card-body"
-    }, [_c("div", {
-      staticClass: "row"
-    }, [_c("div", {
-      staticClass: "col-md-3"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("PSU Brand")]), _vm._v(" "), _c("select", {
+  }), _vm._v(" Add Cable")])]), _vm._v(" "), _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-sm align-middle line-items-table"
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_vm._l(_vm.form.items, function (line, idx) {
+    return [_c("tr", {
+      key: "line-".concat(idx)
+    }, [_c("td", [_c("select", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -88930,11 +88925,7 @@ var render = function render() {
           value: b
         }
       }, [_vm._v(_vm._s(b))]);
-    })], 2)]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Cable Type")]), _vm._v(" "), _c("select", {
+    })], 2)]), _vm._v(" "), _c("td", [_c("select", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -88978,11 +88969,7 @@ var render = function render() {
       attrs: {
         value: "12v2x6pcie"
       }
-    }, [_vm._v("12V-2x6 PCIe")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Qty")]), _vm._v(" "), _c("input", {
+    }, [_vm._v("12V-2x6 PCIe")])])]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89006,11 +88993,7 @@ var render = function render() {
           return _vm.updateLineTotal(idx);
         }]
       }
-    })]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Wire Length (cm)")]), _vm._v(" "), _c("input", {
+    })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89032,11 +89015,7 @@ var render = function render() {
           _vm.$set(line, "wire_length_cm", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Sleeve Length (cm)")]), _vm._v(" "), _c("input", {
+    })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89058,40 +89037,14 @@ var render = function render() {
           _vm.$set(line, "sleeve_length_cm", $event.target.value);
         }
       }
-    })])]), _vm._v(" "), _c("div", {
-      staticClass: "row mt-2"
-    }, [_c("div", {
-      staticClass: "col-md-9"
-    }, [line.resolving ? _c("div", {
-      staticClass: "text-muted small"
-    }, [_c("i", {
-      staticClass: "fas fa-spinner fa-spin mr-1"
-    }), _vm._v(" Resolving BOM...")]) : line.components.length > 0 ? _c("div", {
-      staticClass: "small"
-    }, [_c("span", {
-      staticClass: "text-muted"
-    }, [_vm._v("Components:")]), _vm._v(" "), _vm._l(line.components, function (c, ci) {
-      return _c("span", {
-        key: ci,
-        staticClass: "badge badge-light border mr-1"
-      }, [_vm._v(_vm._s(c.item_name) + " x" + _vm._s(c.qty_per_cable))]);
-    })], 2) : line.psu_brand && line.cable_type ? _c("div", {
-      staticClass: "text-danger small"
-    }, [_vm._v("No BOM found for this combination — set price manually.")]) : _vm._e()]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3 text-right"
-    }, [_c("label", {
-      staticClass: "form-label small d-block"
-    }, [_vm._v("Unit Price (RM)")]), _vm._v(" "), _c("input", {
+    })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
         value: line.unit_price,
         expression: "line.unit_price"
       }],
-      staticClass: "form-control d-inline-block",
-      staticStyle: {
-        width: "120px"
-      },
+      staticClass: "form-control",
       attrs: {
         type: "number",
         step: "0.01",
@@ -89108,12 +89061,14 @@ var render = function render() {
           return _vm.updateLineTotal(idx);
         }]
       }
-    })])]), _vm._v(" "), _c("div", {
-      staticClass: "text-right mt-2"
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
     }, [_c("span", {
-      staticClass: "font-weight-bold"
-    }, [_vm._v("Line Total: RM" + _vm._s(line.lineTotalDisplay))]), _vm._v(" "), _c("button", {
-      staticClass: "btn btn-sm btn-outline-danger ml-3",
+      staticClass: "font-weight-bold text-nowrap"
+    }, [_vm._v("RM" + _vm._s(line.lineTotalDisplay))])]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_c("button", {
+      staticClass: "btn btn-sm btn-outline-danger",
       attrs: {
         type: "button",
         disabled: _vm.form.items.length === 1
@@ -89125,10 +89080,35 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-times"
-    })])])])]);
-  }), _vm._v(" "), _c("div", {
-    staticClass: "text-right mt-3 mb-2"
-  }, [_c("strong", [_vm._v("Order Total: RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
+    })])])]), _vm._v(" "), _c("tr", {
+      key: "bom-".concat(idx),
+      staticClass: "bom-row"
+    }, [_c("td", {
+      staticClass: "pt-0",
+      attrs: {
+        colspan: "8"
+      }
+    }, [line.resolving ? _c("div", {
+      staticClass: "text-muted small"
+    }, [_c("i", {
+      staticClass: "fas fa-spinner fa-spin mr-1"
+    }), _vm._v(" Resolving BOM...")]) : line.components.length > 0 ? _c("div", {
+      staticClass: "small"
+    }, [_c("span", {
+      staticClass: "text-muted"
+    }, [_vm._v("Components:")]), _vm._v(" "), _vm._l(line.components, function (c, ci) {
+      return _c("span", {
+        key: ci,
+        staticClass: "badge badge-light border mr-1"
+      }, [_vm._v(_vm._s(c.item_name) + " x" + _vm._s(c.qty_per_cable))]);
+    })], 2) : line.psu_brand && line.cable_type ? _c("div", {
+      staticClass: "text-danger small"
+    }, [_vm._v("No BOM found for this combination — set price manually.")]) : _vm._e()])])];
+  })], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("strong", {
+    staticClass: "text-nowrap"
+  }, [_vm._v("RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _c("td")])])])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
     staticClass: "alert alert-danger mt-3"
   }, [_c("ul", {
     staticClass: "mb-0 pl-3"
@@ -89148,7 +89128,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Create Thread Order\n          ")])])], 2)])])], 1);
+  }), _vm._v(" Create Thread Order\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -89166,6 +89146,52 @@ var staticRenderFns = [function () {
   }, [_vm._v("Customer "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "min-width": "150px"
+    }
+  }, [_vm._v("PSU Brand")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "min-width": "170px"
+    }
+  }, [_vm._v("Cable Type")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "90px"
+    }
+  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "120px"
+    }
+  }, [_vm._v("Wire (cm)")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "120px"
+    }
+  }, [_vm._v("Sleeve (cm)")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "120px"
+    }
+  }, [_vm._v("Unit Price (RM)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right",
+    staticStyle: {
+      width: "110px"
+    }
+  }, [_vm._v("Line Total")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "50px"
+    }
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "6"
+    }
+  }, [_c("strong", [_vm._v("Order Total")])]);
 }];
 render._withStripped = true;
 
@@ -89320,19 +89346,14 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fas fa-plus mr-1"
-  }), _vm._v(" Add Cable")])]), _vm._v(" "), _vm._l(_vm.form.items, function (line, idx) {
-    return _c("div", {
-      key: idx,
-      staticClass: "card mb-3 line-card"
-    }, [_c("div", {
-      staticClass: "card-body"
-    }, [_c("div", {
-      staticClass: "row"
-    }, [_c("div", {
-      staticClass: "col-md-3"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("PSU Brand")]), _vm._v(" "), _c("select", {
+  }), _vm._v(" Add Cable")])]), _vm._v(" "), _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-sm align-middle line-items-table"
+  }, [_vm._m(2), _vm._v(" "), _c("tbody", [_vm._l(_vm.form.items, function (line, idx) {
+    return [_c("tr", {
+      key: "line-".concat(idx)
+    }, [_c("td", [_c("select", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89367,11 +89388,7 @@ var render = function render() {
           value: b
         }
       }, [_vm._v(_vm._s(b))]);
-    })], 2)]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Cable Type")]), _vm._v(" "), _c("select", {
+    })], 2)]), _vm._v(" "), _c("td", [_c("select", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89415,11 +89432,7 @@ var render = function render() {
       attrs: {
         value: "12v2x6pcie"
       }
-    }, [_vm._v("12V-2x6 PCIe")])])]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Qty")]), _vm._v(" "), _c("input", {
+    }, [_vm._v("12V-2x6 PCIe")])])]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89443,11 +89456,7 @@ var render = function render() {
           return _vm.updateLineTotal(idx);
         }]
       }
-    })]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Wire Length (cm)")]), _vm._v(" "), _c("input", {
+    })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89469,11 +89478,7 @@ var render = function render() {
           _vm.$set(line, "wire_length_cm", $event.target.value);
         }
       }
-    })]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-2"
-    }, [_c("label", {
-      staticClass: "form-label small"
-    }, [_vm._v("Sleeve Length (cm)")]), _vm._v(" "), _c("input", {
+    })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
@@ -89495,38 +89500,14 @@ var render = function render() {
           _vm.$set(line, "sleeve_length_cm", $event.target.value);
         }
       }
-    })])]), _vm._v(" "), _c("div", {
-      staticClass: "row mt-2"
-    }, [_c("div", {
-      staticClass: "col-md-9"
-    }, [line.resolving ? _c("div", {
-      staticClass: "text-muted small"
-    }, [_c("i", {
-      staticClass: "fas fa-spinner fa-spin mr-1"
-    }), _vm._v(" Resolving BOM...")]) : line.components.length > 0 ? _c("div", {
-      staticClass: "small"
-    }, [_c("span", {
-      staticClass: "text-muted"
-    }, [_vm._v("Components:")]), _vm._v(" "), _vm._l(line.components, function (c, ci) {
-      return _c("span", {
-        key: ci,
-        staticClass: "badge badge-light border mr-1"
-      }, [_vm._v(_vm._s(c.item_name) + " x" + _vm._s(c.qty_per_cable))]);
-    })], 2) : _vm._e()]), _vm._v(" "), _c("div", {
-      staticClass: "col-md-3 text-right"
-    }, [_c("label", {
-      staticClass: "form-label small d-block"
-    }, [_vm._v("Unit Price (RM)")]), _vm._v(" "), _c("input", {
+    })]), _vm._v(" "), _c("td", [_c("input", {
       directives: [{
         name: "model",
         rawName: "v-model",
         value: line.unit_price,
         expression: "line.unit_price"
       }],
-      staticClass: "form-control d-inline-block",
-      staticStyle: {
-        width: "120px"
-      },
+      staticClass: "form-control",
       attrs: {
         type: "number",
         step: "0.01",
@@ -89543,12 +89524,14 @@ var render = function render() {
           return _vm.updateLineTotal(idx);
         }]
       }
-    })])]), _vm._v(" "), _c("div", {
-      staticClass: "text-right mt-2"
+    })]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
     }, [_c("span", {
-      staticClass: "font-weight-bold"
-    }, [_vm._v("Line Total: RM" + _vm._s(line.lineTotalDisplay))]), _vm._v(" "), _c("button", {
-      staticClass: "btn btn-sm btn-outline-danger ml-3",
+      staticClass: "font-weight-bold text-nowrap"
+    }, [_vm._v("RM" + _vm._s(line.lineTotalDisplay))])]), _vm._v(" "), _c("td", {
+      staticClass: "text-right"
+    }, [_c("button", {
+      staticClass: "btn btn-sm btn-outline-danger",
       attrs: {
         type: "button",
         disabled: _vm.form.items.length === 1
@@ -89560,10 +89543,33 @@ var render = function render() {
       }
     }, [_c("i", {
       staticClass: "fas fa-times"
-    })])])])]);
-  }), _vm._v(" "), _c("div", {
-    staticClass: "text-right mt-3 mb-2"
-  }, [_c("strong", [_vm._v("Order Total: RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
+    })])])]), _vm._v(" "), _c("tr", {
+      key: "bom-".concat(idx),
+      staticClass: "bom-row"
+    }, [_c("td", {
+      staticClass: "pt-0",
+      attrs: {
+        colspan: "8"
+      }
+    }, [line.resolving ? _c("div", {
+      staticClass: "text-muted small"
+    }, [_c("i", {
+      staticClass: "fas fa-spinner fa-spin mr-1"
+    }), _vm._v(" Resolving BOM...")]) : line.components.length > 0 ? _c("div", {
+      staticClass: "small"
+    }, [_c("span", {
+      staticClass: "text-muted"
+    }, [_vm._v("Components:")]), _vm._v(" "), _vm._l(line.components, function (c, ci) {
+      return _c("span", {
+        key: ci,
+        staticClass: "badge badge-light border mr-1"
+      }, [_vm._v(_vm._s(c.item_name) + " x" + _vm._s(c.qty_per_cable))]);
+    })], 2) : _vm._e()])])];
+  })], 2), _vm._v(" "), _c("tfoot", [_c("tr", [_vm._m(3), _vm._v(" "), _c("td", {
+    staticClass: "text-right"
+  }, [_c("strong", {
+    staticClass: "text-nowrap"
+  }, [_vm._v("RM" + _vm._s(_vm.orderTotal))])]), _vm._v(" "), _c("td")])])])]), _vm._v(" "), _vm.errors.length > 0 ? _c("div", {
     staticClass: "alert alert-danger mt-3"
   }, [_c("ul", {
     staticClass: "mb-0 pl-3"
@@ -89583,7 +89589,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Update Thread Order\n          ")])])], 2)])])], 1);
+  }), _vm._v(" Update Thread Order\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -89601,6 +89607,52 @@ var staticRenderFns = [function () {
   }, [_vm._v("Customer "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", [_c("tr", [_c("th", {
+    staticStyle: {
+      "min-width": "150px"
+    }
+  }, [_vm._v("PSU Brand")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      "min-width": "170px"
+    }
+  }, [_vm._v("Cable Type")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "90px"
+    }
+  }, [_vm._v("Qty")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "120px"
+    }
+  }, [_vm._v("Wire (cm)")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "120px"
+    }
+  }, [_vm._v("Sleeve (cm)")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "120px"
+    }
+  }, [_vm._v("Unit Price (RM)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right",
+    staticStyle: {
+      width: "110px"
+    }
+  }, [_vm._v("Line Total")]), _vm._v(" "), _c("th", {
+    staticStyle: {
+      width: "50px"
+    }
+  })])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("td", {
+    staticClass: "text-right",
+    attrs: {
+      colspan: "6"
+    }
+  }, [_c("strong", [_vm._v("Order Total")])]);
 }];
 render._withStripped = true;
 
@@ -98429,7 +98481,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.form-card[data-v-3032763c] { border-radius: 10px; border: none;\n}\n.form-label[data-v-3032763c] { font-weight: 600; color: #495057;\n}\n.line-card[data-v-3032763c] { background: #f8f9fa; border: 1px solid #eee;\n}\n", ""]);
+exports.push([module.i, "\n.form-card[data-v-3032763c] { border-radius: 10px; border: none;\n}\n.form-label[data-v-3032763c] { font-weight: 600; color: #495057;\n}\n.line-items-table th[data-v-3032763c] { font-weight: 600; color: #495057; font-size: 0.85rem;\n}\n.bom-row td[data-v-3032763c] { border-top: none;\n}\n", ""]);
 
 // exports
 
@@ -98448,7 +98500,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.form-card[data-v-5ca9d36c] { border-radius: 10px; border: none;\n}\n.form-label[data-v-5ca9d36c] { font-weight: 600; color: #495057;\n}\n.line-card[data-v-5ca9d36c] { background: #f8f9fa; border: 1px solid #eee;\n}\n", ""]);
+exports.push([module.i, "\n.form-card[data-v-5ca9d36c] { border-radius: 10px; border: none;\n}\n.form-label[data-v-5ca9d36c] { font-weight: 600; color: #495057;\n}\n.line-items-table th[data-v-5ca9d36c] { font-weight: 600; color: #495057; font-size: 0.85rem;\n}\n.bom-row td[data-v-5ca9d36c] { border-top: none;\n}\n", ""]);
 
 // exports
 
