@@ -11868,13 +11868,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../shared/SupplierOrderTabs.vue */ "./resources/js/components/shared/SupplierOrderTabs.vue");
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    SupplierOrderTabs: _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+  },
   data: function data() {
     return {
       masterSkus: [],
@@ -11922,7 +11927,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _context.n = 1;
               return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/master-sku', {
                 params: {
-                  per_page: 500
+                  per_page: 500,
+                  supplier_id: _this.$route.query.supplier_id || undefined
                 }
               });
             case 1:
@@ -12046,13 +12052,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../shared/SupplierOrderTabs.vue */ "./resources/js/components/shared/SupplierOrderTabs.vue");
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    SupplierOrderTabs: _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+  },
   data: function data() {
     return {
       masterSkus: [],
@@ -12060,6 +12071,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       orders: [],
       movementTypes: ['Inventory', 'Sales', 'Adjustment', 'Return'],
       movementId: '',
+      supplierId: null,
       form: {
         date: '',
         sku_code: '',
@@ -12188,6 +12200,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               masterSku = record.master_sku || record.masterSku;
               destination = record.destination;
               _this4.movementId = record.movement_id;
+              _this4.supplierId = masterSku ? masterSku.supplier_id : null;
               _this4.form = {
                 date: record.date ? record.date.split('T')[0].split(' ')[0] : '',
                 sku_code: masterSku ? masterSku.sku_code : '',
@@ -12277,12 +12290,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shared_PaginationControl_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../shared/PaginationControl.vue */ "./resources/js/components/shared/PaginationControl.vue");
 /* harmony import */ var _shared_SortableTh_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../shared/SortableTh.vue */ "./resources/js/components/shared/SortableTh.vue");
 /* harmony import */ var _mixins_sortablePagination__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../mixins/sortablePagination */ "./resources/js/mixins/sortablePagination.js");
+/* harmony import */ var _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../shared/SupplierOrderTabs.vue */ "./resources/js/components/shared/SupplierOrderTabs.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+
 
 
 
@@ -12300,7 +12315,8 @@ var EMPTY_FILTERS = {
   components: {
     ColumnSearchPanel: _shared_ColumnSearchPanel_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     PaginationControl: _shared_PaginationControl_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
-    SortableTh: _shared_SortableTh_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
+    SortableTh: _shared_SortableTh_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
+    SupplierOrderTabs: _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_6__["default"]
   },
   data: function data() {
     return {
@@ -12313,6 +12329,7 @@ var EMPTY_FILTERS = {
       filters: _objectSpread(_objectSpread({}, EMPTY_FILTERS), {}, {
         supplier_id: this.$route.query.supplier_id || ''
       }),
+      mainOrderId: this.$route.query.main_order_id || null,
       sortState: {
         key: 'date',
         dir: 'desc'
@@ -12352,6 +12369,12 @@ var EMPTY_FILTERS = {
           };
         })
       }];
+    },
+    createLink: function createLink() {
+      if (this.filters.supplier_id) {
+        return "/inventory-movements/create?supplier_id=".concat(this.filters.supplier_id, "&main_order_id=").concat(this.mainOrderId || '');
+      }
+      return '/inventory-movements/create';
     }
   },
   watch: {
@@ -12468,13 +12491,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../shared/SupplierOrderTabs.vue */ "./resources/js/components/shared/SupplierOrderTabs.vue");
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    SupplierOrderTabs: _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+  },
   data: function data() {
     return {
       suppliers: [],
@@ -12518,6 +12546,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   },
   mounted: function mounted() {
     this.fetchSuppliers();
+    if (this.$route.query.supplier_id) {
+      this.form.supplier_id = this.$route.query.supplier_id;
+    }
   },
   methods: {
     fetchSuppliers: function fetchSuppliers() {
@@ -12533,6 +12564,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 1:
               res = _context.v;
               _this.suppliers = res.data;
+              _this.onSupplierChange();
               _context.n = 3;
               break;
             case 2:
@@ -12602,13 +12634,18 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
 /* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../shared/SupplierOrderTabs.vue */ "./resources/js/components/shared/SupplierOrderTabs.vue");
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 
 
+
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    SupplierOrderTabs: _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_2__["default"]
+  },
   data: function data() {
     return {
       suppliers: [],
@@ -12765,12 +12802,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _shared_PaginationControl_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../shared/PaginationControl.vue */ "./resources/js/components/shared/PaginationControl.vue");
 /* harmony import */ var _shared_SortableTh_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../shared/SortableTh.vue */ "./resources/js/components/shared/SortableTh.vue");
 /* harmony import */ var _mixins_sortablePagination__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../mixins/sortablePagination */ "./resources/js/mixins/sortablePagination.js");
+/* harmony import */ var _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../shared/SupplierOrderTabs.vue */ "./resources/js/components/shared/SupplierOrderTabs.vue");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+
 
 
 
@@ -12787,7 +12826,8 @@ var EMPTY_FILTERS = {
   components: {
     ColumnSearchPanel: _shared_ColumnSearchPanel_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
     PaginationControl: _shared_PaginationControl_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
-    SortableTh: _shared_SortableTh_vue__WEBPACK_IMPORTED_MODULE_4__["default"]
+    SortableTh: _shared_SortableTh_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
+    SupplierOrderTabs: _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_6__["default"]
   },
   data: function data() {
     return {
@@ -12825,6 +12865,7 @@ var EMPTY_FILTERS = {
       filters: _objectSpread(_objectSpread({}, EMPTY_FILTERS), {}, {
         supplier_id: this.$route.query.supplier_id || ''
       }),
+      mainOrderId: this.$route.query.main_order_id || null,
       sortState: {
         key: 'created_at',
         dir: 'desc'
@@ -12859,6 +12900,12 @@ var EMPTY_FILTERS = {
         type: 'select',
         options: this.statusOptions
       }];
+    },
+    createLink: function createLink() {
+      if (this.filters.supplier_id) {
+        return "/master-sku/create?supplier_id=".concat(this.filters.supplier_id, "&main_order_id=").concat(this.mainOrderId || '');
+      }
+      return '/master-sku/create';
     }
   },
   watch: {
@@ -32883,6 +32930,15 @@ __webpack_require__.r(__webpack_exports__);
       type: String,
       required: true
     }
+  },
+  methods: {
+    goToOrder: function goToOrder() {
+      if (this.orderId) {
+        this.$router.push("/supplier-orders/view/".concat(this.orderId));
+      } else if (this.supplierId) {
+        this.$router.push("/supplier-orders?supplier_id=".concat(this.supplierId));
+      }
+    }
   }
 });
 
@@ -33719,8 +33775,13 @@ function toDatetimeLocal(value) {
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../shared/SupplierOrderTabs.vue */ "./resources/js/components/shared/SupplierOrderTabs.vue");
+
 
 /* harmony default export */ __webpack_exports__["default"] = ({
+  components: {
+    SupplierOrderTabs: _shared_SupplierOrderTabs_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
+  },
   data: function data() {
     return {
       orders: [],
@@ -33730,11 +33791,20 @@ __webpack_require__.r(__webpack_exports__);
   mounted: function mounted() {
     this.fetchOrders();
   },
+  watch: {
+    '$route.query.supplier_id': function $routeQuerySupplier_id() {
+      this.fetchOrders();
+    }
+  },
   methods: {
     fetchOrders: function fetchOrders() {
       var _this = this;
       this.loading = true;
-      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/supplier-orders/all').then(function (res) {
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/supplier-orders/all', {
+        params: {
+          supplier_id: this.$route.query.supplier_id
+        }
+      }).then(function (res) {
         _this.orders = res.data || [];
       })["finally"](function () {
         return _this.loading = false;
@@ -51825,7 +51895,13 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_c("div", {
+  }, [_c("supplier-order-tabs", {
+    attrs: {
+      "order-id": _vm.$route.query.main_order_id,
+      "supplier-id": _vm.$route.query.supplier_id,
+      "active-tab": "movement"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-header bg-primary text-white"
@@ -52142,7 +52218,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Save Movement\n          ")])])])])])]);
+  }), _vm._v(" Save Movement\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -52214,7 +52290,13 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_c("div", {
+  }, [_c("supplier-order-tabs", {
+    attrs: {
+      "order-id": _vm.$route.query.main_order_id,
+      "supplier-id": _vm.supplierId,
+      "active-tab": "movement"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-header bg-warning text-white"
@@ -52547,7 +52629,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Update Movement\n          ")])])])])])]);
+  }), _vm._v(" Update Movement\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -52619,12 +52701,18 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container-fluid my-4"
-  }, [_c("div", {
+  }, [_c("supplier-order-tabs", {
+    attrs: {
+      "order-id": _vm.mainOrderId,
+      "supplier-id": _vm.filters.supplier_id,
+      "active-tab": "movement"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between align-items-center mb-4"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-primary",
     attrs: {
-      to: "/inventory-movements/create"
+      to: _vm.createLink
     }
   }, [_c("i", {
     staticClass: "fas fa-plus mr-2"
@@ -52861,7 +52949,7 @@ var render = function render() {
       "page-change": _vm.onPageChange,
       "per-page-change": _vm.onPerPageChange
     }
-  })], 1)])]);
+  })], 1)])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -52970,7 +53058,13 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_c("div", {
+  }, [_c("supplier-order-tabs", {
+    attrs: {
+      "order-id": _vm.$route.query.main_order_id,
+      "supplier-id": _vm.form.supplier_id,
+      "active-tab": "inventory"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-header bg-primary text-white"
@@ -53194,7 +53288,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Create Master SKU\n          ")])])])])])]);
+  }), _vm._v(" Create Master SKU\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -53236,7 +53330,13 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container my-5"
-  }, [_c("div", {
+  }, [_c("supplier-order-tabs", {
+    attrs: {
+      "order-id": _vm.$route.query.main_order_id,
+      "supplier-id": _vm.form.supplier_id,
+      "active-tab": "inventory"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "card shadow-sm form-card"
   }, [_c("div", {
     staticClass: "card-header bg-warning text-white"
@@ -53517,7 +53617,7 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Update Master SKU\n          ")])])])])])]);
+  }), _vm._v(" Update Master SKU\n          ")])])])])])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -53557,12 +53657,18 @@ var render = function render() {
     _c = _vm._self._c;
   return _c("div", {
     staticClass: "container-fluid my-4"
-  }, [_c("div", {
+  }, [_c("supplier-order-tabs", {
+    attrs: {
+      "order-id": _vm.mainOrderId,
+      "supplier-id": _vm.filters.supplier_id,
+      "active-tab": "inventory"
+    }
+  }), _vm._v(" "), _c("div", {
     staticClass: "d-flex justify-content-between align-items-center mb-4"
   }, [_vm._m(0), _vm._v(" "), _c("router-link", {
     staticClass: "btn btn-primary",
     attrs: {
-      to: "/master-sku/create"
+      to: _vm.createLink
     }
   }, [_c("i", {
     staticClass: "fas fa-plus-circle mr-2"
@@ -53787,7 +53893,7 @@ var render = function render() {
       "page-change": _vm.onPageChange,
       "per-page-change": _vm.onPerPageChange
     }
-  })], 1)])]);
+  })], 1)])], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -86249,7 +86355,7 @@ __webpack_require__.r(__webpack_exports__);
 var render = function render() {
   var _vm = this,
     _c = _vm._self._c;
-  return _vm.orderId ? _c("ul", {
+  return _vm.orderId || _vm.supplierId ? _c("ul", {
     staticClass: "nav nav-pills supplier-order-tabs mb-3"
   }, [_c("li", {
     staticClass: "nav-item"
@@ -86262,9 +86368,7 @@ var render = function render() {
       type: "button"
     },
     on: {
-      click: function click($event) {
-        return _vm.$router.push("/supplier-orders/view/".concat(_vm.orderId));
-      }
+      click: _vm.goToOrder
     }
   }, [_vm._v("\n      Supplier Order\n    ")])]), _vm._v(" "), _c("li", {
     staticClass: "nav-item"
@@ -86279,7 +86383,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.$router.push("/master-sku?supplier_id=".concat(_vm.supplierId));
+        return _vm.$router.push("/master-sku?supplier_id=".concat(_vm.supplierId, "&main_order_id=").concat(_vm.orderId || ""));
       }
     }
   }, [_vm._v("\n      Inventory\n    ")])]), _vm._v(" "), _c("li", {
@@ -86295,7 +86399,7 @@ var render = function render() {
     },
     on: {
       click: function click($event) {
-        return _vm.$router.push("/inventory-movements?supplier_id=".concat(_vm.supplierId));
+        return _vm.$router.push("/inventory-movements?supplier_id=".concat(_vm.supplierId, "&main_order_id=").concat(_vm.orderId || ""));
       }
     }
   }, [_vm._v("\n      Movement\n    ")])])]) : _vm._e();
@@ -87862,7 +87966,19 @@ var render = function render() {
     }
   }, [_vm._v("\n        Create Main Order\n      ")])], 1), _vm._v(" "), _c("div", {
     staticClass: "card-body"
-  }, [_vm.loading ? _c("div", {
+  }, [_c("supplier-order-tabs", {
+    attrs: {
+      "supplier-id": _vm.$route.query.supplier_id,
+      "active-tab": "order"
+    }
+  }), _vm._v(" "), _vm.$route.query.supplier_id ? _c("div", {
+    staticClass: "alert alert-light border d-flex justify-content-between align-items-center"
+  }, [_c("span", [_vm._v("Filtered by supplier")]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-sm btn-outline-secondary",
+    attrs: {
+      to: "/supplier-orders"
+    }
+  }, [_vm._v("Clear filter")])], 1) : _vm._e(), _vm._v(" "), _vm.loading ? _c("div", {
     staticClass: "text-center py-5"
   }, [_c("div", {
     staticClass: "spinner-border text-primary",
@@ -87905,7 +88021,7 @@ var render = function render() {
     }, [_c("i", {
       staticClass: "fas fa-edit"
     })])], 1)])]);
-  })], 2)])])])])]);
+  })], 2)])])], 1)])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,

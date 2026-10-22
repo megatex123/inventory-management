@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <supplier-order-tabs :order-id="$route.query.main_order_id" :supplier-id="form.supplier_id" active-tab="inventory" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-primary text-white">
         <div class="d-flex justify-content-between align-items-center">
@@ -80,8 +82,10 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import SupplierOrderTabs from '../shared/SupplierOrderTabs.vue';
 
 export default {
+  components: { SupplierOrderTabs },
   data() {
     return {
       suppliers: [],
@@ -102,12 +106,16 @@ export default {
   },
   mounted() {
     this.fetchSuppliers();
+    if (this.$route.query.supplier_id) {
+      this.form.supplier_id = this.$route.query.supplier_id;
+    }
   },
   methods: {
     async fetchSuppliers() {
       try {
         const res = await axios.get('/api/suppliers/all');
         this.suppliers = res.data;
+        this.onSupplierChange();
       } catch (error) {
         console.error('Error fetching suppliers:', error);
         Swal.fire('Error!', 'Failed to load suppliers', 'error');

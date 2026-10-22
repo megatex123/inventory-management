@@ -1,11 +1,13 @@
 <template>
   <div class="container-fluid my-4">
+    <supplier-order-tabs :order-id="mainOrderId" :supplier-id="filters.supplier_id" active-tab="inventory" />
+
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="mb-1"><i class="fas fa-barcode text-primary mr-2"></i>Master SKU</h2>
         <p class="text-muted mb-0">Manage the master SKU catalog for raw inventory</p>
       </div>
-      <router-link to="/master-sku/create" class="btn btn-primary">
+      <router-link :to="createLink" class="btn btn-primary">
         <i class="fas fa-plus-circle mr-2"></i> Create New SKU
       </router-link>
     </div>
@@ -164,12 +166,13 @@ import ColumnSearchPanel from '../shared/ColumnSearchPanel.vue';
 import PaginationControl from '../shared/PaginationControl.vue';
 import SortableTh from '../shared/SortableTh.vue';
 import sortablePaginationMixin from '../../mixins/sortablePagination';
+import SupplierOrderTabs from '../shared/SupplierOrderTabs.vue';
 
 const EMPTY_FILTERS = { search: '', supplier_id: '', lkp_status_sku: '' };
 
 export default {
   mixins: [sortablePaginationMixin],
-  components: { ColumnSearchPanel, PaginationControl, SortableTh },
+  components: { ColumnSearchPanel, PaginationControl, SortableTh, SupplierOrderTabs },
   data() {
     return {
       items: [],
@@ -189,6 +192,7 @@ export default {
         { value: 8, label: 'Occupied' }
       ],
       filters: { ...EMPTY_FILTERS, supplier_id: this.$route.query.supplier_id || '' },
+      mainOrderId: this.$route.query.main_order_id || null,
       sortState: { key: 'created_at', dir: 'desc' },
       meta: { total: 0, per_page: 15, current_page: 1, last_page: 1 },
     };
@@ -200,7 +204,13 @@ export default {
         { key: 'supplier_id', label: 'Supplier', type: 'select', options: this.suppliers.map(s => ({ value: s.id, label: s.name })) },
         { key: 'lkp_status_sku', label: 'Status', type: 'select', options: this.statusOptions },
       ];
-    }
+    },
+    createLink() {
+      if (this.filters.supplier_id) {
+        return `/master-sku/create?supplier_id=${this.filters.supplier_id}&main_order_id=${this.mainOrderId || ''}`;
+      }
+      return '/master-sku/create';
+    },
   },
   watch: {
     filters: {

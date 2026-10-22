@@ -1,17 +1,17 @@
 <template>
-  <ul class="nav nav-pills supplier-order-tabs mb-3" v-if="orderId">
+  <ul class="nav nav-pills supplier-order-tabs mb-3" v-if="orderId || supplierId">
     <li class="nav-item">
-      <button type="button" class="nav-link" :class="{ active: activeTab === 'order' }" @click="$router.push(`/supplier-orders/view/${orderId}`)">
+      <button type="button" class="nav-link" :class="{ active: activeTab === 'order' }" @click="goToOrder">
         Supplier Order
       </button>
     </li>
     <li class="nav-item">
-      <button type="button" class="nav-link" :class="{ active: activeTab === 'inventory' }" :disabled="!supplierId" @click="$router.push(`/master-sku?supplier_id=${supplierId}`)">
+      <button type="button" class="nav-link" :class="{ active: activeTab === 'inventory' }" :disabled="!supplierId" @click="$router.push(`/master-sku?supplier_id=${supplierId}&main_order_id=${orderId || ''}`)">
         Inventory
       </button>
     </li>
     <li class="nav-item">
-      <button type="button" class="nav-link" :class="{ active: activeTab === 'movement' }" :disabled="!supplierId" @click="$router.push(`/inventory-movements?supplier_id=${supplierId}`)">
+      <button type="button" class="nav-link" :class="{ active: activeTab === 'movement' }" :disabled="!supplierId" @click="$router.push(`/inventory-movements?supplier_id=${supplierId}&main_order_id=${orderId || ''}`)">
         Movement
       </button>
     </li>
@@ -25,6 +25,15 @@ export default {
     supplierId: { type: [Number, String], default: null },
     // 'order' | 'inventory' | 'movement'
     activeTab: { type: String, required: true },
+  },
+  methods: {
+    goToOrder() {
+      if (this.orderId) {
+        this.$router.push(`/supplier-orders/view/${this.orderId}`);
+      } else if (this.supplierId) {
+        this.$router.push(`/supplier-orders?supplier_id=${this.supplierId}`);
+      }
+    },
   },
 };
 </script>

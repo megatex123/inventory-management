@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <supplier-order-tabs :order-id="$route.query.main_order_id" :supplier-id="form.supplier_id" active-tab="inventory" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-warning text-white">
         <div class="d-flex justify-content-between align-items-center">
@@ -101,8 +103,10 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import SupplierOrderTabs from '../shared/SupplierOrderTabs.vue';
 
 export default {
+  components: { SupplierOrderTabs },
   data() {
     return {
       suppliers: [],

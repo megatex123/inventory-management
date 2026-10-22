@@ -9,6 +9,13 @@
       </div>
 
       <div class="card-body">
+        <supplier-order-tabs :supplier-id="$route.query.supplier_id" active-tab="order" />
+
+        <div v-if="$route.query.supplier_id" class="alert alert-light border d-flex justify-content-between align-items-center">
+          <span>Filtered by supplier</span>
+          <router-link to="/supplier-orders" class="btn btn-sm btn-outline-secondary">Clear filter</router-link>
+        </div>
+
         <div v-if="loading" class="text-center py-5">
           <div class="spinner-border text-primary" role="status"></div>
         </div>
@@ -56,8 +63,10 @@
 
 <script>
 import axios from 'axios';
+import SupplierOrderTabs from '../shared/SupplierOrderTabs.vue';
 
 export default {
+  components: { SupplierOrderTabs },
   data() {
     return {
       orders: [],
@@ -67,10 +76,15 @@ export default {
   mounted() {
     this.fetchOrders();
   },
+  watch: {
+    '$route.query.supplier_id'() {
+      this.fetchOrders();
+    },
+  },
   methods: {
     fetchOrders() {
       this.loading = true;
-      axios.get('/api/supplier-orders/all')
+      axios.get('/api/supplier-orders/all', { params: { supplier_id: this.$route.query.supplier_id } })
         .then(res => {
           this.orders = res.data || [];
         })

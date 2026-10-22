@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <supplier-order-tabs :order-id="$route.query.main_order_id" :supplier-id="$route.query.supplier_id" active-tab="movement" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-primary text-white">
         <div class="d-flex justify-content-between align-items-center">
@@ -104,8 +106,10 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import SupplierOrderTabs from '../shared/SupplierOrderTabs.vue';
 
 export default {
+  components: { SupplierOrderTabs },
   data() {
     return {
       masterSkus: [],
@@ -141,7 +145,7 @@ export default {
   methods: {
     async fetchMasterSkus() {
       try {
-        const res = await axios.get('/api/master-sku', { params: { per_page: 500 } });
+        const res = await axios.get('/api/master-sku', { params: { per_page: 500, supplier_id: this.$route.query.supplier_id || undefined } });
         this.masterSkus = res.data.data || [];
       } catch (error) {
         console.error('Error fetching master SKUs:', error);

@@ -10,16 +10,24 @@ use Illuminate\Support\Facades\Validator;
 
 class SupplierOrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(
-            SupplierOrder::with('supplier')->orderByDesc('id')->paginate(15)
-        );
+        $query = SupplierOrder::with('supplier')->orderByDesc('id');
+        if ($request->filled('supplier_id')) {
+            $query->where('supplier_id', $request->supplier_id);
+        }
+
+        return response()->json($query->paginate(15));
     }
 
-    public function all()
+    public function all(Request $request)
     {
-        return response()->json(SupplierOrder::with('supplier')->orderByDesc('id')->get());
+        $query = SupplierOrder::with('supplier')->orderByDesc('id');
+        if ($request->filled('supplier_id')) {
+            $query->where('supplier_id', $request->supplier_id);
+        }
+
+        return response()->json($query->get());
     }
 
     public function show($id)

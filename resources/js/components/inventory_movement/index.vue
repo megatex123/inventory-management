@@ -1,11 +1,13 @@
 <template>
   <div class="container-fluid my-4">
+    <supplier-order-tabs :order-id="mainOrderId" :supplier-id="filters.supplier_id" active-tab="movement" />
+
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
         <h2 class="mb-1"><i class="fas fa-dolly text-primary mr-2"></i>Inventory Movement</h2>
         <p class="text-muted mb-0">Stock in/out log per SKU and destination</p>
       </div>
-      <router-link to="/inventory-movements/create" class="btn btn-primary">
+      <router-link :to="createLink" class="btn btn-primary">
         <i class="fas fa-plus mr-2"></i> Add Movement
       </router-link>
     </div>
@@ -165,12 +167,13 @@ import ColumnSearchPanel from '../shared/ColumnSearchPanel.vue';
 import PaginationControl from '../shared/PaginationControl.vue';
 import SortableTh from '../shared/SortableTh.vue';
 import sortablePaginationMixin from '../../mixins/sortablePagination';
+import SupplierOrderTabs from '../shared/SupplierOrderTabs.vue';
 
 const EMPTY_FILTERS = { search: '', destination_id: '', type: '', supplier_id: '' };
 
 export default {
   mixins: [sortablePaginationMixin],
-  components: { ColumnSearchPanel, PaginationControl, SortableTh },
+  components: { ColumnSearchPanel, PaginationControl, SortableTh, SupplierOrderTabs },
   data() {
     return {
       items: [],
@@ -180,6 +183,7 @@ export default {
       loading: true,
       showFilters: false,
       filters: { ...EMPTY_FILTERS, supplier_id: this.$route.query.supplier_id || '' },
+      mainOrderId: this.$route.query.main_order_id || null,
       sortState: { key: 'date', dir: 'desc' },
       meta: { total: 0, per_page: 15, current_page: 1, last_page: 1 },
     };
@@ -191,7 +195,13 @@ export default {
         { key: 'destination_id', label: 'Destination', type: 'select', options: this.destinations.map(d => ({ value: d.id, label: d.description })) },
         { key: 'type', label: 'Type', type: 'select', options: this.movementTypes.map(t => ({ value: t, label: t })) },
       ];
-    }
+    },
+    createLink() {
+      if (this.filters.supplier_id) {
+        return `/inventory-movements/create?supplier_id=${this.filters.supplier_id}&main_order_id=${this.mainOrderId || ''}`;
+      }
+      return '/inventory-movements/create';
+    },
   },
   watch: {
     filters: {

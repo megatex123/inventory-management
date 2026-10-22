@@ -1,5 +1,7 @@
 <template>
   <div class="container my-5">
+    <supplier-order-tabs :order-id="$route.query.main_order_id" :supplier-id="supplierId" active-tab="movement" />
+
     <div class="card shadow-sm form-card">
       <div class="card-header bg-warning text-white">
         <div class="d-flex justify-content-between align-items-center">
@@ -111,8 +113,10 @@
 <script>
 import axios from 'axios';
 import Swal from 'sweetalert2';
+import SupplierOrderTabs from '../shared/SupplierOrderTabs.vue';
 
 export default {
+  components: { SupplierOrderTabs },
   data() {
     return {
       masterSkus: [],
@@ -120,6 +124,7 @@ export default {
       orders: [],
       movementTypes: ['Inventory', 'Sales', 'Adjustment', 'Return'],
       movementId: '',
+      supplierId: null,
       form: {
         date: '',
         sku_code: '',
@@ -182,6 +187,7 @@ export default {
         const destination = record.destination;
 
         this.movementId = record.movement_id;
+        this.supplierId = masterSku ? masterSku.supplier_id : null;
         this.form = {
           date: record.date ? record.date.split('T')[0].split(' ')[0] : '',
           sku_code: masterSku ? masterSku.sku_code : '',
