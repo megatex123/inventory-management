@@ -100,6 +100,53 @@
         </form>
       </div>
     </div>
+
+    <div class="card shadow-sm form-card mt-4" v-if="$route.query.supplier_id">
+      <div class="card-header bg-light">
+        <h5 class="mb-0">Registered Movements for this Supplier</h5>
+      </div>
+      <div class="card-body p-0">
+        <div v-if="loadingMovements" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>
+        <div v-else class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="thead-light">
+              <tr>
+                <th>Movement ID</th>
+                <th>SKU</th>
+                <th>Item Name</th>
+                <th>Destination</th>
+                <th>Qty</th>
+                <th>Unit Cost (RM)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!supplierMovements.length">
+                <td colspan="7" class="text-center text-muted py-3">No movements registered yet for this supplier.</td>
+              </tr>
+              <tr v-for="m in supplierMovements" :key="m.id">
+                <td>{{ m.movement_id }}</td>
+                <td>{{ m.master_sku ? m.master_sku.sku_code : '-' }}</td>
+                <td>{{ m.item_name || '-' }}</td>
+                <td>{{ m.destination ? m.destination.description : '-' }}</td>
+                <td>{{ m.quantity }}</td>
+                <td>RM{{ parseFloat(m.unit_cost || 0).toFixed(4) }}</td>
+                <td>
+                  <div class="btn-group" role="group">
+                    <router-link :to="`/inventory-movements/edit/${m.id}?supplier_id=${$route.query.supplier_id}&main_order_id=${$route.query.main_order_id || ''}`" class="btn btn-sm btn-outline-primary mr-1" title="Edit">
+                      <i class="fas fa-edit"></i>
+                    </router-link>
+                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" @click="deleteMovement(m)">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -127,7 +174,9 @@ export default {
         unit_cost: ''
       },
       loading: false,
-      errors: []
+      errors: [],
+      supplierMovements: [],
+      loadingMovements: false,
     };
   },
   computed: {
@@ -141,8 +190,41 @@ export default {
     this.fetchMasterSkus();
     this.fetchDestinations();
     this.fetchOrders();
+    this.fetchSupplierMovements();
   },
   methods: {
+    async fetchSupplierMovements() {
+      const supplierId = this.$route.query.supplier_id;
+      if (!supplierId) return;
+      this.loadingMovements = true;
+      try {
+        const res = await axios.get('/api/inventory-movements', { params: { supplier_id: supplierId, per_page: 100 } });
+        this.supplierMovements = res.data.data || [];
+      } catch (error) {
+        console.error('Error fetching supplier movements:', error);
+      } finally {
+        this.loadingMovements = false;
+      }
+    },
+    deleteMovement(movement) {
+      Swal.fire({
+        title: 'Delete this movement?',
+        text: `${movement.movement_id} will be removed.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        axios.delete(`/api/inventory-movements/${movement.id}`)
+          .then(() => {
+            this.supplierMovements = this.supplierMovements.filter(m => m.id !== movement.id);
+            Swal.fire({ title: 'Deleted', icon: 'success', timer: 1200, showConfirmButton: false });
+          })
+          .catch(() => {
+            Swal.fire('Error!', 'Failed to delete movement', 'error');
+          });
+      });
+    },
     async fetchMasterSkus() {
       try {
         const res = await axios.get('/api/master-sku', { params: { per_page: 500, supplier_id: this.$route.query.supplier_id || undefined } });

@@ -93,11 +93,12 @@
                 <th>Cost (RM)</th>
                 <th>Current Stock</th>
                 <th>Min / Max</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="!supplierItems.length">
-                <td colspan="6" class="text-center text-muted py-3">No items registered yet for this supplier.</td>
+                <td colspan="7" class="text-center text-muted py-3">No items registered yet for this supplier.</td>
               </tr>
               <tr v-for="item in supplierItems" :key="item.id">
                 <td>{{ item.sku_code }}</td>
@@ -106,6 +107,16 @@
                 <td>RM{{ parseFloat(item.cost || 0).toFixed(2) }}</td>
                 <td>{{ item.current_stock ?? 0 }}</td>
                 <td>{{ item.min_stock ?? 0 }} / {{ item.max_stock ?? 0 }}</td>
+                <td>
+                  <div class="btn-group" role="group">
+                    <router-link :to="`/master-sku/edit/${item.id}?supplier_id=${form.supplier_id}&main_order_id=${$route.query.main_order_id || ''}`" class="btn btn-sm btn-outline-primary mr-1" title="Edit">
+                      <i class="fas fa-edit"></i>
+                    </router-link>
+                    <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" @click="deleteItem(item)">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -182,6 +193,25 @@ export default {
     onSupplierChange() {
       const supplier = this.suppliers.find(s => s.id == this.form.supplier_id);
       this.form.from = supplier ? (supplier.address || '') : '';
+    },
+    deleteItem(item) {
+      Swal.fire({
+        title: 'Delete this item?',
+        text: `${item.sku_code} will be removed.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+      }).then(result => {
+        if (!result.isConfirmed) return;
+        axios.delete(`/api/master-sku/${item.id}`)
+          .then(() => {
+            this.supplierItems = this.supplierItems.filter(i => i.id !== item.id);
+            Swal.fire({ title: 'Deleted', icon: 'success', timer: 1200, showConfirmButton: false });
+          })
+          .catch(() => {
+            Swal.fire('Error!', 'Failed to delete item', 'error');
+          });
+      });
     },
     submit() {
       this.loading = true;

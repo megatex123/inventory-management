@@ -11897,7 +11897,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         unit_cost: ''
       },
       loading: false,
-      errors: []
+      errors: [],
+      supplierMovements: [],
+      loadingMovements: false
     };
   },
   computed: {
@@ -11914,40 +11916,78 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     this.fetchMasterSkus();
     this.fetchDestinations();
     this.fetchOrders();
+    this.fetchSupplierMovements();
   },
   methods: {
-    fetchMasterSkus: function fetchMasterSkus() {
+    fetchSupplierMovements: function fetchSupplierMovements() {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-        var res, _t;
+        var supplierId, res, _t;
         return _regenerator().w(function (_context) {
           while (1) switch (_context.p = _context.n) {
             case 0:
-              _context.p = 0;
-              _context.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/master-sku', {
+              supplierId = _this.$route.query.supplier_id;
+              if (supplierId) {
+                _context.n = 1;
+                break;
+              }
+              return _context.a(2);
+            case 1:
+              _this.loadingMovements = true;
+              _context.p = 2;
+              _context.n = 3;
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/inventory-movements', {
                 params: {
-                  per_page: 500,
-                  supplier_id: _this.$route.query.supplier_id || undefined
+                  supplier_id: supplierId,
+                  per_page: 100
                 }
               });
-            case 1:
-              res = _context.v;
-              _this.masterSkus = res.data.data || [];
-              _context.n = 3;
-              break;
-            case 2:
-              _context.p = 2;
-              _t = _context.v;
-              console.error('Error fetching master SKUs:', _t);
             case 3:
+              res = _context.v;
+              _this.supplierMovements = res.data.data || [];
+              _context.n = 5;
+              break;
+            case 4:
+              _context.p = 4;
+              _t = _context.v;
+              console.error('Error fetching supplier movements:', _t);
+            case 5:
+              _context.p = 5;
+              _this.loadingMovements = false;
+              return _context.f(5);
+            case 6:
               return _context.a(2);
           }
-        }, _callee, null, [[0, 2]]);
+        }, _callee, null, [[2, 4, 5, 6]]);
       }))();
     },
-    fetchOrders: function fetchOrders() {
+    deleteMovement: function deleteMovement(movement) {
       var _this2 = this;
+      sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
+        title: 'Delete this movement?',
+        text: "".concat(movement.movement_id, " will be removed."),
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Delete'
+      }).then(function (result) {
+        if (!result.isConfirmed) return;
+        axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]("/api/inventory-movements/".concat(movement.id)).then(function () {
+          _this2.supplierMovements = _this2.supplierMovements.filter(function (m) {
+            return m.id !== movement.id;
+          });
+          sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
+            title: 'Deleted',
+            icon: 'success',
+            timer: 1200,
+            showConfirmButton: false
+          });
+        })["catch"](function () {
+          sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', 'Failed to delete movement', 'error');
+        });
+      });
+    },
+    fetchMasterSkus: function fetchMasterSkus() {
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
         var res, _t2;
         return _regenerator().w(function (_context2) {
@@ -11955,24 +11995,29 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context2.p = 0;
               _context2.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders');
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/master-sku', {
+                params: {
+                  per_page: 500,
+                  supplier_id: _this3.$route.query.supplier_id || undefined
+                }
+              });
             case 1:
               res = _context2.v;
-              _this2.orders = res.data || [];
+              _this3.masterSkus = res.data.data || [];
               _context2.n = 3;
               break;
             case 2:
               _context2.p = 2;
               _t2 = _context2.v;
-              console.error('Error fetching orders:', _t2);
+              console.error('Error fetching master SKUs:', _t2);
             case 3:
               return _context2.a(2);
           }
         }, _callee2, null, [[0, 2]]);
       }))();
     },
-    fetchDestinations: function fetchDestinations() {
-      var _this3 = this;
+    fetchOrders: function fetchOrders() {
+      var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
         var res, _t3;
         return _regenerator().w(function (_context3) {
@@ -11980,33 +12025,58 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 0:
               _context3.p = 0;
               _context3.n = 1;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/destinations');
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/orders');
             case 1:
               res = _context3.v;
-              _this3.destinations = res.data.data || [];
+              _this4.orders = res.data || [];
               _context3.n = 3;
               break;
             case 2:
               _context3.p = 2;
               _t3 = _context3.v;
-              console.error('Error fetching destinations:', _t3);
+              console.error('Error fetching orders:', _t3);
             case 3:
               return _context3.a(2);
           }
         }, _callee3, null, [[0, 2]]);
       }))();
     },
+    fetchDestinations: function fetchDestinations() {
+      var _this5 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
+        var res, _t4;
+        return _regenerator().w(function (_context4) {
+          while (1) switch (_context4.p = _context4.n) {
+            case 0:
+              _context4.p = 0;
+              _context4.n = 1;
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/destinations');
+            case 1:
+              res = _context4.v;
+              _this5.destinations = res.data.data || [];
+              _context4.n = 3;
+              break;
+            case 2:
+              _context4.p = 2;
+              _t4 = _context4.v;
+              console.error('Error fetching destinations:', _t4);
+            case 3:
+              return _context4.a(2);
+          }
+        }, _callee4, null, [[0, 2]]);
+      }))();
+    },
     onSkuChange: function onSkuChange() {
-      var _this4 = this;
+      var _this6 = this;
       var match = this.masterSkus.find(function (s) {
-        return s.sku_code === _this4.form.sku_code;
+        return s.sku_code === _this6.form.sku_code;
       });
       if (match && !this.form.item_name) {
         this.form.item_name = match.product_name || '';
       }
     },
     submit: function submit() {
-      var _this5 = this;
+      var _this7 = this;
       this.loading = true;
       this.errors = [];
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/inventory-movements', this.form).then(function () {
@@ -12017,21 +12087,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           timer: 1500,
           showConfirmButton: false
         }).then(function () {
-          return _this5.$router.push('/inventory-movements');
+          return _this7.$router.push('/inventory-movements');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this5.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this7.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this5.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to save movement');
+          _this7.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to save movement');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this5.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this7.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this5.loading = false;
+        _this7.loading = false;
       });
     }
   }
@@ -12634,8 +12704,33 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       });
       this.form.from = supplier ? supplier.address || '' : '';
     },
-    submit: function submit() {
+    deleteItem: function deleteItem(item) {
       var _this4 = this;
+      sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
+        title: 'Delete this item?',
+        text: "".concat(item.sku_code, " will be removed."),
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Delete'
+      }).then(function (result) {
+        if (!result.isConfirmed) return;
+        axios__WEBPACK_IMPORTED_MODULE_0___default.a["delete"]("/api/master-sku/".concat(item.id)).then(function () {
+          _this4.supplierItems = _this4.supplierItems.filter(function (i) {
+            return i.id !== item.id;
+          });
+          sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire({
+            title: 'Deleted',
+            icon: 'success',
+            timer: 1200,
+            showConfirmButton: false
+          });
+        })["catch"](function () {
+          sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', 'Failed to delete item', 'error');
+        });
+      });
+    },
+    submit: function submit() {
+      var _this5 = this;
       this.loading = true;
       this.errors = [];
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/master-sku', this.form).then(function (res) {
@@ -12648,21 +12743,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           timer: 2000,
           showConfirmButton: false
         }).then(function () {
-          return _this4.$router.push('/master-sku');
+          return _this5.$router.push('/master-sku');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this4.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this5.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this4.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create master SKU');
+          _this5.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create master SKU');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this4.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this5.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this4.loading = false;
+        _this5.loading = false;
       });
     }
   }
@@ -32964,13 +33059,6 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
-function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-
 /* harmony default export */ __webpack_exports__["default"] = ({
   props: {
     orderId: {
@@ -32987,11 +33075,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       required: true
     }
   },
-  data: function data() {
-    return {
-      navigating: false
-    };
-  },
   methods: {
     goToOrder: function goToOrder() {
       if (this.orderId) {
@@ -32999,78 +33082,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       } else if (this.supplierId) {
         this.$router.push("/supplier-orders?supplier_id=".concat(this.supplierId));
       }
-    },
-    // Same "open existing if found, else go to its create form pre-filled"
-    // pattern as OrderModuleTabs/ConsultationTabs -- an empty filtered list
-    // isn't a useful landing page, so skip straight to create when there's
-    // nothing yet for this supplier.
-    goToInventory: function goToInventory() {
-      var _this = this;
-      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-        var res, qs;
-        return _regenerator().w(function (_context) {
-          while (1) switch (_context.p = _context.n) {
-            case 0:
-              _this.navigating = true;
-              _context.p = 1;
-              _context.n = 2;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/master-sku', {
-                params: {
-                  supplier_id: _this.supplierId,
-                  per_page: 1
-                }
-              });
-            case 2:
-              res = _context.v;
-              qs = "supplier_id=".concat(_this.supplierId, "&main_order_id=").concat(_this.orderId || '');
-              if (res.data.meta && res.data.meta.total > 0) {
-                _this.$router.push("/master-sku?".concat(qs));
-              } else {
-                _this.$router.push("/master-sku/create?".concat(qs));
-              }
-            case 3:
-              _context.p = 3;
-              _this.navigating = false;
-              return _context.f(3);
-            case 4:
-              return _context.a(2);
-          }
-        }, _callee, null, [[1,, 3, 4]]);
-      }))();
-    },
-    goToMovement: function goToMovement() {
-      var _this2 = this;
-      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
-        var res, qs;
-        return _regenerator().w(function (_context2) {
-          while (1) switch (_context2.p = _context2.n) {
-            case 0:
-              _this2.navigating = true;
-              _context2.p = 1;
-              _context2.n = 2;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/inventory-movements', {
-                params: {
-                  supplier_id: _this2.supplierId,
-                  per_page: 1
-                }
-              });
-            case 2:
-              res = _context2.v;
-              qs = "supplier_id=".concat(_this2.supplierId, "&main_order_id=").concat(_this2.orderId || '');
-              if (res.data.meta && res.data.meta.total > 0) {
-                _this2.$router.push("/inventory-movements?".concat(qs));
-              } else {
-                _this2.$router.push("/inventory-movements/create?".concat(qs));
-              }
-            case 3:
-              _context2.p = 3;
-              _this2.navigating = false;
-              return _context2.f(3);
-            case 4:
-              return _context2.a(2);
-          }
-        }, _callee2, null, [[1,, 3, 4]]);
-      }))();
     }
   }
 });
@@ -52351,7 +52362,57 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Save Movement\n          ")])])])])])], 1);
+  }), _vm._v(" Save Movement\n          ")])])])])]), _vm._v(" "), _vm.$route.query.supplier_id ? _c("div", {
+    staticClass: "card shadow-sm form-card mt-4"
+  }, [_vm._m(6), _vm._v(" "), _c("div", {
+    staticClass: "card-body p-0"
+  }, [_vm.loadingMovements ? _c("div", {
+    staticClass: "text-center py-4"
+  }, [_c("div", {
+    staticClass: "spinner-border text-primary",
+    attrs: {
+      role: "status"
+    }
+  })]) : _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-sm mb-0"
+  }, [_vm._m(7), _vm._v(" "), _c("tbody", [!_vm.supplierMovements.length ? _c("tr", [_c("td", {
+    staticClass: "text-center text-muted py-3",
+    attrs: {
+      colspan: "7"
+    }
+  }, [_vm._v("No movements registered yet for this supplier.")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.supplierMovements, function (m) {
+    return _c("tr", {
+      key: m.id
+    }, [_c("td", [_vm._v(_vm._s(m.movement_id))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(m.master_sku ? m.master_sku.sku_code : "-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(m.item_name || "-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(m.destination ? m.destination.description : "-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(m.quantity))]), _vm._v(" "), _c("td", [_vm._v("RM" + _vm._s(parseFloat(m.unit_cost || 0).toFixed(4)))]), _vm._v(" "), _c("td", [_c("div", {
+      staticClass: "btn-group",
+      attrs: {
+        role: "group"
+      }
+    }, [_c("router-link", {
+      staticClass: "btn btn-sm btn-outline-primary mr-1",
+      attrs: {
+        to: "/inventory-movements/edit/".concat(m.id, "?supplier_id=").concat(_vm.$route.query.supplier_id, "&main_order_id=").concat(_vm.$route.query.main_order_id || ""),
+        title: "Edit"
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-edit"
+    })]), _vm._v(" "), _c("button", {
+      staticClass: "btn btn-sm btn-outline-danger",
+      attrs: {
+        type: "button",
+        title: "Delete"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.deleteMovement(m);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-trash"
+    })])], 1)])]);
+  })], 2)])])])]) : _vm._e()], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -52401,6 +52462,20 @@ var staticRenderFns = [function () {
   }, [_vm._v("Unit Cost (RM) "), _c("span", {
     staticClass: "text-danger"
   }, [_vm._v("*")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "card-header bg-light"
+  }, [_c("h5", {
+    staticClass: "mb-0"
+  }, [_vm._v("Registered Movements for this Supplier")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", {
+    staticClass: "thead-light"
+  }, [_c("tr", [_c("th", [_vm._v("Movement ID")]), _vm._v(" "), _c("th", [_vm._v("SKU")]), _vm._v(" "), _c("th", [_vm._v("Item Name")]), _vm._v(" "), _c("th", [_vm._v("Destination")]), _vm._v(" "), _c("th", [_vm._v("Qty")]), _vm._v(" "), _c("th", [_vm._v("Unit Cost (RM)")]), _vm._v(" "), _c("th", [_vm._v("Actions")])])]);
 }];
 render._withStripped = true;
 
@@ -53439,13 +53514,39 @@ var render = function render() {
   }, [_vm._m(3), _vm._v(" "), _c("tbody", [!_vm.supplierItems.length ? _c("tr", [_c("td", {
     staticClass: "text-center text-muted py-3",
     attrs: {
-      colspan: "6"
+      colspan: "7"
     }
   }, [_vm._v("No items registered yet for this supplier.")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.supplierItems, function (item) {
     var _item$current_stock, _item$min_stock, _item$max_stock;
     return _c("tr", {
       key: item.id
-    }, [_c("td", [_vm._v(_vm._s(item.sku_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.product_name || "-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.unit_type || "-"))]), _vm._v(" "), _c("td", [_vm._v("RM" + _vm._s(parseFloat(item.cost || 0).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((_item$current_stock = item.current_stock) !== null && _item$current_stock !== void 0 ? _item$current_stock : 0))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((_item$min_stock = item.min_stock) !== null && _item$min_stock !== void 0 ? _item$min_stock : 0) + " / " + _vm._s((_item$max_stock = item.max_stock) !== null && _item$max_stock !== void 0 ? _item$max_stock : 0))])]);
+    }, [_c("td", [_vm._v(_vm._s(item.sku_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.product_name || "-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.unit_type || "-"))]), _vm._v(" "), _c("td", [_vm._v("RM" + _vm._s(parseFloat(item.cost || 0).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((_item$current_stock = item.current_stock) !== null && _item$current_stock !== void 0 ? _item$current_stock : 0))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((_item$min_stock = item.min_stock) !== null && _item$min_stock !== void 0 ? _item$min_stock : 0) + " / " + _vm._s((_item$max_stock = item.max_stock) !== null && _item$max_stock !== void 0 ? _item$max_stock : 0))]), _vm._v(" "), _c("td", [_c("div", {
+      staticClass: "btn-group",
+      attrs: {
+        role: "group"
+      }
+    }, [_c("router-link", {
+      staticClass: "btn btn-sm btn-outline-primary mr-1",
+      attrs: {
+        to: "/master-sku/edit/".concat(item.id, "?supplier_id=").concat(_vm.form.supplier_id, "&main_order_id=").concat(_vm.$route.query.main_order_id || ""),
+        title: "Edit"
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-edit"
+    })]), _vm._v(" "), _c("button", {
+      staticClass: "btn btn-sm btn-outline-danger",
+      attrs: {
+        type: "button",
+        title: "Delete"
+      },
+      on: {
+        click: function click($event) {
+          return _vm.deleteItem(item);
+        }
+      }
+    }, [_c("i", {
+      staticClass: "fas fa-trash"
+    })])], 1)])]);
   })], 2)])])])]) : _vm._e()], 1);
 };
 var staticRenderFns = [function () {
@@ -53479,7 +53580,7 @@ var staticRenderFns = [function () {
     _c = _vm._self._c;
   return _c("thead", {
     staticClass: "thead-light"
-  }, [_c("tr", [_c("th", [_vm._v("SKU Code")]), _vm._v(" "), _c("th", [_vm._v("Item Name")]), _vm._v(" "), _c("th", [_vm._v("Unit Type")]), _vm._v(" "), _c("th", [_vm._v("Cost (RM)")]), _vm._v(" "), _c("th", [_vm._v("Current Stock")]), _vm._v(" "), _c("th", [_vm._v("Min / Max")])])]);
+  }, [_c("tr", [_c("th", [_vm._v("SKU Code")]), _vm._v(" "), _c("th", [_vm._v("Item Name")]), _vm._v(" "), _c("th", [_vm._v("Unit Type")]), _vm._v(" "), _c("th", [_vm._v("Cost (RM)")]), _vm._v(" "), _c("th", [_vm._v("Current Stock")]), _vm._v(" "), _c("th", [_vm._v("Min / Max")]), _vm._v(" "), _c("th", [_vm._v("Actions")])])]);
 }];
 render._withStripped = true;
 
@@ -86551,10 +86652,12 @@ var render = function render() {
     },
     attrs: {
       type: "button",
-      disabled: !_vm.supplierId || _vm.navigating
+      disabled: !_vm.supplierId
     },
     on: {
-      click: _vm.goToInventory
+      click: function click($event) {
+        return _vm.$router.push("/master-sku/create?supplier_id=".concat(_vm.supplierId, "&main_order_id=").concat(_vm.orderId || ""));
+      }
     }
   }, [_vm._v("\n      Inventory\n    ")])]), _vm._v(" "), _c("li", {
     staticClass: "nav-item"
@@ -86565,10 +86668,12 @@ var render = function render() {
     },
     attrs: {
       type: "button",
-      disabled: !_vm.supplierId || _vm.navigating
+      disabled: !_vm.supplierId
     },
     on: {
-      click: _vm.goToMovement
+      click: function click($event) {
+        return _vm.$router.push("/inventory-movements/create?supplier_id=".concat(_vm.supplierId, "&main_order_id=").concat(_vm.orderId || ""));
+      }
     }
   }, [_vm._v("\n      Movement\n    ")])])]) : _vm._e();
 };
