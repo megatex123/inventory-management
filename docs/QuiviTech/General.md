@@ -30,6 +30,7 @@ One note per connected module in [[Workflow]], in flow order:
 - [[Customer-Progress]] — staff status updates
 - [[Product-Warranty]] — per-serial warranty registry; standalone CRUD page removed 2026-07-20, backend retained as a QuiviCare dependency
 - [[Inventory-Movement]] — spare-parts catalog and stock ledger
+- [[Main-Order]] — supplier purchase-order hub (Supplier Order / Inventory / Movement tabs, 2026-10-22)
 - [[QuiviMerch]] — merch store (2026-07-15)
 - [[QuiviPlus]] — paid add-on services (2026-07-15)
 - [[QuiviThread]] — custom sleeved-cable BOM configurator (2026-07-15)
