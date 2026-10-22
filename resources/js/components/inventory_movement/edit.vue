@@ -29,7 +29,7 @@
             <div class="col-md-4">
               <div class="form-group">
                 <label class="form-label">SKU Code <span class="text-danger">*</span></label>
-                <input type="text" v-model="form.sku_code" class="form-control" list="sku-suggestions" required maxlength="50" @change="onSkuChange">
+                <input type="text" v-model="form.sku_code" class="form-control" list="sku-suggestions" required maxlength="50" @input="onSkuChange" @change="onSkuChange">
                 <datalist id="sku-suggestions">
                   <option v-for="s in masterSkus" :key="s.id" :value="s.sku_code"></option>
                 </datalist>
@@ -38,7 +38,10 @@
             <div class="col-md-4">
               <div class="form-group">
                 <label class="form-label">Item Name</label>
-                <input type="text" v-model="form.item_name" class="form-control" maxlength="191">
+                <div class="form-control-plaintext bg-light p-2 rounded">
+                  <span v-if="form.item_name">{{ form.item_name }}</span>
+                  <span v-else class="text-muted">Set automatically from the SKU's inventory record</span>
+                </div>
               </div>
             </div>
           </div>
@@ -207,9 +210,7 @@ export default {
     },
     onSkuChange() {
       const match = this.masterSkus.find(s => s.sku_code === this.form.sku_code);
-      if (match && !this.form.item_name) {
-        this.form.item_name = match.product_name || '';
-      }
+      this.form.item_name = match ? (match.product_name || '') : '';
     },
     submit() {
       this.loading = true;

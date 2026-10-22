@@ -12071,9 +12071,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var match = this.masterSkus.find(function (s) {
         return s.sku_code === _this6.form.sku_code;
       });
-      if (match && !this.form.item_name) {
-        this.form.item_name = match.product_name || '';
-      }
+      this.form.item_name = match ? match.product_name || '' : '';
     },
     submit: function submit() {
       var _this7 = this;
@@ -12305,9 +12303,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var match = this.masterSkus.find(function (s) {
         return s.sku_code === _this5.form.sku_code;
       });
-      if (match && !this.form.item_name) {
-        this.form.item_name = match.product_name || '';
-      }
+      this.form.item_name = match ? match.product_name || '' : '';
     },
     submit: function submit() {
       var _this6 = this;
@@ -52117,11 +52113,11 @@ var render = function render() {
       value: _vm.form.sku_code
     },
     on: {
-      change: _vm.onSkuChange,
-      input: function input($event) {
+      input: [function ($event) {
         if ($event.target.composing) return;
         _vm.$set(_vm.form, "sku_code", $event.target.value);
-      }
+      }, _vm.onSkuChange],
+      change: _vm.onSkuChange
     }
   }), _vm._v(" "), _c("datalist", {
     attrs: {
@@ -52142,28 +52138,11 @@ var render = function render() {
     staticClass: "form-group"
   }, [_c("label", {
     staticClass: "form-label"
-  }, [_vm._v("Item Name")]), _vm._v(" "), _c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.form.item_name,
-      expression: "form.item_name"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      maxlength: "191"
-    },
-    domProps: {
-      value: _vm.form.item_name
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.form, "item_name", $event.target.value);
-      }
-    }
-  })])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Item Name")]), _vm._v(" "), _c("div", {
+    staticClass: "form-control-plaintext bg-light p-2 rounded"
+  }, [_vm.form.item_name ? _c("span", [_vm._v(_vm._s(_vm.form.item_name))]) : _c("span", {
+    staticClass: "text-muted"
+  }, [_vm._v("Set automatically from the SKU's inventory record")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-4"
@@ -52595,11 +52574,11 @@ var render = function render() {
       value: _vm.form.sku_code
     },
     on: {
-      change: _vm.onSkuChange,
-      input: function input($event) {
+      input: [function ($event) {
         if ($event.target.composing) return;
         _vm.$set(_vm.form, "sku_code", $event.target.value);
-      }
+      }, _vm.onSkuChange],
+      change: _vm.onSkuChange
     }
   }), _vm._v(" "), _c("datalist", {
     attrs: {
@@ -52618,28 +52597,11 @@ var render = function render() {
     staticClass: "form-group"
   }, [_c("label", {
     staticClass: "form-label"
-  }, [_vm._v("Item Name")]), _vm._v(" "), _c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.form.item_name,
-      expression: "form.item_name"
-    }],
-    staticClass: "form-control",
-    attrs: {
-      type: "text",
-      maxlength: "191"
-    },
-    domProps: {
-      value: _vm.form.item_name
-    },
-    on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.form, "item_name", $event.target.value);
-      }
-    }
-  })])])]), _vm._v(" "), _c("div", {
+  }, [_vm._v("Item Name")]), _vm._v(" "), _c("div", {
+    staticClass: "form-control-plaintext bg-light p-2 rounded"
+  }, [_vm.form.item_name ? _c("span", [_vm._v(_vm._s(_vm.form.item_name))]) : _c("span", {
+    staticClass: "text-muted"
+  }, [_vm._v("Set automatically from the SKU's inventory record")])])])])]), _vm._v(" "), _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-4"
