@@ -76,6 +76,42 @@
         </form>
       </div>
     </div>
+
+    <div class="card shadow-sm form-card mt-4" v-if="form.supplier_id">
+      <div class="card-header bg-light">
+        <h5 class="mb-0">Registered Items for this Supplier</h5>
+      </div>
+      <div class="card-body p-0">
+        <div v-if="loadingItems" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></div>
+        <div v-else class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="thead-light">
+              <tr>
+                <th>SKU Code</th>
+                <th>Item Name</th>
+                <th>Unit Type</th>
+                <th>Cost (RM)</th>
+                <th>Current Stock</th>
+                <th>Min / Max</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!supplierItems.length">
+                <td colspan="6" class="text-center text-muted py-3">No items registered yet for this supplier.</td>
+              </tr>
+              <tr v-for="item in supplierItems" :key="item.id">
+                <td>{{ item.sku_code }}</td>
+                <td>{{ item.product_name || '-' }}</td>
+                <td>{{ item.unit_type || '-' }}</td>
+                <td>RM{{ parseFloat(item.cost || 0).toFixed(2) }}</td>
+                <td>{{ item.current_stock ?? 0 }}</td>
+                <td>{{ item.min_stock ?? 0 }} / {{ item.max_stock ?? 0 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -101,8 +137,15 @@ export default {
       ],
       form: { product_name: '', supplier_id: '', from: '', cost: '', unit_type: '', lkp_status_sku: 1, new_stock: '' },
       loading: false,
-      errors: []
+      errors: [],
+      supplierItems: [],
+      loadingItems: false,
     };
+  },
+  watch: {
+    'form.supplier_id'(id) {
+      this.fetchSupplierItems(id);
+    },
   },
   mounted() {
     this.fetchSuppliers();
@@ -119,6 +162,21 @@ export default {
       } catch (error) {
         console.error('Error fetching suppliers:', error);
         Swal.fire('Error!', 'Failed to load suppliers', 'error');
+      }
+    },
+    async fetchSupplierItems(supplierId) {
+      if (!supplierId) {
+        this.supplierItems = [];
+        return;
+      }
+      this.loadingItems = true;
+      try {
+        const res = await axios.get('/api/master-sku', { params: { supplier_id: supplierId, per_page: 100 } });
+        this.supplierItems = res.data.data || [];
+      } catch (error) {
+        console.error('Error fetching supplier items:', error);
+      } finally {
+        this.loadingItems = false;
       }
     },
     onSupplierChange() {

@@ -12541,8 +12541,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         new_stock: ''
       },
       loading: false,
-      errors: []
+      errors: [],
+      supplierItems: [],
+      loadingItems: false
     };
+  },
+  watch: {
+    'form.supplier_id': function formSupplier_id(id) {
+      this.fetchSupplierItems(id);
+    }
   },
   mounted: function mounted() {
     this.fetchSuppliers();
@@ -12578,15 +12585,57 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }, _callee, null, [[0, 2]]);
       }))();
     },
-    onSupplierChange: function onSupplierChange() {
+    fetchSupplierItems: function fetchSupplierItems(supplierId) {
       var _this2 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+        var res, _t2;
+        return _regenerator().w(function (_context2) {
+          while (1) switch (_context2.p = _context2.n) {
+            case 0:
+              if (supplierId) {
+                _context2.n = 1;
+                break;
+              }
+              _this2.supplierItems = [];
+              return _context2.a(2);
+            case 1:
+              _this2.loadingItems = true;
+              _context2.p = 2;
+              _context2.n = 3;
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/master-sku', {
+                params: {
+                  supplier_id: supplierId,
+                  per_page: 100
+                }
+              });
+            case 3:
+              res = _context2.v;
+              _this2.supplierItems = res.data.data || [];
+              _context2.n = 5;
+              break;
+            case 4:
+              _context2.p = 4;
+              _t2 = _context2.v;
+              console.error('Error fetching supplier items:', _t2);
+            case 5:
+              _context2.p = 5;
+              _this2.loadingItems = false;
+              return _context2.f(5);
+            case 6:
+              return _context2.a(2);
+          }
+        }, _callee2, null, [[2, 4, 5, 6]]);
+      }))();
+    },
+    onSupplierChange: function onSupplierChange() {
+      var _this3 = this;
       var supplier = this.suppliers.find(function (s) {
-        return s.id == _this2.form.supplier_id;
+        return s.id == _this3.form.supplier_id;
       });
       this.form.from = supplier ? supplier.address || '' : '';
     },
     submit: function submit() {
-      var _this3 = this;
+      var _this4 = this;
       this.loading = true;
       this.errors = [];
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/master-sku', this.form).then(function (res) {
@@ -12599,21 +12648,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           timer: 2000,
           showConfirmButton: false
         }).then(function () {
-          return _this3.$router.push('/master-sku');
+          return _this4.$router.push('/master-sku');
         });
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
           for (var field in validationErrors) {
-            _this3.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
+            _this4.errors.push("".concat(field, ": ").concat(validationErrors[field].join(', ')));
           }
         } else {
           var _error$response;
-          _this3.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create master SKU');
+          _this4.errors.push(((_error$response = error.response) === null || _error$response === void 0 || (_error$response = _error$response.data) === null || _error$response === void 0 ? void 0 : _error$response.message) || 'Failed to create master SKU');
         }
-        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this3.errors.join('<br>'), 'error');
+        sweetalert2__WEBPACK_IMPORTED_MODULE_1___default.a.fire('Error!', _this4.errors.join('<br>'), 'error');
       })["finally"](function () {
-        _this3.loading = false;
+        _this4.loading = false;
       });
     }
   }
@@ -53372,7 +53421,32 @@ var render = function render() {
     staticClass: "spinner-border spinner-border-sm mr-2"
   }) : _c("i", {
     staticClass: "fas fa-save mr-2"
-  }), _vm._v(" Create Master SKU\n          ")])])])])])], 1);
+  }), _vm._v(" Create Master SKU\n          ")])])])])]), _vm._v(" "), _vm.form.supplier_id ? _c("div", {
+    staticClass: "card shadow-sm form-card mt-4"
+  }, [_vm._m(2), _vm._v(" "), _c("div", {
+    staticClass: "card-body p-0"
+  }, [_vm.loadingItems ? _c("div", {
+    staticClass: "text-center py-4"
+  }, [_c("div", {
+    staticClass: "spinner-border text-primary",
+    attrs: {
+      role: "status"
+    }
+  })]) : _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-sm mb-0"
+  }, [_vm._m(3), _vm._v(" "), _c("tbody", [!_vm.supplierItems.length ? _c("tr", [_c("td", {
+    staticClass: "text-center text-muted py-3",
+    attrs: {
+      colspan: "6"
+    }
+  }, [_vm._v("No items registered yet for this supplier.")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.supplierItems, function (item) {
+    var _item$current_stock, _item$min_stock, _item$max_stock;
+    return _c("tr", {
+      key: item.id
+    }, [_c("td", [_vm._v(_vm._s(item.sku_code))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.product_name || "-"))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(item.unit_type || "-"))]), _vm._v(" "), _c("td", [_vm._v("RM" + _vm._s(parseFloat(item.cost || 0).toFixed(2)))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((_item$current_stock = item.current_stock) !== null && _item$current_stock !== void 0 ? _item$current_stock : 0))]), _vm._v(" "), _c("td", [_vm._v(_vm._s((_item$min_stock = item.min_stock) !== null && _item$min_stock !== void 0 ? _item$min_stock : 0) + " / " + _vm._s((_item$max_stock = item.max_stock) !== null && _item$max_stock !== void 0 ? _item$max_stock : 0))])]);
+  })], 2)])])])]) : _vm._e()], 1);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -53392,6 +53466,20 @@ var staticRenderFns = [function () {
   }, [_vm._v("SKU Code")]), _vm._v(" "), _c("div", {
     staticClass: "form-control-plaintext bg-light p-2 rounded text-muted"
   }, [_vm._v("\n                Auto-generated on save (QV-MSKU-000001, ...)\n              ")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "card-header bg-light"
+  }, [_c("h5", {
+    staticClass: "mb-0"
+  }, [_vm._v("Registered Items for this Supplier")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", {
+    staticClass: "thead-light"
+  }, [_c("tr", [_c("th", [_vm._v("SKU Code")]), _vm._v(" "), _c("th", [_vm._v("Item Name")]), _vm._v(" "), _c("th", [_vm._v("Unit Type")]), _vm._v(" "), _c("th", [_vm._v("Cost (RM)")]), _vm._v(" "), _c("th", [_vm._v("Current Stock")]), _vm._v(" "), _c("th", [_vm._v("Min / Max")])])]);
 }];
 render._withStripped = true;
 
