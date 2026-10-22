@@ -6,12 +6,12 @@
       </button>
     </li>
     <li class="nav-item">
-      <button type="button" class="nav-link" :class="{ active: activeTab === 'inventory' }" :disabled="!supplierId" @click="$router.push(`/master-sku?supplier_id=${supplierId}&main_order_id=${orderId || ''}`)">
+      <button type="button" class="nav-link" :class="{ active: activeTab === 'inventory' }" :disabled="!supplierId || navigating" @click="goToInventory">
         Inventory
       </button>
     </li>
     <li class="nav-item">
-      <button type="button" class="nav-link" :class="{ active: activeTab === 'movement' }" :disabled="!supplierId" @click="$router.push(`/inventory-movements?supplier_id=${supplierId}&main_order_id=${orderId || ''}`)">
+      <button type="button" class="nav-link" :class="{ active: activeTab === 'movement' }" :disabled="!supplierId || navigating" @click="goToMovement">
         Movement
       </button>
     </li>
@@ -19,6 +19,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   props: {
     orderId: { type: [Number, String], default: null },
@@ -26,12 +28,47 @@ export default {
     // 'order' | 'inventory' | 'movement'
     activeTab: { type: String, required: true },
   },
+  data() {
+    return { navigating: false };
+  },
   methods: {
     goToOrder() {
       if (this.orderId) {
         this.$router.push(`/supplier-orders/view/${this.orderId}`);
       } else if (this.supplierId) {
         this.$router.push(`/supplier-orders?supplier_id=${this.supplierId}`);
+      }
+    },
+    // Same "open existing if found, else go to its create form pre-filled"
+    // pattern as OrderModuleTabs/ConsultationTabs -- an empty filtered list
+    // isn't a useful landing page, so skip straight to create when there's
+    // nothing yet for this supplier.
+    async goToInventory() {
+      this.navigating = true;
+      try {
+        const res = await axios.get('/api/master-sku', { params: { supplier_id: this.supplierId, per_page: 1 } });
+        const qs = `supplier_id=${this.supplierId}&main_order_id=${this.orderId || ''}`;
+        if (res.data.meta && res.data.meta.total > 0) {
+          this.$router.push(`/master-sku?${qs}`);
+        } else {
+          this.$router.push(`/master-sku/create?${qs}`);
+        }
+      } finally {
+        this.navigating = false;
+      }
+    },
+    async goToMovement() {
+      this.navigating = true;
+      try {
+        const res = await axios.get('/api/inventory-movements', { params: { supplier_id: this.supplierId, per_page: 1 } });
+        const qs = `supplier_id=${this.supplierId}&main_order_id=${this.orderId || ''}`;
+        if (res.data.meta && res.data.meta.total > 0) {
+          this.$router.push(`/inventory-movements?${qs}`);
+        } else {
+          this.$router.push(`/inventory-movements/create?${qs}`);
+        }
+      } finally {
+        this.navigating = false;
       }
     },
   },
