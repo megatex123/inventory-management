@@ -19,12 +19,18 @@ class MasterSku extends Model {
         'cost',
         'unit_type',
         'lkp_status_sku',
+        'current_stock',
+        'min_stock',
+        'max_stock',
     ];
 
     protected $casts = [
         'supplier_id' => 'integer',
         'product_raw_id' => 'integer',
         'lkp_status_sku' => 'integer',
+        'current_stock' => 'integer',
+        'min_stock' => 'integer',
+        'max_stock' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',

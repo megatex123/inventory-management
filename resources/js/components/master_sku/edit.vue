@@ -55,6 +55,33 @@
             </div>
           </div>
 
+          <hr>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label">Current Stock</label>
+                <div class="form-control-plaintext bg-light p-2 rounded">{{ currentStock }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label">Min Stock (alert)</label>
+                <div class="form-control-plaintext bg-light p-2 rounded">{{ minStock }}</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label">Max Stock</label>
+                <div class="form-control-plaintext bg-light p-2 rounded">{{ maxStock }}</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Add New Stock</label>
+            <input type="number" min="0" v-model="form.new_stock" class="form-control">
+            <small class="text-muted d-block mt-1">Adds to current stock and recalculates max/min automatically.</small>
+          </div>
+
           <div v-if="errors.length > 0" class="alert alert-danger mt-3">
             <ul class="mb-0 pl-3"><li v-for="error in errors" :key="error">{{ error }}</li></ul>
           </div>
@@ -89,7 +116,10 @@ export default {
         { value: 7, label: 'Archived' },
         { value: 8, label: 'Occupied' }
       ],
-      form: { sku_code: '', product_name: '', supplier_id: '', from: '', cost: '', unit_type: '', lkp_status_sku: 1 },
+      form: { sku_code: '', product_name: '', supplier_id: '', from: '', cost: '', unit_type: '', lkp_status_sku: 1, new_stock: '' },
+      currentStock: 0,
+      minStock: 0,
+      maxStock: 0,
       loading: false,
       loadingData: true,
       errors: []
@@ -113,8 +143,12 @@ export default {
           from: record.from,
           cost: record.cost,
           unit_type: record.unit_type,
-          lkp_status_sku: Number(record.lkp_status_sku ?? 1)
+          lkp_status_sku: Number(record.lkp_status_sku ?? 1),
+          new_stock: ''
         };
+        this.currentStock = record.current_stock || 0;
+        this.minStock = record.min_stock || 0;
+        this.maxStock = record.max_stock || 0;
       } catch (error) {
         console.error('Error fetching master SKU:', error);
         Swal.fire('Error!', 'Failed to load master SKU', 'error').then(() => this.$router.push('/master-sku'));

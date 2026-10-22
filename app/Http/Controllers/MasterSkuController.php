@@ -102,6 +102,7 @@ class MasterSkuController extends Controller
             'cost' => 'nullable|numeric|min:0',
             'unit_type' => 'nullable|string|max:50',
             'lkp_status_sku' => 'nullable|integer|between:1,8',
+            'new_stock' => 'nullable|integer|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -114,6 +115,14 @@ class MasterSkuController extends Controller
             // QV-MSKU-000001, QV-MSKU-000002, ... (see BusinessId::next()).
             $skuCode = \App\Support\BusinessId::next('master_sku', 'sku_code', 'QV-MSKU-', 6);
 
+            // current_stock starts at 0, so on create new_stock IS the
+            // opening stock -- max_stock = new_stock + current_stock (0),
+            // min_stock = 1/4 of max_stock (low-stock alert threshold).
+            $newStock = (int) ($request->new_stock ?? 0);
+            $currentStock = $newStock;
+            $maxStock = $newStock;
+            $minStock = (int) ceil($maxStock / 4);
+
             $masterSku = MasterSku::create([
                 'sku_code' => $skuCode,
                 'product_name' => $request->product_name,
@@ -123,6 +132,9 @@ class MasterSkuController extends Controller
                 'cost' => $request->cost,
                 'unit_type' => $request->unit_type,
                 'lkp_status_sku' => $request->lkp_status_sku ?? 1,
+                'current_stock' => $currentStock,
+                'min_stock' => $minStock,
+                'max_stock' => $maxStock,
             ]);
 
             DB::commit();
@@ -155,6 +167,7 @@ class MasterSkuController extends Controller
             'cost' => 'nullable|numeric|min:0',
             'unit_type' => 'nullable|string|max:50',
             'lkp_status_sku' => 'nullable|integer|between:1,8',
+            'new_stock' => 'nullable|integer|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -162,9 +175,22 @@ class MasterSkuController extends Controller
         }
 
         try {
-            $masterSku->update($request->only([
+            $update = $request->only([
                 'sku_code', 'product_name', 'supplier_id', 'product_raw_id', 'from', 'cost', 'unit_type', 'lkp_status_sku',
-            ]));
+            ]);
+
+            // Receiving new stock bumps current_stock and recalculates the
+            // max/min thresholds (max = new_stock + current_stock, min =
+            // 1/4 of max as the low-stock alert point). Omit new_stock (or
+            // send 0) to edit other fields without touching stock levels.
+            $newStock = (int) ($request->new_stock ?? 0);
+            if ($newStock > 0) {
+                $update['current_stock'] = (int) $masterSku->current_stock + $newStock;
+                $update['max_stock'] = $update['current_stock'];
+                $update['min_stock'] = (int) ceil($update['max_stock'] / 4);
+            }
+
+            $masterSku->update($update);
 
             return response()->json([
                 'success' => true,

@@ -339,6 +339,19 @@ Route::prefix('care-warranty')->group(function () {
 | MASTER SKU / INVENTORY ROUTES
 |--------------------------------------------------------------------------
 */
+Route::prefix('supplier-orders')->group(function () {
+    Route::get('/', 'SupplierOrderController@index');
+    Route::get('/all', 'SupplierOrderController@all');
+    Route::post('/', 'SupplierOrderController@store');
+
+    Route::prefix('{id}')->group(function () {
+        Route::get('/', 'SupplierOrderController@show');
+        Route::get('/edit', 'SupplierOrderController@edit');
+        Route::put('/', 'SupplierOrderController@update');
+        Route::delete('/', 'SupplierOrderController@destroy');
+    });
+});
+
 Route::prefix('master-sku')->group(function () {
     Route::get('/', 'MasterSkuController@index');
     Route::post('/', 'MasterSkuController@store');

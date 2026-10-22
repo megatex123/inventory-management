@@ -166,7 +166,7 @@ import PaginationControl from '../shared/PaginationControl.vue';
 import SortableTh from '../shared/SortableTh.vue';
 import sortablePaginationMixin from '../../mixins/sortablePagination';
 
-const EMPTY_FILTERS = { search: '', destination_id: '', type: '' };
+const EMPTY_FILTERS = { search: '', destination_id: '', type: '', supplier_id: '' };
 
 export default {
   mixins: [sortablePaginationMixin],
@@ -179,7 +179,7 @@ export default {
       stats: {},
       loading: true,
       showFilters: false,
-      filters: { ...EMPTY_FILTERS },
+      filters: { ...EMPTY_FILTERS, supplier_id: this.$route.query.supplier_id || '' },
       sortState: { key: 'date', dir: 'desc' },
       meta: { total: 0, per_page: 15, current_page: 1, last_page: 1 },
     };

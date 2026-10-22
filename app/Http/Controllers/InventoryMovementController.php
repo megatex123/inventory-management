@@ -26,6 +26,13 @@ class InventoryMovementController extends Controller
         $this->applyEqualsFilter($query, $request, 'order_id', 'order_id');
         $this->applyEqualsFilter($query, $request, 'type', 'type');
 
+        $supplierId = $request->input('supplier_id');
+        if (is_scalar($supplierId) && $supplierId !== '') {
+            $query->whereHas('masterSku', function ($q) use ($supplierId) {
+                $q->where('supplier_id', $supplierId);
+            });
+        }
+
         $dateFrom = $request->input('date_from');
         if (is_scalar($dateFrom) && $dateFrom !== '') {
             $query->whereDate('date', '>=', $dateFrom);

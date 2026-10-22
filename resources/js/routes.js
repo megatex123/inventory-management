@@ -136,6 +136,12 @@ let carewarranty = require ('./components/care_warranty/index.vue').default;
 let carewarrantycreate = require ('./components/care_warranty/create.vue').default;
 let carewarrantyedit = require ('./components/care_warranty/edit.vue').default;
 
+//supplier orders (Main Order)
+let supplierorders = require('./components/supplier_orders/index.vue').default;
+let supplierorderscreate = require('./components/supplier_orders/create.vue').default;
+let supplierordersedit = require('./components/supplier_orders/edit.vue').default;
+let supplierordersview = require('./components/supplier_orders/view.vue').default;
+
 //master sku
 let mastersku = require('./components/master_sku/index.vue').default;
 let masterskucreate = require('./components/master_sku/create.vue').default;
@@ -350,6 +356,12 @@ export const routes=[
       { path: '/care-warranty', component: carewarranty, name: 'carewarranty', meta: { layout: 'app' } },
       { path: '/care-warranty/create', component: carewarrantycreate, name: 'carewarrantycreate',meta: { layout: 'app' } },
       { path: '/care-warranty/edit/:id', component: carewarrantyedit, name: 'carewarrantyedit', meta: { layout: 'app' } },
+
+      // supplier-orders (Main Order)
+      { path: '/supplier-orders', component: supplierorders, name: 'supplierorders', meta: { layout: 'app' } },
+      { path: '/supplier-orders/create', component: supplierorderscreate, name: 'supplierorderscreate', meta: { layout: 'app' } },
+      { path: '/supplier-orders/edit/:id', component: supplierordersedit, name: 'supplierordersedit', meta: { layout: 'app' } },
+      { path: '/supplier-orders/view/:id', component: supplierordersview, name: 'supplierordersview', meta: { layout: 'app' } },
 
       // master-sku
       { path: '/master-sku', component: mastersku, name: 'mastersku', meta: { layout: 'app' } },

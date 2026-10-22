@@ -188,7 +188,7 @@ export default {
         { value: 7, label: 'Archived' },
         { value: 8, label: 'Occupied' }
       ],
-      filters: { ...EMPTY_FILTERS },
+      filters: { ...EMPTY_FILTERS, supplier_id: this.$route.query.supplier_id || '' },
       sortState: { key: 'created_at', dir: 'desc' },
       meta: { total: 0, per_page: 15, current_page: 1, last_page: 1 },
     };

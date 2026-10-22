@@ -46,6 +46,13 @@
                 <input type="text" v-model="form.unit_type" class="form-control" placeholder="e.g. pcs, box, kg" maxlength="50">
               </div>
               <div class="form-group">
+                <label class="form-label">Quantity (new stock)</label>
+                <input type="number" min="0" v-model="form.new_stock" class="form-control">
+                <small class="text-muted d-block mt-1">
+                  Max stock and the low-stock alert (1/4 of max) are set automatically from this.
+                </small>
+              </div>
+              <div class="form-group">
                 <label class="form-label">Status</label>
                 <select v-model="form.lkp_status_sku" class="form-control">
                   <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
@@ -88,7 +95,7 @@ export default {
         { value: 7, label: 'Archived' },
         { value: 8, label: 'Occupied' }
       ],
-      form: { product_name: '', supplier_id: '', from: '', cost: '', unit_type: '', lkp_status_sku: 1 },
+      form: { product_name: '', supplier_id: '', from: '', cost: '', unit_type: '', lkp_status_sku: 1, new_stock: '' },
       loading: false,
       errors: []
     };
