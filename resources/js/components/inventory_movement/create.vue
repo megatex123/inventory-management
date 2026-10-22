@@ -262,8 +262,18 @@ export default {
 
       axios.post('/api/inventory-movements', this.form)
         .then(() => {
-          Swal.fire({ title: 'Success!', text: 'Movement saved successfully', icon: 'success', timer: 1500, showConfirmButton: false })
-            .then(() => this.$router.push('/inventory-movements'));
+          Swal.fire({ title: 'Success!', text: 'Movement saved successfully', icon: 'success', timer: 1500, showConfirmButton: false });
+          this.form = {
+            date: new Date().toISOString().split('T')[0],
+            sku_code: '',
+            item_name: '',
+            destination: '',
+            type: 'Inventory',
+            order_id: '',
+            quantity: '',
+            unit_cost: ''
+          };
+          this.fetchSupplierMovements();
         })
         .catch(error => {
           if (error.response && error.response.status === 422) {

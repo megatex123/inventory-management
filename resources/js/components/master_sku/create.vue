@@ -217,11 +217,13 @@ export default {
       this.loading = true;
       this.errors = [];
 
+      const keepSupplierId = this.form.supplier_id;
       axios.post('/api/master-sku', this.form)
         .then(res => {
           const skuCode = res.data?.data?.sku_code || '';
-          Swal.fire({ title: 'Success!', text: `Master SKU ${skuCode} created successfully`, icon: 'success', timer: 2000, showConfirmButton: false })
-            .then(() => this.$router.push('/master-sku'));
+          Swal.fire({ title: 'Success!', text: `Master SKU ${skuCode} created successfully`, icon: 'success', timer: 2000, showConfirmButton: false });
+          this.form = { product_name: '', supplier_id: keepSupplierId, from: this.form.from, cost: '', unit_type: '', lkp_status_sku: 1, new_stock: '' };
+          this.fetchSupplierItems(keepSupplierId);
         })
         .catch(error => {
           if (error.response && error.response.status === 422) {

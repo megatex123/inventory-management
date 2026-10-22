@@ -12084,9 +12084,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           icon: 'success',
           timer: 1500,
           showConfirmButton: false
-        }).then(function () {
-          return _this7.$router.push('/inventory-movements');
         });
+        _this7.form = {
+          date: new Date().toISOString().split('T')[0],
+          sku_code: '',
+          item_name: '',
+          destination: '',
+          type: 'Inventory',
+          order_id: '',
+          quantity: '',
+          unit_cost: ''
+        };
+        _this7.fetchSupplierMovements();
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
@@ -12729,6 +12738,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       var _this5 = this;
       this.loading = true;
       this.errors = [];
+      var keepSupplierId = this.form.supplier_id;
       axios__WEBPACK_IMPORTED_MODULE_0___default.a.post('/api/master-sku', this.form).then(function (res) {
         var _res$data;
         var skuCode = ((_res$data = res.data) === null || _res$data === void 0 || (_res$data = _res$data.data) === null || _res$data === void 0 ? void 0 : _res$data.sku_code) || '';
@@ -12738,9 +12748,17 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           icon: 'success',
           timer: 2000,
           showConfirmButton: false
-        }).then(function () {
-          return _this5.$router.push('/master-sku');
         });
+        _this5.form = {
+          product_name: '',
+          supplier_id: keepSupplierId,
+          from: _this5.form.from,
+          cost: '',
+          unit_type: '',
+          lkp_status_sku: 1,
+          new_stock: ''
+        };
+        _this5.fetchSupplierItems(keepSupplierId);
       })["catch"](function (error) {
         if (error.response && error.response.status === 422) {
           var validationErrors = error.response.data.errors;
