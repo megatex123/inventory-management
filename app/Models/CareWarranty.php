@@ -24,7 +24,8 @@ class CareWarranty extends Model
         'spare_category_id',
         'date_start',
         'loan_date_end',
-        'reset_status'
+        'reset_status',
+        'notes'
     ];
 
     protected $casts = [

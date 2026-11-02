@@ -203,6 +203,18 @@
             </div>
           </div>
 
+          <!-- Status -->
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <span class="badge badge-lg" :class="form.reset_status === '1' ? 'badge-secondary' : (form.date_start ? 'badge-success' : 'badge-warning')">
+                {{ form.reset_status === '1' ? 'Retrieved / Done' : (form.date_start ? 'Active' : 'Not Started') }}
+              </span>
+              <span v-if="form.date_start && form.reset_status !== '1'" class="text-muted small ml-2">
+                Product/item selection is locked once started.
+              </span>
+            </div>
+          </div>
+
           <!-- Product Selection -->
           <div v-if="selectedCareData" class="row">
             <div class="col-md-12 mb-3">
@@ -235,8 +247,8 @@
                       v-for="product in orderProducts.filter(p => p.is_care == 1)"
                       :key="product.id"
                       class="product-card"
-                      :class="{ 'selected': selectedProductId === product.pro_id }"
-                      @click="selectProduct(product)"
+                      :class="{ 'selected': selectedProductId === product.pro_id, 'locked': isLocked }"
+                      @click="!isLocked && selectProduct(product)"
                     >
                       <div class="product-card-body">
                         <!-- Product Header -->
@@ -332,8 +344,8 @@
                     v-for="warranty in filteredWarranties"
                     :key="warranty.id"
                     class="warranty-card"
-                    :class="{ 'selected': selectedWarrantyId === warranty.id }"
-                    @click="selectWarranty(warranty)"
+                    :class="{ 'selected': selectedWarrantyId === warranty.id, 'locked': isLocked }"
+                    @click="!isLocked && selectWarranty(warranty)"
                   >
                     <div class="warranty-card-body">
                       <!-- Warranty Header -->
@@ -423,42 +435,42 @@
             <div class="col-md-6">
               <div class="form-group">
                 <label>Date Start</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  v-model="form.date_start"
-                >
+                <div v-if="form.date_start" class="form-control-plaintext bg-light p-2 rounded">{{ formatDate(form.date_start) }}</div>
+                <button v-else type="button" class="btn btn-success btn-sm" :disabled="!form.id || starting" @click="startWarrantyNow">
+                  <span v-if="starting" class="spinner-border spinner-border-sm mr-1"></span>
+                  <i v-else class="fas fa-play mr-1"></i> Start Warranty
+                </button>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
                 <label>Loan Date End</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  v-model="form.loan_date_end"
-                  :min="form.date_start"
-                >
+                <div class="input-group">
+                  <input
+                    type="date"
+                    class="form-control"
+                    v-model="form.loan_date_end"
+                    :min="form.date_start"
+                    readonly
+                  >
+                  <div class="input-group-append" v-if="form.date_start && form.reset_status !== '1'">
+                    <button type="button" class="btn btn-outline-primary" :disabled="addingMonth" @click="addMonth">
+                      <span v-if="addingMonth" class="spinner-border spinner-border-sm"></span>
+                      <span v-else><i class="fas fa-plus mr-1"></i>Add Month</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Reset Status Checkbox -->
-          <div class="row">
-            <div class="col-md-4">
-              <div class="form-check">
-                <input
-                  type="checkbox"
-                  class="form-check-input"
-                  id="reset_status"
-                  v-model="form.reset_status"
-                  true-value="1"
-                  false-value="0"
-                >
-                <label class="form-check-label" for="reset_status">
-                  Reset Status
-                </label>
-              </div>
+          <!-- Retrieve -->
+          <div class="row" v-if="form.date_start && form.reset_status !== '1'">
+            <div class="col-md-12">
+              <button type="button" class="btn btn-outline-danger btn-sm" :disabled="retrieving" @click="retrieveItem">
+                <span v-if="retrieving" class="spinner-border spinner-border-sm mr-1"></span>
+                <i v-else class="fas fa-undo mr-1"></i> Retrieve to Inventory
+              </button>
             </div>
           </div>
 
@@ -485,6 +497,7 @@
 <script>
 import axios from 'axios'
 import debounce from 'lodash/debounce'
+import Swal from 'sweetalert2'
 
 export default {
   name: 'CareWarrantyEdit',
@@ -537,7 +550,16 @@ export default {
       warrantySearch: '',
 
       // Flag to track if we've loaded the warranty by ID
-      loadedWarrantyById: false
+      loadedWarrantyById: false,
+
+      starting: false,
+      addingMonth: false,
+      retrieving: false
+    }
+  },
+  computed: {
+    isLocked() {
+      return !!this.form.date_start
     }
   },
   mounted() {
@@ -1028,6 +1050,67 @@ export default {
       }, 200)
     },
 
+    async startWarrantyNow() {
+      this.starting = true
+      try {
+        const res = await axios.patch(`/api/care-warranty/${this.form.id}/start`)
+        const data = res.data.data
+        this.form.date_start = data.date_start ? data.date_start.split('T')[0] : ''
+        Swal.fire({ title: 'Warranty started', icon: 'success', timer: 1200, showConfirmButton: false })
+      } catch (error) {
+        Swal.fire('Error', error.response?.data?.message || 'Failed to start warranty', 'error')
+      } finally {
+        this.starting = false
+      }
+    },
+
+    addMonth() {
+      Swal.fire({
+        title: 'Add one month to the loan?',
+        text: 'This extends the loan end date by 1 month.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, add a month',
+      }).then(async (result) => {
+        if (!result.isConfirmed) return
+        this.addingMonth = true
+        try {
+          const res = await axios.patch(`/api/care-warranty/${this.form.id}/add-month`)
+          const data = res.data.data
+          this.form.loan_date_end = data.loan_date_end ? data.loan_date_end.split('T')[0] : ''
+          Swal.fire({ title: 'Extended', icon: 'success', timer: 1200, showConfirmButton: false })
+        } catch (error) {
+          Swal.fire('Error', error.response?.data?.message || 'Failed to extend loan', 'error')
+        } finally {
+          this.addingMonth = false
+        }
+      })
+    },
+
+    retrieveItem() {
+      Swal.fire({
+        title: 'Retrieve item to inventory?',
+        input: 'textarea',
+        inputLabel: 'Reason / Notes (optional)',
+        inputPlaceholder: 'Why is this being retrieved?',
+        showCancelButton: true,
+        confirmButtonText: 'Retrieve',
+      }).then(async (result) => {
+        if (!result.isConfirmed) return
+        this.retrieving = true
+        try {
+          const res = await axios.patch(`/api/care-warranty/${this.form.id}/retrieve`, { notes: result.value || '' })
+          this.form.reset_status = res.data.data.reset_status ? '1' : '0'
+          Swal.fire({ title: 'Item retrieved', icon: 'success', timer: 1200, showConfirmButton: false })
+            .then(() => this.$router.push('/care-warranty'))
+        } catch (error) {
+          Swal.fire('Error', error.response?.data?.message || 'Failed to retrieve item', 'error')
+        } finally {
+          this.retrieving = false
+        }
+      })
+    },
+
     async updateWarranty() {
       this.saving = true
       this.errors = {}
@@ -1198,6 +1281,12 @@ export default {
   border-color: #007bff;
   transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(0,123,255,0.15);
+}
+
+.product-card.locked,
+.warranty-card.locked {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .product-card.selected,

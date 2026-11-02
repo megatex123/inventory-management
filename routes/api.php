@@ -333,6 +333,9 @@ Route::prefix('care-warranty')->group(function () {
     Route::get('/{id}', 'CareWarrantyController@show');
     Route::put('/{id}', 'CareWarrantyController@update');
     Route::delete('/{id}', 'CareWarrantyController@destroy');
+    Route::patch('/{id}/start', 'CareWarrantyController@startWarranty');
+    Route::patch('/{id}/add-month', 'CareWarrantyController@addMonth');
+    Route::patch('/{id}/retrieve', 'CareWarrantyController@retrieve');
 });
 
 /*

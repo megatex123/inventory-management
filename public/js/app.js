@@ -5766,6 +5766,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var lodash_debounce__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! lodash/debounce */ "./node_modules/lodash/debounce.js");
 /* harmony import */ var lodash_debounce__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(lodash_debounce__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_2__);
 function _toConsumableArray(r) { return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
@@ -5776,6 +5778,7 @@ function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present,
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+
 
 
 /* harmony default export */ __webpack_exports__["default"] = ({
@@ -5827,8 +5830,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       loadingWarranties: false,
       warrantySearch: '',
       // Flag to track if we've loaded the warranty by ID
-      loadedWarrantyById: false
+      loadedWarrantyById: false,
+      starting: false,
+      addingMonth: false,
+      retrieving: false
     };
+  },
+  computed: {
+    isLocked: function isLocked() {
+      return !!this.form.date_start;
+    }
   },
   mounted: function mounted() {
     this.fetchWarranty();
@@ -6455,51 +6466,200 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       }, 200);
     },
-    updateWarranty: function updateWarranty() {
+    startWarrantyNow: function startWarrantyNow() {
       var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee1() {
-        var _error$response2, _error$response3, _t8;
+        var res, data, _error$response2, _t8;
         return _regenerator().w(function (_context1) {
           while (1) switch (_context1.p = _context1.n) {
             case 0:
-              _this11.saving = true;
-              _this11.errors = {};
+              _this11.starting = true;
               _context1.p = 1;
               _context1.n = 2;
-              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.put("/api/care-warranty/".concat(_this11.form.id), _this11.form);
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.patch("/api/care-warranty/".concat(_this11.form.id, "/start"));
             case 2:
-              if (_this11.$toast) {
-                _this11.$toast.success('Warranty updated successfully');
-              }
-              _this11.$router.push('/care-warranty');
+              res = _context1.v;
+              data = res.data.data;
+              _this11.form.date_start = data.date_start ? data.date_start.split('T')[0] : '';
+              sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire({
+                title: 'Warranty started',
+                icon: 'success',
+                timer: 1200,
+                showConfirmButton: false
+              });
               _context1.n = 4;
               break;
             case 3:
               _context1.p = 3;
               _t8 = _context1.v;
-              if (((_error$response2 = _t8.response) === null || _error$response2 === void 0 ? void 0 : _error$response2.status) === 422) {
-                _this11.errors = _t8.response.data.errors || {};
-              }
-              if (_this11.$toast) {
-                _this11.$toast.error(((_error$response3 = _t8.response) === null || _error$response3 === void 0 || (_error$response3 = _error$response3.data) === null || _error$response3 === void 0 ? void 0 : _error$response3.message) || 'Failed to update warranty');
-              }
+              sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire('Error', ((_error$response2 = _t8.response) === null || _error$response2 === void 0 || (_error$response2 = _error$response2.data) === null || _error$response2 === void 0 ? void 0 : _error$response2.message) || 'Failed to start warranty', 'error');
             case 4:
               _context1.p = 4;
-              _this11.saving = false;
+              _this11.starting = false;
               return _context1.f(4);
             case 5:
               return _context1.a(2);
           }
         }, _callee1, null, [[1, 3, 4, 5]]);
       }))();
+    },
+    addMonth: function addMonth() {
+      var _this12 = this;
+      sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire({
+        title: 'Add one month to the loan?',
+        text: 'This extends the loan end date by 1 month.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, add a month'
+      }).then(/*#__PURE__*/function () {
+        var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee10(result) {
+          var res, data, _error$response3, _t9;
+          return _regenerator().w(function (_context10) {
+            while (1) switch (_context10.p = _context10.n) {
+              case 0:
+                if (result.isConfirmed) {
+                  _context10.n = 1;
+                  break;
+                }
+                return _context10.a(2);
+              case 1:
+                _this12.addingMonth = true;
+                _context10.p = 2;
+                _context10.n = 3;
+                return axios__WEBPACK_IMPORTED_MODULE_0___default.a.patch("/api/care-warranty/".concat(_this12.form.id, "/add-month"));
+              case 3:
+                res = _context10.v;
+                data = res.data.data;
+                _this12.form.loan_date_end = data.loan_date_end ? data.loan_date_end.split('T')[0] : '';
+                sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire({
+                  title: 'Extended',
+                  icon: 'success',
+                  timer: 1200,
+                  showConfirmButton: false
+                });
+                _context10.n = 5;
+                break;
+              case 4:
+                _context10.p = 4;
+                _t9 = _context10.v;
+                sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire('Error', ((_error$response3 = _t9.response) === null || _error$response3 === void 0 || (_error$response3 = _error$response3.data) === null || _error$response3 === void 0 ? void 0 : _error$response3.message) || 'Failed to extend loan', 'error');
+              case 5:
+                _context10.p = 5;
+                _this12.addingMonth = false;
+                return _context10.f(5);
+              case 6:
+                return _context10.a(2);
+            }
+          }, _callee10, null, [[2, 4, 5, 6]]);
+        }));
+        return function (_x) {
+          return _ref.apply(this, arguments);
+        };
+      }());
+    },
+    retrieveItem: function retrieveItem() {
+      var _this13 = this;
+      sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire({
+        title: 'Retrieve item to inventory?',
+        input: 'textarea',
+        inputLabel: 'Reason / Notes (optional)',
+        inputPlaceholder: 'Why is this being retrieved?',
+        showCancelButton: true,
+        confirmButtonText: 'Retrieve'
+      }).then(/*#__PURE__*/function () {
+        var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee11(result) {
+          var res, _error$response4, _t0;
+          return _regenerator().w(function (_context11) {
+            while (1) switch (_context11.p = _context11.n) {
+              case 0:
+                if (result.isConfirmed) {
+                  _context11.n = 1;
+                  break;
+                }
+                return _context11.a(2);
+              case 1:
+                _this13.retrieving = true;
+                _context11.p = 2;
+                _context11.n = 3;
+                return axios__WEBPACK_IMPORTED_MODULE_0___default.a.patch("/api/care-warranty/".concat(_this13.form.id, "/retrieve"), {
+                  notes: result.value || ''
+                });
+              case 3:
+                res = _context11.v;
+                _this13.form.reset_status = res.data.data.reset_status ? '1' : '0';
+                sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire({
+                  title: 'Item retrieved',
+                  icon: 'success',
+                  timer: 1200,
+                  showConfirmButton: false
+                }).then(function () {
+                  return _this13.$router.push('/care-warranty');
+                });
+                _context11.n = 5;
+                break;
+              case 4:
+                _context11.p = 4;
+                _t0 = _context11.v;
+                sweetalert2__WEBPACK_IMPORTED_MODULE_2___default.a.fire('Error', ((_error$response4 = _t0.response) === null || _error$response4 === void 0 || (_error$response4 = _error$response4.data) === null || _error$response4 === void 0 ? void 0 : _error$response4.message) || 'Failed to retrieve item', 'error');
+              case 5:
+                _context11.p = 5;
+                _this13.retrieving = false;
+                return _context11.f(5);
+              case 6:
+                return _context11.a(2);
+            }
+          }, _callee11, null, [[2, 4, 5, 6]]);
+        }));
+        return function (_x2) {
+          return _ref2.apply(this, arguments);
+        };
+      }());
+    },
+    updateWarranty: function updateWarranty() {
+      var _this14 = this;
+      return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee12() {
+        var _error$response5, _error$response6, _t1;
+        return _regenerator().w(function (_context12) {
+          while (1) switch (_context12.p = _context12.n) {
+            case 0:
+              _this14.saving = true;
+              _this14.errors = {};
+              _context12.p = 1;
+              _context12.n = 2;
+              return axios__WEBPACK_IMPORTED_MODULE_0___default.a.put("/api/care-warranty/".concat(_this14.form.id), _this14.form);
+            case 2:
+              if (_this14.$toast) {
+                _this14.$toast.success('Warranty updated successfully');
+              }
+              _this14.$router.push('/care-warranty');
+              _context12.n = 4;
+              break;
+            case 3:
+              _context12.p = 3;
+              _t1 = _context12.v;
+              if (((_error$response5 = _t1.response) === null || _error$response5 === void 0 ? void 0 : _error$response5.status) === 422) {
+                _this14.errors = _t1.response.data.errors || {};
+              }
+              if (_this14.$toast) {
+                _this14.$toast.error(((_error$response6 = _t1.response) === null || _error$response6 === void 0 || (_error$response6 = _error$response6.data) === null || _error$response6 === void 0 ? void 0 : _error$response6.message) || 'Failed to update warranty');
+              }
+            case 4:
+              _context12.p = 4;
+              _this14.saving = false;
+              return _context12.f(4);
+            case 5:
+              return _context12.a(2);
+          }
+        }, _callee12, null, [[1, 3, 4, 5]]);
+      }))();
     }
   },
   watch: {
     showDropdown: function showDropdown(val) {
-      var _this12 = this;
+      var _this15 = this;
       if (val) {
         setTimeout(function () {
-          document.addEventListener('click', _this12.handleClickOutside);
+          document.addEventListener('click', _this15.handleClickOutside);
         }, 0);
       } else {
         document.removeEventListener('click', this.handleClickOutside);
@@ -6510,10 +6670,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   created: function created() {
-    var _this13 = this;
+    var _this16 = this;
     this.handleClickOutside = function (event) {
       if (!event.target.closest('.input-group') && !event.target.closest('.search-dropdown')) {
-        _this13.showDropdown = false;
+        _this16.showDropdown = false;
       }
     };
   },
@@ -42254,7 +42414,16 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fas fa-times"
-  }), _vm._v(" Change\n                ")])])])]) : _vm._e()]), _vm._v(" "), _vm.selectedCareData ? _c("div", {
+  }), _vm._v(" Change\n                ")])])])]) : _vm._e()]), _vm._v(" "), _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12 mb-3"
+  }, [_c("span", {
+    staticClass: "badge badge-lg",
+    "class": _vm.form.reset_status === "1" ? "badge-secondary" : _vm.form.date_start ? "badge-success" : "badge-warning"
+  }, [_vm._v("\n              " + _vm._s(_vm.form.reset_status === "1" ? "Retrieved / Done" : _vm.form.date_start ? "Active" : "Not Started") + "\n            ")]), _vm._v(" "), _vm.form.date_start && _vm.form.reset_status !== "1" ? _c("span", {
+    staticClass: "text-muted small ml-2"
+  }, [_vm._v("\n              Product/item selection is locked once started.\n            ")]) : _vm._e()])]), _vm._v(" "), _vm.selectedCareData ? _c("div", {
     staticClass: "row"
   }, [_c("div", {
     staticClass: "col-md-12 mb-3"
@@ -42285,11 +42454,12 @@ var render = function render() {
       key: product.id,
       staticClass: "product-card",
       "class": {
-        selected: _vm.selectedProductId === product.pro_id
+        selected: _vm.selectedProductId === product.pro_id,
+        locked: _vm.isLocked
       },
       on: {
         click: function click($event) {
-          return _vm.selectProduct(product);
+          !_vm.isLocked && _vm.selectProduct(product);
         }
       }
     }, [_c("div", {
@@ -42395,11 +42565,12 @@ var render = function render() {
       key: warranty.id,
       staticClass: "warranty-card",
       "class": {
-        selected: _vm.selectedWarrantyId === warranty.id
+        selected: _vm.selectedWarrantyId === warranty.id,
+        locked: _vm.isLocked
       },
       on: {
         click: function click($event) {
-          return _vm.selectWarranty(warranty);
+          !_vm.isLocked && _vm.selectWarranty(warranty);
         }
       }
     }, [_c("div", {
@@ -42550,31 +42721,28 @@ var render = function render() {
     staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group"
-  }, [_c("label", [_vm._v("Date Start")]), _vm._v(" "), _c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.form.date_start,
-      expression: "form.date_start"
-    }],
-    staticClass: "form-control",
+  }, [_c("label", [_vm._v("Date Start")]), _vm._v(" "), _vm.form.date_start ? _c("div", {
+    staticClass: "form-control-plaintext bg-light p-2 rounded"
+  }, [_vm._v(_vm._s(_vm.formatDate(_vm.form.date_start)))]) : _c("button", {
+    staticClass: "btn btn-success btn-sm",
     attrs: {
-      type: "date"
-    },
-    domProps: {
-      value: _vm.form.date_start
+      type: "button",
+      disabled: !_vm.form.id || _vm.starting
     },
     on: {
-      input: function input($event) {
-        if ($event.target.composing) return;
-        _vm.$set(_vm.form, "date_start", $event.target.value);
-      }
+      click: _vm.startWarrantyNow
     }
-  })])]), _vm._v(" "), _c("div", {
+  }, [_vm.starting ? _c("span", {
+    staticClass: "spinner-border spinner-border-sm mr-1"
+  }) : _c("i", {
+    staticClass: "fas fa-play mr-1"
+  }), _vm._v(" Start Warranty\n              ")])])]), _vm._v(" "), _c("div", {
     staticClass: "col-md-6"
   }, [_c("div", {
     staticClass: "form-group"
-  }, [_c("label", [_vm._v("Loan Date End")]), _vm._v(" "), _c("input", {
+  }, [_c("label", [_vm._v("Loan Date End")]), _vm._v(" "), _c("div", {
+    staticClass: "input-group"
+  }, [_c("input", {
     directives: [{
       name: "model",
       rawName: "v-model",
@@ -42584,7 +42752,8 @@ var render = function render() {
     staticClass: "form-control",
     attrs: {
       type: "date",
-      min: _vm.form.date_start
+      min: _vm.form.date_start,
+      readonly: ""
     },
     domProps: {
       value: _vm.form.loan_date_end
@@ -42595,53 +42764,39 @@ var render = function render() {
         _vm.$set(_vm.form, "loan_date_end", $event.target.value);
       }
     }
-  })])])]), _vm._v(" "), _c("div", {
-    staticClass: "row"
-  }, [_c("div", {
-    staticClass: "col-md-4"
-  }, [_c("div", {
-    staticClass: "form-check"
-  }, [_c("input", {
-    directives: [{
-      name: "model",
-      rawName: "v-model",
-      value: _vm.form.reset_status,
-      expression: "form.reset_status"
-    }],
-    staticClass: "form-check-input",
+  }), _vm._v(" "), _vm.form.date_start && _vm.form.reset_status !== "1" ? _c("div", {
+    staticClass: "input-group-append"
+  }, [_c("button", {
+    staticClass: "btn btn-outline-primary",
     attrs: {
-      type: "checkbox",
-      id: "reset_status",
-      "true-value": "1",
-      "false-value": "0"
-    },
-    domProps: {
-      checked: Array.isArray(_vm.form.reset_status) ? _vm._i(_vm.form.reset_status, null) > -1 : _vm._q(_vm.form.reset_status, "1")
+      type: "button",
+      disabled: _vm.addingMonth
     },
     on: {
-      change: function change($event) {
-        var $$a = _vm.form.reset_status,
-          $$el = $event.target,
-          $$c = $$el.checked ? "1" : "0";
-        if (Array.isArray($$a)) {
-          var $$v = null,
-            $$i = _vm._i($$a, $$v);
-          if ($$el.checked) {
-            $$i < 0 && _vm.$set(_vm.form, "reset_status", $$a.concat([$$v]));
-          } else {
-            $$i > -1 && _vm.$set(_vm.form, "reset_status", $$a.slice(0, $$i).concat($$a.slice($$i + 1)));
-          }
-        } else {
-          _vm.$set(_vm.form, "reset_status", $$c);
-        }
-      }
+      click: _vm.addMonth
     }
-  }), _vm._v(" "), _c("label", {
-    staticClass: "form-check-label",
+  }, [_vm.addingMonth ? _c("span", {
+    staticClass: "spinner-border spinner-border-sm"
+  }) : _c("span", [_c("i", {
+    staticClass: "fas fa-plus mr-1"
+  }), _vm._v("Add Month")])])]) : _vm._e()])])])]), _vm._v(" "), _vm.form.date_start && _vm.form.reset_status !== "1" ? _c("div", {
+    staticClass: "row"
+  }, [_c("div", {
+    staticClass: "col-md-12"
+  }, [_c("button", {
+    staticClass: "btn btn-outline-danger btn-sm",
     attrs: {
-      "for": "reset_status"
+      type: "button",
+      disabled: _vm.retrieving
+    },
+    on: {
+      click: _vm.retrieveItem
     }
-  }, [_vm._v("\n                Reset Status\n              ")])])])]), _vm._v(" "), _c("div", {
+  }, [_vm.retrieving ? _c("span", {
+    staticClass: "spinner-border spinner-border-sm mr-1"
+  }) : _c("i", {
+    staticClass: "fas fa-undo mr-1"
+  }), _vm._v(" Retrieve to Inventory\n            ")])])]) : _vm._e(), _vm._v(" "), _c("div", {
     staticClass: "form-actions"
   }, [_c("router-link", {
     staticClass: "btn btn-secondary",
@@ -98303,7 +98458,7 @@ exports = module.exports = __webpack_require__(/*! ../../../../node_modules/css-
 
 
 // module
-exports.push([module.i, "\n.care-warranty-edit[data-v-2c00749a] {\n  padding: 20px;\n}\n.page-header[data-v-2c00749a] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 20px;\n}\n.form-check[data-v-2c00749a] {\n  padding-top: 30px;\n}\n.form-actions[data-v-2c00749a] {\n  margin-top: 30px;\n  text-align: right;\n  display: flex;\n  gap: 10px;\n  justify-content: flex-end;\n}\n.input-group-append .btn[data-v-2c00749a] {\n  border-left: none;\n}\n.input-group-append .btn[data-v-2c00749a]:hover {\n  background-color: #f8f9fa;\n}\n.search-dropdown[data-v-2c00749a] {\n  position: absolute;\n  z-index: 1000;\n  width: 100%;\n  max-width: 500px;\n  animation: fadeIn-2c00749a 0.1s ease-in;\n}\n@keyframes fadeIn-2c00749a {\nfrom {\n    opacity: 0;\n    transform: translateY(-5px);\n}\nto {\n    opacity: 1;\n    transform: translateY(0);\n}\n}\n.search-dropdown .card[data-v-2c00749a] {\n  max-height: 400px;\n  overflow-y: auto;\n}\n.list-group-item[data-v-2c00749a] {\n  cursor: pointer;\n  transition: background-color 0.1s;\n  padding: 0.5rem 1rem;\n}\n.list-group-item[data-v-2c00749a]:hover {\n  background-color: #f0f7ff;\n}\n.list-group-item.active[data-v-2c00749a] {\n  background-color: #007bff;\n  border-color: #007bff;\n}\n.list-group-item.active .text-muted[data-v-2c00749a] {\n  color: rgba(255, 255, 255, 0.8) !important;\n}\n.customer-info[data-v-2c00749a] {\n  border: 1px solid #dee2e6;\n}\n.alert-success[data-v-2c00749a] {\n  background-color: #d4edda;\n  border-color: #c3e6cb;\n}\n.product-grid[data-v-2c00749a],\n.warranty-grid[data-v-2c00749a] {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));\n  gap: 1rem;\n  margin-top: 0.5rem;\n  max-height: 500px;\n  overflow-y: auto;\n  padding: 0.5rem;\n  border: 2px solid #e9ecef;\n  border-radius: 0.5rem;\n  background-color: #f8f9fa;\n}\n.product-card[data-v-2c00749a],\n.warranty-card[data-v-2c00749a] {\n  background: white;\n  border: 2px solid #dee2e6;\n  border-radius: 0.5rem;\n  padding: 1rem;\n  cursor: pointer;\n  transition: all 0.2s ease;\n  position: relative;\n  box-shadow: 0 2px 4px rgba(0,0,0,0.05);\n}\n.product-card[data-v-2c00749a]:hover,\n.warranty-card[data-v-2c00749a]:hover {\n  border-color: #007bff;\n  transform: translateY(-2px);\n  box-shadow: 0 6px 12px rgba(0,123,255,0.15);\n}\n.product-card.selected[data-v-2c00749a],\n.warranty-card.selected[data-v-2c00749a] {\n  border-color: #28a745;\n  background-color: #f0fff4;\n  box-shadow: 0 4px 8px rgba(40,167,69,0.2);\n}\n.product-card-body[data-v-2c00749a],\n.warranty-card-body[data-v-2c00749a] {\n  position: relative;\n}\n.product-name[data-v-2c00749a],\n.warranty-id[data-v-2c00749a] {\n  font-size: 1rem;\n  color: #333;\n  flex: 1;\n  margin-right: 0.5rem;\n}\n.product-details[data-v-2c00749a],\n.warranty-details[data-v-2c00749a] {\n  background-color: #f8f9fa;\n  padding: 0.75rem;\n  border-radius: 0.25rem;\n  margin-top: 0.5rem;\n  border: 1px solid #e9ecef;\n}\n.selected-indicator[data-v-2c00749a] {\n  position: absolute;\n  top: -0.5rem;\n  right: -0.5rem;\n  background: #28a745;\n  color: white;\n  border-radius: 20px;\n  padding: 0.25rem 0.75rem;\n  font-size: 0.75rem;\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  box-shadow: 0 2px 4px rgba(0,0,0,0.2);\n  font-weight: bold;\n}\n.badge[data-v-2c00749a] {\n  font-size: 0.75rem;\n  padding: 0.25rem 0.5rem;\n}\ninput[readonly][data-v-2c00749a] {\n  background-color: #f8f9fa;\n  cursor: default;\n}\ninput[readonly][data-v-2c00749a]:focus {\n  border-color: #e9ecef;\n  box-shadow: none;\n}\n@media (max-width: 768px) {\n.search-dropdown[data-v-2c00749a] {\n    max-width: 100%;\n}\n.product-grid[data-v-2c00749a],\n  .warranty-grid[data-v-2c00749a] {\n    grid-template-columns: 1fr;\n}\n.selected-indicator[data-v-2c00749a] {\n    position: static;\n    margin-top: 0.5rem;\n    display: inline-flex;\n    width: -moz-fit-content;\n    width: fit-content;\n}\n}\n", ""]);
+exports.push([module.i, "\n.care-warranty-edit[data-v-2c00749a] {\n  padding: 20px;\n}\n.page-header[data-v-2c00749a] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  margin-bottom: 20px;\n}\n.form-check[data-v-2c00749a] {\n  padding-top: 30px;\n}\n.form-actions[data-v-2c00749a] {\n  margin-top: 30px;\n  text-align: right;\n  display: flex;\n  gap: 10px;\n  justify-content: flex-end;\n}\n.input-group-append .btn[data-v-2c00749a] {\n  border-left: none;\n}\n.input-group-append .btn[data-v-2c00749a]:hover {\n  background-color: #f8f9fa;\n}\n.search-dropdown[data-v-2c00749a] {\n  position: absolute;\n  z-index: 1000;\n  width: 100%;\n  max-width: 500px;\n  animation: fadeIn-2c00749a 0.1s ease-in;\n}\n@keyframes fadeIn-2c00749a {\nfrom {\n    opacity: 0;\n    transform: translateY(-5px);\n}\nto {\n    opacity: 1;\n    transform: translateY(0);\n}\n}\n.search-dropdown .card[data-v-2c00749a] {\n  max-height: 400px;\n  overflow-y: auto;\n}\n.list-group-item[data-v-2c00749a] {\n  cursor: pointer;\n  transition: background-color 0.1s;\n  padding: 0.5rem 1rem;\n}\n.list-group-item[data-v-2c00749a]:hover {\n  background-color: #f0f7ff;\n}\n.list-group-item.active[data-v-2c00749a] {\n  background-color: #007bff;\n  border-color: #007bff;\n}\n.list-group-item.active .text-muted[data-v-2c00749a] {\n  color: rgba(255, 255, 255, 0.8) !important;\n}\n.customer-info[data-v-2c00749a] {\n  border: 1px solid #dee2e6;\n}\n.alert-success[data-v-2c00749a] {\n  background-color: #d4edda;\n  border-color: #c3e6cb;\n}\n.product-grid[data-v-2c00749a],\n.warranty-grid[data-v-2c00749a] {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));\n  gap: 1rem;\n  margin-top: 0.5rem;\n  max-height: 500px;\n  overflow-y: auto;\n  padding: 0.5rem;\n  border: 2px solid #e9ecef;\n  border-radius: 0.5rem;\n  background-color: #f8f9fa;\n}\n.product-card[data-v-2c00749a],\n.warranty-card[data-v-2c00749a] {\n  background: white;\n  border: 2px solid #dee2e6;\n  border-radius: 0.5rem;\n  padding: 1rem;\n  cursor: pointer;\n  transition: all 0.2s ease;\n  position: relative;\n  box-shadow: 0 2px 4px rgba(0,0,0,0.05);\n}\n.product-card[data-v-2c00749a]:hover,\n.warranty-card[data-v-2c00749a]:hover {\n  border-color: #007bff;\n  transform: translateY(-2px);\n  box-shadow: 0 6px 12px rgba(0,123,255,0.15);\n}\n.product-card.locked[data-v-2c00749a],\n.warranty-card.locked[data-v-2c00749a] {\n  cursor: not-allowed;\n  opacity: 0.6;\n}\n.product-card.selected[data-v-2c00749a],\n.warranty-card.selected[data-v-2c00749a] {\n  border-color: #28a745;\n  background-color: #f0fff4;\n  box-shadow: 0 4px 8px rgba(40,167,69,0.2);\n}\n.product-card-body[data-v-2c00749a],\n.warranty-card-body[data-v-2c00749a] {\n  position: relative;\n}\n.product-name[data-v-2c00749a],\n.warranty-id[data-v-2c00749a] {\n  font-size: 1rem;\n  color: #333;\n  flex: 1;\n  margin-right: 0.5rem;\n}\n.product-details[data-v-2c00749a],\n.warranty-details[data-v-2c00749a] {\n  background-color: #f8f9fa;\n  padding: 0.75rem;\n  border-radius: 0.25rem;\n  margin-top: 0.5rem;\n  border: 1px solid #e9ecef;\n}\n.selected-indicator[data-v-2c00749a] {\n  position: absolute;\n  top: -0.5rem;\n  right: -0.5rem;\n  background: #28a745;\n  color: white;\n  border-radius: 20px;\n  padding: 0.25rem 0.75rem;\n  font-size: 0.75rem;\n  display: flex;\n  align-items: center;\n  gap: 0.25rem;\n  box-shadow: 0 2px 4px rgba(0,0,0,0.2);\n  font-weight: bold;\n}\n.badge[data-v-2c00749a] {\n  font-size: 0.75rem;\n  padding: 0.25rem 0.5rem;\n}\ninput[readonly][data-v-2c00749a] {\n  background-color: #f8f9fa;\n  cursor: default;\n}\ninput[readonly][data-v-2c00749a]:focus {\n  border-color: #e9ecef;\n  box-shadow: none;\n}\n@media (max-width: 768px) {\n.search-dropdown[data-v-2c00749a] {\n    max-width: 100%;\n}\n.product-grid[data-v-2c00749a],\n  .warranty-grid[data-v-2c00749a] {\n    grid-template-columns: 1fr;\n}\n.selected-indicator[data-v-2c00749a] {\n    position: static;\n    margin-top: 0.5rem;\n    display: inline-flex;\n    width: -moz-fit-content;\n    width: fit-content;\n}\n}\n", ""]);
 
 // exports
 

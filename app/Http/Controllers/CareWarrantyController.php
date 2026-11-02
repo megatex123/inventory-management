@@ -322,6 +322,78 @@ class CareWarrantyController extends Controller
     /**
      * Remove the specified care warranty.
      */
+    /**
+     * Starts the warranty/loan clock: sets date_start to now. Once started,
+     * the product/substitute-item selection is locked on the frontend --
+     * only date_start being empty means it hasn't started yet.
+     */
+    public function startWarranty($id)
+    {
+        $careWarranty = CareWarranty::find($id);
+        if (!$careWarranty) {
+            return response()->json(['success' => false, 'message' => 'Care warranty not found'], 404);
+        }
+
+        if ($careWarranty->date_start) {
+            return response()->json(['success' => false, 'message' => 'Warranty already started'], 422);
+        }
+
+        $careWarranty->update(['date_start' => now()]);
+
+        return response()->json(['success' => true, 'data' => $careWarranty->fresh(), 'message' => 'Warranty started']);
+    }
+
+    /**
+     * Extends loan_date_end by one month. Confirmed via a dialog on the
+     * frontend before this is called.
+     */
+    public function addMonth($id)
+    {
+        $careWarranty = CareWarranty::find($id);
+        if (!$careWarranty) {
+            return response()->json(['success' => false, 'message' => 'Care warranty not found'], 404);
+        }
+
+        $base = $careWarranty->loan_date_end ?: ($careWarranty->date_start ?: now());
+        $careWarranty->update(['loan_date_end' => \Carbon\Carbon::parse($base)->addMonth()]);
+
+        return response()->json(['success' => true, 'data' => $careWarranty->fresh(), 'message' => 'Loan extended by 1 month']);
+    }
+
+    /**
+     * Returns the substitute unit to inventory (InvCare status -> Active)
+     * and marks this claim retrieved (reset_status = true), with an
+     * optional reason/notes.
+     */
+    public function retrieve(Request $request, $id)
+    {
+        $careWarranty = CareWarranty::find($id);
+        if (!$careWarranty) {
+            return response()->json(['success' => false, 'message' => 'Care warranty not found'], 404);
+        }
+
+        $request->validate(['notes' => 'nullable|string|max:500']);
+
+        DB::beginTransaction();
+        try {
+            if ($careWarranty->i_qvca_id) {
+                InvCare::where('id', $careWarranty->i_qvca_id)->update(['status' => InvCare::STATUS_ACTIVE]);
+            }
+
+            $careWarranty->update([
+                'reset_status' => true,
+                'notes' => $request->notes ?: $careWarranty->notes,
+            ]);
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'data' => $careWarranty->fresh(), 'message' => 'Item retrieved to inventory']);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Failed to retrieve item', 'error' => $e->getMessage()], 500);
+        }
+    }
+
     public function destroy($id)
     {
         DB::beginTransaction();
