@@ -99,6 +99,7 @@ Route::get('/orders/all', 'OrderController@allOrders');
 Route::get('/orders/details/{id}', 'OrderController@details');
 Route::get('/orders/orderdetails/{id}', 'OrderController@orderdetails');
 Route::put('/order/{id}/approve', 'OrderController@updateApprove');
+Route::patch('/order/{id}/toggle-paid', 'OrderController@togglePaid');
 Route::get('/order/edit/{id}', 'OrderController@edit')->name('order.edit');
 Route::post('/order/update/{id}', 'OrderController@updateOrderDetails')->name('order.update');
 Route::get('/order/get/{id}', 'OrderController@getOrderWithDetails');
@@ -339,6 +340,11 @@ Route::prefix('care-warranty')->group(function () {
 | MASTER SKU / INVENTORY ROUTES
 |--------------------------------------------------------------------------
 */
+Route::prefix('finance-logs')->group(function () {
+    Route::get('/', 'FinanceLogController@index');
+    Route::get('/statistics', 'FinanceLogController@statistics');
+});
+
 Route::prefix('supplier-orders')->group(function () {
     Route::get('/', 'SupplierOrderController@index');
     Route::get('/all', 'SupplierOrderController@all');

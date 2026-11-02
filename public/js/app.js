@@ -10075,6 +10075,77 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/finance/index.vue?vue&type=script&lang=js":
+/*!***********************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/finance/index.vue?vue&type=script&lang=js ***!
+  \***********************************************************************************************************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/index.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(axios__WEBPACK_IMPORTED_MODULE_0__);
+
+/* harmony default export */ __webpack_exports__["default"] = ({
+  data: function data() {
+    return {
+      logs: [],
+      stats: {
+        balance: 0,
+        total_in: 0,
+        total_out: 0
+      },
+      loading: true
+    };
+  },
+  mounted: function mounted() {
+    this.fetchLogs();
+    this.fetchStats();
+  },
+  methods: {
+    fetchLogs: function fetchLogs() {
+      var _this = this;
+      this.loading = true;
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/finance-logs', {
+        params: {
+          per_page: 50
+        }
+      }).then(function (res) {
+        _this.logs = res.data.data || [];
+      })["finally"](function () {
+        return _this.loading = false;
+      });
+    },
+    fetchStats: function fetchStats() {
+      var _this2 = this;
+      axios__WEBPACK_IMPORTED_MODULE_0___default.a.get('/api/finance-logs/statistics').then(function (res) {
+        _this2.stats = res.data.data;
+      });
+    },
+    typeLabel: function typeLabel(type) {
+      return {
+        order_payment: 'QuiviCraft Payment',
+        supplier_purchase: 'Supplier Purchase',
+        refund: 'Refund'
+      }[type] || type;
+    },
+    typeBadgeClass: function typeBadgeClass(type) {
+      return {
+        order_payment: 'badge-success',
+        supplier_purchase: 'badge-warning',
+        refund: 'badge-danger'
+      }[type] || 'badge-secondary';
+    },
+    formatDate: function formatDate(value) {
+      if (!value) return '-';
+      return new Date(value).toLocaleString();
+    }
+  }
+});
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/home.vue?vue&type=script&lang=js":
 /*!**************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/home.vue?vue&type=script&lang=js ***!
@@ -20317,6 +20388,20 @@ __webpack_require__.r(__webpack_exports__);
           loading.close();
           Swal.fire('Error', 'Failed to update order approval status.', 'error');
         });
+      });
+    },
+    togglePaid: function togglePaid() {
+      var _this3 = this;
+      axios.patch("/api/order/".concat(this.order.id, "/toggle-paid")).then(function (res) {
+        _this3.order.is_paid = res.data.data.is_paid;
+        Swal.fire({
+          title: _this3.order.is_paid ? 'Marked as Paid' : 'Marked as Not Paid',
+          icon: 'success',
+          timer: 1200,
+          showConfirmButton: false
+        });
+      })["catch"](function () {
+        Swal.fire('Error', 'Failed to update payment status.', 'error');
       });
     },
     goToCreateCareWarranty: function goToCreateCareWarranty(data) {
@@ -48008,6 +48093,119 @@ render._withStripped = true;
 
 /***/ }),
 
+/***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/finance/index.vue?vue&type=template&id=856450bc":
+/*!*********************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/finance/index.vue?vue&type=template&id=856450bc ***!
+  \*********************************************************************************************************************************************************************************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
+var render = function render() {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "row justify-content-center"
+  }, [_c("div", {
+    staticClass: "card"
+  }, [_vm._m(0), _vm._v(" "), _c("div", {
+    staticClass: "card-body"
+  }, [_c("div", {
+    staticClass: "row mb-4"
+  }, [_c("div", {
+    staticClass: "col-md-4 mb-3"
+  }, [_c("div", {
+    staticClass: "card border-left-success shadow-sm h-100 py-2"
+  }, [_c("div", {
+    staticClass: "card-body"
+  }, [_c("div", {
+    staticClass: "text-xs font-weight-bold text-success text-uppercase mb-1"
+  }, [_vm._v("Current Balance")]), _vm._v(" "), _c("div", {
+    staticClass: "h5 mb-0 font-weight-bold text-gray-800"
+  }, [_vm._v("RM" + _vm._s(_vm.stats.balance.toFixed(2)))])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 mb-3"
+  }, [_c("div", {
+    staticClass: "card border-left-primary shadow-sm h-100 py-2"
+  }, [_c("div", {
+    staticClass: "card-body"
+  }, [_c("div", {
+    staticClass: "text-xs font-weight-bold text-primary text-uppercase mb-1"
+  }, [_vm._v("Total In")]), _vm._v(" "), _c("div", {
+    staticClass: "h5 mb-0 font-weight-bold text-gray-800"
+  }, [_vm._v("RM" + _vm._s(_vm.stats.total_in.toFixed(2)))])])])]), _vm._v(" "), _c("div", {
+    staticClass: "col-md-4 mb-3"
+  }, [_c("div", {
+    staticClass: "card border-left-danger shadow-sm h-100 py-2"
+  }, [_c("div", {
+    staticClass: "card-body"
+  }, [_c("div", {
+    staticClass: "text-xs font-weight-bold text-danger text-uppercase mb-1"
+  }, [_vm._v("Total Out")]), _vm._v(" "), _c("div", {
+    staticClass: "h5 mb-0 font-weight-bold text-gray-800"
+  }, [_vm._v("RM" + _vm._s(_vm.stats.total_out.toFixed(2)))])])])])]), _vm._v(" "), _vm.loading ? _c("div", {
+    staticClass: "text-center py-5"
+  }, [_c("div", {
+    staticClass: "spinner-border text-primary",
+    attrs: {
+      role: "status"
+    }
+  })]) : _c("div", {
+    staticClass: "table-responsive"
+  }, [_c("table", {
+    staticClass: "table table-hover mb-0"
+  }, [_vm._m(1), _vm._v(" "), _c("tbody", [!_vm.logs.length ? _c("tr", [_c("td", {
+    staticClass: "text-center text-muted py-4",
+    attrs: {
+      colspan: "7"
+    }
+  }, [_vm._v("No finance activity yet.")])]) : _vm._e(), _vm._v(" "), _vm._l(_vm.logs, function (log) {
+    return _c("tr", {
+      key: log.id
+    }, [_c("td", [_vm._v(_vm._s(_vm.formatDate(log.date)))]), _vm._v(" "), _c("td", [_c("span", {
+      staticClass: "badge",
+      "class": _vm.typeBadgeClass(log.type)
+    }, [_vm._v(_vm._s(_vm.typeLabel(log.type)))])]), _vm._v(" "), _c("td", [_vm._v(_vm._s(log.description || "-"))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right text-success"
+    }, [_vm._v(_vm._s(log.direction === "in" ? parseFloat(log.amount).toFixed(2) : ""))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right text-danger"
+    }, [_vm._v(_vm._s(log.direction === "out" ? parseFloat(log.amount).toFixed(2) : ""))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right text-muted"
+    }, [_vm._v(_vm._s(parseFloat(log.previous_balance).toFixed(2)))]), _vm._v(" "), _c("td", {
+      staticClass: "text-right font-weight-bold"
+    }, [_vm._v(_vm._s(parseFloat(log.new_balance).toFixed(2)))])]);
+  })], 2)])])])])]);
+};
+var staticRenderFns = [function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("div", {
+    staticClass: "card-header py-3"
+  }, [_c("h2", {
+    staticClass: "mb-1 font-weight-bold text-primary"
+  }, [_vm._v("Finance Log")])]);
+}, function () {
+  var _vm = this,
+    _c = _vm._self._c;
+  return _c("thead", {
+    staticClass: "thead-light"
+  }, [_c("tr", [_c("th", [_vm._v("Date")]), _vm._v(" "), _c("th", [_vm._v("Type")]), _vm._v(" "), _c("th", [_vm._v("Description")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("In (RM)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Out (RM)")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Previous")]), _vm._v(" "), _c("th", {
+    staticClass: "text-right"
+  }, [_vm._v("Balance")])])]);
+}];
+render._withStripped = true;
+
+
+/***/ }),
+
 /***/ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/home.vue?vue&type=template&id=fa6affac&lang=true":
 /*!**********************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/babel-loader/lib??ref--4-0!./node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!./node_modules/vue-loader/lib??vue-loader-options!./resources/js/components/home.vue?vue&type=template&id=fa6affac&lang=true ***!
@@ -64648,7 +64846,39 @@ var render = function render() {
     }
   }, [_c("i", {
     staticClass: "fas fa-undo mr-1"
-  }), _vm._v("Reset to Draft\n                    ")])])]) : _vm._e()])])])])])])]);
+  }), _vm._v("Reset to Draft\n                    ")])])]) : _vm._e(), _vm._v(" "), _vm.order && _vm.order.approve == 1 ? _c("div", {
+    staticClass: "row pt-3"
+  }, [_c("div", {
+    staticClass: "col-lg-12 d-flex justify-content-center align-items-center"
+  }, [_c("div", {
+    staticClass: "custom-control custom-switch mr-4"
+  }, [_c("input", {
+    staticClass: "custom-control-input",
+    attrs: {
+      type: "checkbox",
+      id: "paidSwitch"
+    },
+    domProps: {
+      checked: !!_vm.order.is_paid
+    },
+    on: {
+      change: _vm.togglePaid
+    }
+  }), _vm._v(" "), _c("label", {
+    staticClass: "custom-control-label",
+    attrs: {
+      "for": "paidSwitch"
+    }
+  }, [_vm._v("\n                            " + _vm._s(_vm.order.is_paid ? "Paid" : "Not Paid") + " "), _c("span", {
+    staticClass: "text-muted small"
+  }, [_vm._v("(for Finance)")])])]), _vm._v(" "), _c("router-link", {
+    staticClass: "btn btn-outline-danger btn-sm",
+    attrs: {
+      to: "/refunds/create?order_id=".concat(_vm.order.id)
+    }
+  }, [_c("i", {
+    staticClass: "fas fa-undo-alt mr-1"
+  }), _vm._v("Refund\n                    ")])], 1)]) : _vm._e()])])])])])])]);
 };
 var staticRenderFns = [function () {
   var _vm = this,
@@ -163615,6 +163845,75 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
+/***/ "./resources/js/components/finance/index.vue":
+/*!***************************************************!*\
+  !*** ./resources/js/components/finance/index.vue ***!
+  \***************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _index_vue_vue_type_template_id_856450bc__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./index.vue?vue&type=template&id=856450bc */ "./resources/js/components/finance/index.vue?vue&type=template&id=856450bc");
+/* harmony import */ var _index_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./index.vue?vue&type=script&lang=js */ "./resources/js/components/finance/index.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport *//* harmony import */ var _node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/lib/runtime/componentNormalizer.js */ "./node_modules/vue-loader/lib/runtime/componentNormalizer.js");
+
+
+
+
+
+/* normalize component */
+
+var component = Object(_node_modules_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_2__["default"])(
+  _index_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"],
+  _index_vue_vue_type_template_id_856450bc__WEBPACK_IMPORTED_MODULE_0__["render"],
+  _index_vue_vue_type_template_id_856450bc__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
+  false,
+  null,
+  null,
+  null
+  
+)
+
+/* hot reload */
+if (false) { var api; }
+component.options.__file = "resources/js/components/finance/index.vue"
+/* harmony default export */ __webpack_exports__["default"] = (component.exports);
+
+/***/ }),
+
+/***/ "./resources/js/components/finance/index.vue?vue&type=script&lang=js":
+/*!***************************************************************************!*\
+  !*** ./resources/js/components/finance/index.vue?vue&type=script&lang=js ***!
+  \***************************************************************************/
+/*! exports provided: default */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_index_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib??vue-loader-options!./index.vue?vue&type=script&lang=js */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/finance/index.vue?vue&type=script&lang=js");
+/* empty/unused harmony star reexport */ /* harmony default export */ __webpack_exports__["default"] = (_node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_index_js_vue_loader_options_index_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"]); 
+
+/***/ }),
+
+/***/ "./resources/js/components/finance/index.vue?vue&type=template&id=856450bc":
+/*!*********************************************************************************!*\
+  !*** ./resources/js/components/finance/index.vue?vue&type=template&id=856450bc ***!
+  \*********************************************************************************/
+/*! exports provided: render, staticRenderFns */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_index_vue_vue_type_template_id_856450bc__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib??ref--4-0!../../../../node_modules/vue-loader/lib/loaders/templateLoader.js??ref--6!../../../../node_modules/vue-loader/lib??vue-loader-options!./index.vue?vue&type=template&id=856450bc */ "./node_modules/babel-loader/lib/index.js?!./node_modules/vue-loader/lib/loaders/templateLoader.js?!./node_modules/vue-loader/lib/index.js?!./resources/js/components/finance/index.vue?vue&type=template&id=856450bc");
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_index_vue_vue_type_template_id_856450bc__WEBPACK_IMPORTED_MODULE_0__["render"]; });
+
+/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _node_modules_babel_loader_lib_index_js_ref_4_0_node_modules_vue_loader_lib_loaders_templateLoader_js_ref_6_node_modules_vue_loader_lib_index_js_vue_loader_options_index_vue_vue_type_template_id_856450bc__WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
+
+
+
+/***/ }),
+
 /***/ "./resources/js/components/home.vue":
 /*!******************************************!*\
   !*** ./resources/js/components/home.vue ***!
@@ -174759,6 +175058,9 @@ var carewarranty = __webpack_require__(/*! ./components/care_warranty/index.vue 
 var carewarrantycreate = __webpack_require__(/*! ./components/care_warranty/create.vue */ "./resources/js/components/care_warranty/create.vue")["default"];
 var carewarrantyedit = __webpack_require__(/*! ./components/care_warranty/edit.vue */ "./resources/js/components/care_warranty/edit.vue")["default"];
 
+//finance
+var finance = __webpack_require__(/*! ./components/finance/index.vue */ "./resources/js/components/finance/index.vue")["default"];
+
 //supplier orders (Main Order)
 var supplierorders = __webpack_require__(/*! ./components/supplier_orders/index.vue */ "./resources/js/components/supplier_orders/index.vue")["default"];
 var supplierorderscreate = __webpack_require__(/*! ./components/supplier_orders/create.vue */ "./resources/js/components/supplier_orders/create.vue")["default"];
@@ -175451,6 +175753,15 @@ var routes = [{
   path: '/care-warranty/edit/:id',
   component: carewarrantyedit,
   name: 'carewarrantyedit',
+  meta: {
+    layout: 'app'
+  }
+},
+// finance
+{
+  path: '/finance',
+  component: finance,
+  name: 'finance',
   meta: {
     layout: 'app'
   }

@@ -44,7 +44,8 @@ class Order extends Model
         'build_way',
         'tag_along',
         'upgrade_pce_enabled',
-        'upgrade_pce_notes'
+        'upgrade_pce_notes',
+        'is_paid'
     ];
 
     protected $dates = ['deleted_at'];
@@ -60,6 +61,7 @@ class Order extends Model
         'tag_along' => 'boolean',
         // Same reasoning applies to upgrade_pce_enabled's checkbox v-model.
         'upgrade_pce_enabled' => 'boolean',
+        'is_paid' => 'boolean',
     ];
 
     public function customer()

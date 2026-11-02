@@ -123,6 +123,15 @@ class RefundController extends Controller
             'refunded_at' => $request->refunded_at,
         ]);
 
+        \App\Models\FinanceLog::record(
+            'refund',
+            'refund',
+            $refund->id,
+            'Refund ' . $refund->refund_id,
+            'out',
+            (float) $refund->refund_amount
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Refund created successfully',

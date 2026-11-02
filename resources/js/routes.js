@@ -136,6 +136,9 @@ let carewarranty = require ('./components/care_warranty/index.vue').default;
 let carewarrantycreate = require ('./components/care_warranty/create.vue').default;
 let carewarrantyedit = require ('./components/care_warranty/edit.vue').default;
 
+//finance
+let finance = require('./components/finance/index.vue').default;
+
 //supplier orders (Main Order)
 let supplierorders = require('./components/supplier_orders/index.vue').default;
 let supplierorderscreate = require('./components/supplier_orders/create.vue').default;
@@ -356,6 +359,9 @@ export const routes=[
       { path: '/care-warranty', component: carewarranty, name: 'carewarranty', meta: { layout: 'app' } },
       { path: '/care-warranty/create', component: carewarrantycreate, name: 'carewarrantycreate',meta: { layout: 'app' } },
       { path: '/care-warranty/edit/:id', component: carewarrantyedit, name: 'carewarrantyedit', meta: { layout: 'app' } },
+
+      // finance
+      { path: '/finance', component: finance, name: 'finance', meta: { layout: 'app' } },
 
       // supplier-orders (Main Order)
       { path: '/supplier-orders', component: supplierorders, name: 'supplierorders', meta: { layout: 'app' } },

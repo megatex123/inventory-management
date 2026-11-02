@@ -79,6 +79,15 @@ class SupplierOrderController extends Controller
             'cost_overall' => $request->cost_overall,
         ]);
 
+        \App\Models\FinanceLog::record(
+            'supplier_purchase',
+            'supplier_order',
+            $order->id,
+            'Supplier order ' . $order->supplier_order_id . ' (' . ($order->load('supplier')->supplier->name ?? 'supplier') . ')',
+            'out',
+            (float) $order->cost_overall
+        );
+
         return response()->json([
             'success' => true,
             'message' => 'Main Order created successfully',

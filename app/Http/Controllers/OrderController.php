@@ -783,6 +783,40 @@ class OrderController extends Controller
         ];
     }
 
+    public function togglePaid($id)
+    {
+        $order = Order::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            $wasPaid = (bool) $order->is_paid;
+            $order->is_paid = !$wasPaid;
+            $order->save();
+
+            // total already includes service/craft/serve fees rolled in at
+            // checkout (POS's total_amount), so logging it covers "payment +
+            // service cost" in one entry -- only log on the paid transition,
+            // not on un-marking (that's a correction, not a new payment).
+            if (!$wasPaid) {
+                \App\Models\FinanceLog::record(
+                    'order_payment',
+                    'order',
+                    $order->id,
+                    'Payment received for order ' . $order->order_id,
+                    'in',
+                    (float) $order->total
+                );
+            }
+
+            DB::commit();
+
+            return response()->json(['success' => true, 'data' => $order->fresh()]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => 'Failed to update payment status', 'error' => $e->getMessage()], 500);
+        }
+    }
+
     public function updateApprove(Request $request, $id)
     {
         $request->validate([

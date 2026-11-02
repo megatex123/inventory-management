@@ -327,6 +327,20 @@
                         </button>
                     </div>
                   </div>
+
+                  <div class="row pt-3" v-if="order && order.approve == 1">
+                    <div class="col-lg-12 d-flex justify-content-center align-items-center">
+                        <div class="custom-control custom-switch mr-4">
+                            <input type="checkbox" class="custom-control-input" id="paidSwitch" :checked="!!order.is_paid" @change="togglePaid">
+                            <label class="custom-control-label" for="paidSwitch">
+                                {{ order.is_paid ? 'Paid' : 'Not Paid' }} <span class="text-muted small">(for Finance)</span>
+                            </label>
+                        </div>
+                        <router-link :to="`/refunds/create?order_id=${order.id}`" class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-undo-alt mr-1"></i>Refund
+                        </router-link>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -492,6 +506,16 @@ export default {
             Swal.fire('Error', 'Failed to update order approval status.', 'error');
           });
       });
+    },
+    togglePaid() {
+      axios.patch(`/api/order/${this.order.id}/toggle-paid`)
+        .then(res => {
+          this.order.is_paid = res.data.data.is_paid;
+          Swal.fire({ title: this.order.is_paid ? 'Marked as Paid' : 'Marked as Not Paid', icon: 'success', timer: 1200, showConfirmButton: false });
+        })
+        .catch(() => {
+          Swal.fire('Error', 'Failed to update payment status.', 'error');
+        });
     },
     goToCreateCareWarranty(data) {
       this.$router.push({
