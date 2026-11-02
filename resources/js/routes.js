@@ -145,6 +145,9 @@ let supplierorderscreate = require('./components/supplier_orders/create.vue').de
 let supplierordersedit = require('./components/supplier_orders/edit.vue').default;
 let supplierordersview = require('./components/supplier_orders/view.vue').default;
 
+//stock movement
+let stockmovement = require('./components/stock_movement/index.vue').default;
+
 //master sku
 let mastersku = require('./components/master_sku/index.vue').default;
 let masterskucreate = require('./components/master_sku/create.vue').default;
@@ -368,6 +371,9 @@ export const routes=[
       { path: '/supplier-orders/create', component: supplierorderscreate, name: 'supplierorderscreate', meta: { layout: 'app' } },
       { path: '/supplier-orders/edit/:id', component: supplierordersedit, name: 'supplierordersedit', meta: { layout: 'app' } },
       { path: '/supplier-orders/view/:id', component: supplierordersview, name: 'supplierordersview', meta: { layout: 'app' } },
+
+      // stock-movement
+      { path: '/stock-movement', component: stockmovement, name: 'stockmovement', meta: { layout: 'app' } },
 
       // master-sku
       { path: '/master-sku', component: mastersku, name: 'mastersku', meta: { layout: 'app' } },

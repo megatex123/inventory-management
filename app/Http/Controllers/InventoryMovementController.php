@@ -7,6 +7,7 @@ use App\Models\InvMerch;
 use App\Models\InvMove;
 use App\Models\InvThread;
 use App\Models\MasterSku;
+use App\Models\MasterSkuStock;
 use App\Models\Destination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -291,6 +292,106 @@ class InventoryMovementController extends Controller
                 'message' => $e->getMessage(),
             ], 422);
         }
+    }
+
+    /**
+     * Transfer a master_sku's stock between two Destination inventory types
+     * (I_QVMR/IE_QVSE/I_QVCA/I_QVTD/GENERAL/I_QVCRF) -- separate from
+     * transfer() above, which moves between InvMerch/InvThread pool rows.
+     * Per-destination balances live in master_sku_stocks, independent of
+     * master_sku.current_stock (the global "total received" counter).
+     */
+    public function skuTransfer(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'master_sku_id' => 'required|exists:master_sku,id',
+            'from_destination_id' => 'required|exists:destination,id',
+            'to_destination_id' => 'required|exists:destination,id|different:from_destination_id',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => 'Validation failed', 'errors' => $validator->errors()], 422);
+        }
+
+        DB::beginTransaction();
+        try {
+            $masterSku = MasterSku::findOrFail($request->master_sku_id);
+
+            $fromStock = MasterSkuStock::firstOrCreate(
+                ['master_sku_id' => $masterSku->id, 'destination_id' => $request->from_destination_id],
+                ['current_stock' => 0]
+            );
+            $toStock = MasterSkuStock::firstOrCreate(
+                ['master_sku_id' => $masterSku->id, 'destination_id' => $request->to_destination_id],
+                ['current_stock' => 0]
+            );
+
+            if ($fromStock->current_stock < $request->quantity) {
+                throw new \Exception("Insufficient stock at source destination: has {$fromStock->current_stock}, requested {$request->quantity}");
+            }
+
+            $fromStock->decrement('current_stock', $request->quantity);
+            $toStock->increment('current_stock', $request->quantity);
+
+            $movement = InvMove::create([
+                'movement_id' => $this->nextMovementId(),
+                'date' => Carbon::now(),
+                'master_sku_id' => $masterSku->id,
+                'destination_id' => $request->to_destination_id,
+                'item_name' => $masterSku->product_name,
+                'type' => 'Transfer',
+                'movement_type' => 'transfer',
+                'from_inventory_type' => 'destination',
+                'from_inventory_id' => $request->from_destination_id,
+                'to_inventory_type' => 'destination',
+                'to_inventory_id' => $request->to_destination_id,
+                'quantity' => $request->quantity,
+                'unit_cost' => $masterSku->cost,
+                'increase_decrease' => 'decrease',
+            ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'movement' => $movement,
+                    'from_stock' => $fromStock->fresh(),
+                    'to_stock' => $toStock->fresh(),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    /**
+     * A master_sku's stock broken down by destination, including
+     * destinations with 0 stock (never-transferred-into), for the Stock
+     * Movement page's "current destination" picker.
+     */
+    public function skuStockByDestination($masterSkuId)
+    {
+        $masterSku = MasterSku::find($masterSkuId);
+        if (!$masterSku) {
+            return response()->json(['success' => false, 'message' => 'Master SKU not found'], 404);
+        }
+
+        $existing = MasterSkuStock::where('master_sku_id', $masterSkuId)->get()->keyBy('destination_id');
+        $destinations = Destination::orderBy('description')->get();
+
+        $data = $destinations->map(function ($destination) use ($existing) {
+            $stock = $existing->get($destination->id);
+            return [
+                'destination_id' => $destination->id,
+                'destination' => $destination->description,
+                'current_stock' => $stock ? $stock->current_stock : 0,
+            ];
+        });
+
+        return response()->json(['success' => true, 'data' => $data]);
     }
 
     public function statistics()

@@ -410,6 +410,8 @@ Route::prefix('inventory-movements')->group(function () {
     Route::post('/', 'InventoryMovementController@store');
     Route::get('/statistics', 'InventoryMovementController@statistics');
     Route::post('/transfer', 'InventoryMovementController@transfer');
+    Route::post('/sku-transfer', 'InventoryMovementController@skuTransfer');
+    Route::get('/sku-stock/{masterSkuId}', 'InventoryMovementController@skuStockByDestination');
 
     Route::prefix('{id}')->group(function () {
         Route::get('/', 'InventoryMovementController@show');
